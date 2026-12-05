@@ -63,7 +63,10 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-3 z-40 w-full px-3 sm:px-6 lg:px-8">
+    <header
+      data-site-header="true"
+      className="sticky top-3 z-40 w-full px-3 sm:px-6 lg:px-8"
+    >
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border border-border/80 px-3.5 glass-surface sm:h-15 sm:px-5">
         <Link
           href="/#top"
@@ -149,7 +152,7 @@ export function Navbar() {
             href="/#contact"
             className={cn(
               buttonVariants({ variant: "default", size: "sm" }),
-              "hidden rounded-xl bg-gradient-to-r from-primary to-cyber-cyan text-primary-foreground shadow-sm shadow-primary/25 hover:opacity-95 sm:inline-flex font-semibold",
+              "hidden rounded-xl bg-linear-to-r from-primary to-cyber-cyan text-primary-foreground shadow-sm shadow-primary/25 hover:opacity-95 sm:inline-flex font-semibold",
             )}
           >
             Hire Me

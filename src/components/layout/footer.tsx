@@ -24,7 +24,10 @@ export async function Footer() {
   const year = await getCurrentYear();
 
   return (
-    <footer className="relative border-t border-border/70 glass-surface">
+    <footer
+      data-site-footer="true"
+      className="relative border-t border-border/70 glass-surface"
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"

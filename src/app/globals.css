@@ -322,11 +322,11 @@
 @media print {
   @page {
     size: A4;
-    margin: 12mm;
+    margin: 10mm;
   }
 
-  header,
-  footer,
+  [data-site-header="true"],
+  [data-site-footer="true"],
   [data-whatsapp-float="true"],
   [data-scroll-progress="true"] {
     display: none !important;
@@ -336,6 +336,7 @@
   body {
     background: #ffffff !important;
     color: #111827 !important;
+    font-size: 12px;
   }
 
   .glass-panel,

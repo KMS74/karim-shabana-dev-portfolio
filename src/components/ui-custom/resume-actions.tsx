@@ -8,12 +8,21 @@ import { ArrowLeft, Check, Copy, Printer } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { WhatsAppIcon } from "@/components/ui-custom/social-icons";
 
 export function ResumeActions() {
   const [copied, setCopied] = React.useState(false);
 
   const handlePrint = () => {
+    const previousTitle = document.title;
+    const filenameTitle = `${PROFILE.name.replace(/\s+/g, "_")}_Resume`;
+
+    const restoreTitle = () => {
+      document.title = previousTitle;
+      window.removeEventListener("afterprint", restoreTitle);
+    };
+
+    document.title = filenameTitle;
+    window.addEventListener("afterprint", restoreTitle);
     window.print();
   };
 
@@ -31,19 +40,19 @@ export function ResumeActions() {
   };
 
   return (
-    <div className="print:hidden sticky top-20 z-30 mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 px-4 py-3 glass-surface">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
       <Link
         href="/"
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
-          "gap-2 rounded-xl text-muted-foreground hover:text-foreground",
+          "-ml-2 gap-1.5 rounded-xl text-muted-foreground hover:text-foreground",
         )}
       >
         <ArrowLeft className="size-4" />
-        <span>Back to Portfolio</span>
+        <span>Back to portfolio</span>
       </Link>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         <Button
           type="button"
           variant="outline"
@@ -56,27 +65,14 @@ export function ResumeActions() {
           ) : (
             <Copy className="size-3.5" />
           )}
-          <span className="hidden sm:inline">Copy Email</span>
+          <span>{copied ? "Copied" : "Copy email"}</span>
         </Button>
-
-        <a
-          href={PROFILE.whatsappUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "gap-1.5 rounded-xl border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/15 dark:text-emerald-400",
-          )}
-        >
-          <WhatsAppIcon className="size-3.5" />
-          <span className="hidden sm:inline">WhatsApp</span>
-        </a>
 
         <Button
           type="button"
           size="sm"
           onClick={handlePrint}
-          className="gap-2 rounded-xl bg-gradient-to-r from-primary to-cyber-cyan font-semibold text-primary-foreground shadow-sm shadow-primary/25 hover:opacity-95"
+          className="gap-2 rounded-xl font-semibold shadow-sm shadow-primary/20"
         >
           <Printer className="size-4" />
           <span>Print / Save PDF</span>
