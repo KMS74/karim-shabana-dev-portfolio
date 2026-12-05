@@ -84,10 +84,16 @@ cp .env.example .env.local
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `GITHUB_TOKEN` | Optional | Raises GitHub API rate limit from 60 to 5,000 req/hr |
-| `RESEND_API_KEY` | Optional | Enables live email delivery from `POST /api/contact` |
+| `RESEND_API_KEY` | **Required for Contact Form** | Resend API key (`re_...`) for live email delivery from `POST /api/contact` |
+| `RESEND_FROM_EMAIL` | Optional | Custom verified sender address (defaults to `Karim Shabana Portfolio <onboarding@resend.dev>`) |
 | `CONTACT_TO_EMAIL` | Optional | Destination email for contact submissions (defaults to `karim.shabana.dev@gmail.com`) |
-| `NEXT_PUBLIC_SITE_URL` | Optional | Canonical URL for OpenGraph, sitemap, and robots (defaults to `https://karimshabana.dev`) |
+| `GITHUB_TOKEN` | Optional | Raises GitHub API rate limit from 60 to 5,000 req/hr |
+| `NEXT_PUBLIC_SITE_URL` | Optional | Canonical URL for OpenGraph, sitemap, and robots (e.g. `https://karim-shabana-dev-portfolio.vercel.app`) |
+
+#### Setting up Contact Form Emails (Resend + Vercel)
+1. Create a free account at [resend.com](https://resend.com) using **`karim.shabana.dev@gmail.com`** (this allows the built-in `onboarding@resend.dev` sender to deliver directly to your Gmail without domain verification).
+2. Generate an API key (`re_...`) under **API Keys**.
+3. Add `RESEND_API_KEY` in **Vercel → Project Settings → Environment Variables** (and `.env.local` for local dev), then **Redeploy**.
 
 ### 3. Run Locally
 

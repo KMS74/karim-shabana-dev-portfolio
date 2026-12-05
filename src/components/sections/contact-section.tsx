@@ -6,6 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
+  AlertCircle,
   ArrowUpRight,
   Briefcase,
   Check,
@@ -81,6 +82,11 @@ const BUDGET_RANGES = [
 
 export function ContactSection() {
   const [copied, setCopied] = React.useState<"email" | "phone" | null>(null);
+  const [deliveryFallback, setDeliveryFallback] = React.useState<{
+    error: string;
+    mailtoHref: string;
+    whatsappHref: string;
+  } | null>(null);
 
   const {
     register,
@@ -149,6 +155,31 @@ export function ContactSection() {
   };
 
   const onSubmit = async (values: ContactFormValues) => {
+    setDeliveryFallback(null);
+
+    const buildFallbackLinks = () => {
+      const fullSubject = `[${activeOption.label}] ${values.subject}`;
+      const bodyParts = [
+        `Hi Karim,`,
+        ``,
+        values.message,
+        ``,
+        `---`,
+        `From: ${values.name} (${values.email})`,
+        values.companyOrLocation
+          ? `Company / Location: ${values.companyOrLocation}`
+          : null,
+        values.budgetRange ? `Estimated Budget: ${values.budgetRange}` : null,
+      ]
+        .filter((line): line is string => line !== null)
+        .join("\n");
+
+      return {
+        mailtoHref: `mailto:${PROFILE.email}?subject=${encodeURIComponent(fullSubject)}&body=${encodeURIComponent(bodyParts)}`,
+        whatsappHref: `https://wa.me/${PROFILE.whatsappNumber}?text=${encodeURIComponent(`${fullSubject}\n\n${bodyParts}`)}`,
+      };
+    };
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -163,11 +194,15 @@ export function ContactSection() {
       };
 
       if (!response.ok || !data.ok) {
-        toast.error(data.error ?? "Failed to send message. Please try again.");
+        const errorMessage =
+          data.error ?? "Failed to send message. Please try again.";
+        toast.error(errorMessage);
+        const links = buildFallbackLinks();
+        setDeliveryFallback({ error: errorMessage, ...links });
         return;
       }
 
-      toast.success(data.message ?? "Message sent successfully!", {
+      toast.success(data.message ?? "Email sent! Thanks for reaching out.", {
         description: "Thanks for reaching out — I'll get back to you soon.",
       });
       reset({
@@ -181,7 +216,10 @@ export function ContactSection() {
         website: "",
       });
     } catch {
-      toast.error("Network error while sending your message.");
+      const errorMessage = "Network error while sending your message.";
+      toast.error(errorMessage);
+      const links = buildFallbackLinks();
+      setDeliveryFallback({ error: errorMessage, ...links });
     }
   };
 
@@ -501,6 +539,36 @@ export function ContactSection() {
                     </p>
                   ) : null}
                 </div>
+
+                {deliveryFallback ? (
+                  <div
+                    role="alert"
+                    className="space-y-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs"
+                  >
+                    <div className="flex items-start gap-2.5 text-amber-700 dark:text-amber-300">
+                      <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                      <p className="leading-relaxed">{deliveryFallback.error}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={deliveryFallback.mailtoHref}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/15 px-3 py-1.5 font-medium text-primary hover:bg-primary/20"
+                      >
+                        <Mail className="size-3.5" />
+                        <span>Open in Email App</span>
+                      </a>
+                      <a
+                        href={deliveryFallback.whatsappHref}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-medium text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400"
+                      >
+                        <WhatsAppIcon className="size-3.5" />
+                        <span>Send via WhatsApp</span>
+                      </a>
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <p className="font-mono text-xs text-muted-foreground">
