@@ -4,25 +4,11 @@ export type ContactInquiryType = "remote" | "relocation" | "freelance" | "genera
 
 export interface EngagementTrack {
   id: Exclude<ContactInquiryType, "general">;
-  badge: string;
   title: string;
   subtitle: string;
   availability: string;
   highlights: string[];
   ctaLabel: string;
-  whatsappMessage: string;
-  accent: "primary" | "cyan" | "emerald";
-}
-
-export interface ServiceItem {
-  id: string;
-  title: string;
-  tag: string;
-  audience: "freelance" | "work" | "both";
-  defaultInquiry: ContactInquiryType;
-  summary: string;
-  deliverables: string[];
-  iconName: "rocket" | "layout" | "server" | "shield" | "sparkles" | "gauge";
   whatsappMessage: string;
 }
 
@@ -58,6 +44,7 @@ export interface ProfileConfig {
   avatarUrl: string;
   availability: string;
   noticePeriod: string;
+  education: string;
   relocationRegions: string[];
   languages: string[];
   currentCompany: string;
@@ -92,9 +79,7 @@ export interface ProjectItem {
 export interface SkillGroup {
   id: string;
   title: string;
-  subtitle: string;
   iconName: "layout" | "server" | "database" | "sparkles";
-  accentLabel: string;
   skills: string[];
 }
 
@@ -107,7 +92,6 @@ export interface ExperienceItem {
   duration: string;
   location: string;
   current?: boolean;
-  summary: string;
   highlights: string[];
   skills: string[];
 }

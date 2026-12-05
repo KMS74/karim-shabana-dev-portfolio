@@ -14,7 +14,7 @@ export const PROFILE: ProfileConfig = {
   shortRole: "Frontend & Full-Stack Engineer",
   headline:
     "Building scalable, user-centric web products from pixel to production.",
-  bio: "Frontend & Full-Stack Software Engineer building fast, scalable web apps with React, Next.js, TypeScript, NestJS, and Spring Boot.",
+  bio: "I build fast, scalable web apps with React, Next.js, and TypeScript, backed by NestJS and Spring Boot APIs.",
   quote:
     "A good UI is like a joke — if you have to explain it, it's not that good.",
   location: "Cairo, Egypt · Remote",
@@ -26,8 +26,9 @@ export const PROFILE: ProfileConfig = {
   whatsappUrl:
     "https://wa.me/201157975233?text=Hi%20Karim%2C%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20discuss%20a%20hiring%20or%20work%20opportunity%20with%20you.",
   avatarUrl: "https://avatars.githubusercontent.com/u/51063078?v=4",
-  availability: "Open to Remote · Freelance · Relocation",
+  availability: "Open to remote, freelance & relocation",
   noticePeriod: "Immediate / 2–4 weeks notice",
+  education: "B.Sc. Computer Science · ITI",
   relocationRegions: ["Europe (DE, NL, UK, IE)", "GCC (UAE, KSA)"],
   languages: ["English (Professional)", "Arabic (Native)"],
   currentCompany: "IT-RANKS Technology",

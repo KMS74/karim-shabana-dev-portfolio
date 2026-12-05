@@ -10,7 +10,6 @@ import {
   FolderGit2,
   Layers,
   Lock,
-  Search,
   Sparkles,
   Star,
 } from "lucide-react";
@@ -31,7 +30,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
 import { SectionHeader } from "@/components/ui-custom/section-header";
@@ -55,7 +53,7 @@ const CATEGORY_LABELS: Record<Exclude<ProjectCategory, "all">, string> = {
   fullstack: "Full-Stack",
   frontend: "Frontend",
   backend: "Backend",
-  ai: "AI & GenAI",
+  ai: "AI",
 };
 
 export function ProjectsSection({
@@ -63,225 +61,200 @@ export function ProjectsSection({
   recentRepos,
 }: ProjectsSectionProps) {
   const [category, setCategory] = React.useState<ProjectCategory>("all");
-  const [query, setQuery] = React.useState("");
-  const [selectedProject, setSelectedProject] = React.useState<ProjectItem | null>(
-    null,
-  );
+  const [showAll, setShowAll] = React.useState(false);
+  const [selectedProject, setSelectedProject] =
+    React.useState<ProjectItem | null>(null);
   const [showMoreRepos, setShowMoreRepos] = React.useState(false);
 
-  const filteredProjects = React.useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    return projects.filter((project) => {
-      const matchesCategory =
-        category === "all" || project.category === category;
-      if (!matchesCategory) return false;
-      if (!normalized) return true;
+  const featuredCount = React.useMemo(
+    () => projects.filter((p) => p.featured).length,
+    [projects],
+  );
 
-      return (
-        project.title.toLowerCase().includes(normalized) ||
-        project.tagline.toLowerCase().includes(normalized) ||
-        project.summary.toLowerCase().includes(normalized) ||
-        project.stack.some((tech) => tech.toLowerCase().includes(normalized))
-      );
-    });
-  }, [projects, category, query]);
+  const visibleProjects = React.useMemo(() => {
+    if (category !== "all") {
+      return projects.filter((p) => p.category === category);
+    }
+    return showAll ? projects : projects.filter((p) => p.featured);
+  }, [projects, category, showAll]);
+
+  const canToggleAll = category === "all" && projects.length > featuredCount;
 
   return (
-    <section
-      id="projects"
-      className="border-t border-border/60 py-20 sm:py-24"
-    >
+    <section id="projects" className="border-t border-border/60 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <SectionHeader
-            eyebrow="02 // Selected Work & Open Source"
-            title="Production builds & full-stack explorations."
-            description="Curated flagship projects from github.com/KMS74 — enriched with live GitHub star counts and architectural case studies."
-          />
-        </Reveal>
-
-        {/* Filter Controls */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Tabs
-            value={category}
-            onValueChange={(value) => setCategory(value as ProjectCategory)}
-          >
-            <TabsList className="h-auto flex-wrap gap-1 border border-border/70 bg-card/80 p-1">
-              {CATEGORIES.map((tab) => (
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                  className="px-3 py-1.5 text-xs font-medium sm:text-sm"
-                >
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Filter by stack or keyword..."
-              aria-label="Filter projects"
-              className="h-9 border-border/80 bg-card/80 pl-9 text-sm"
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <Reveal>
+            <SectionHeader
+              eyebrow="Projects"
+              title="Selected work & open source."
+              description="Production platforms and full-stack projects with live GitHub metadata."
             />
-          </div>
+          </Reveal>
+
+          <Reveal delay={0.06}>
+            <Tabs
+              value={category}
+              onValueChange={(value) => setCategory(value as ProjectCategory)}
+            >
+              <TabsList className="h-auto flex-wrap gap-1 border border-border/70 bg-card/80 p-1">
+                {CATEGORIES.map((tab) => (
+                  <TabsTrigger
+                    key={tab.value}
+                    value={tab.value}
+                    className="px-3 py-1.5 text-xs font-medium sm:text-sm"
+                  >
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </Reveal>
         </div>
 
         {/* Projects Grid */}
-        {filteredProjects.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card/50 p-10 text-center">
-            <p className="font-heading text-base font-medium text-foreground">
-              No projects match &ldquo;{query}&rdquo;
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try clearing your search or switching back to All categories.
-            </p>
+        <div className="grid gap-6 md:grid-cols-2">
+          {visibleProjects.map((project, index) => (
+            <Reveal key={project.id} delay={Math.min(index * 0.05, 0.2)}>
+              <SpotlightCard className="flex h-full flex-col justify-between p-6">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="secondary"
+                        className="border border-primary/25 bg-primary/10 font-mono text-[11px] text-primary"
+                      >
+                        {CATEGORY_LABELS[project.category]}
+                      </Badge>
+                      {project.impactMetric ? (
+                        <Badge
+                          variant="outline"
+                          className="gap-1 border-border/80 bg-background/60 font-mono text-[11px] text-foreground/85"
+                        >
+                          <Sparkles className="size-3 text-primary" />
+                          {project.impactMetric}
+                        </Badge>
+                      ) : null}
+                    </div>
+
+                    {project.stars > 0 ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-accent-amber/30 bg-accent-amber/10 px-2.5 py-0.5 font-mono text-xs font-medium text-accent-amber">
+                        <Star className="size-3 fill-current" />
+                        {project.stars}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
+                      {project.title}
+                    </h3>
+                    <p className="font-mono text-xs text-primary">
+                      {project.tagline}
+                    </p>
+                  </div>
+
+                  <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                    {project.summary}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {project.stack.slice(0, 4).map((tech) => (
+                      <Badge
+                        key={tech}
+                        variant="outline"
+                        className="border-border/75 bg-background/60 font-mono text-[11px] font-normal text-muted-foreground"
+                      >
+                        {tech}
+                      </Badge>
+                    ))}
+                    {project.stack.length > 4 ? (
+                      <Badge
+                        variant="outline"
+                        className="font-mono text-[11px] text-muted-foreground"
+                      >
+                        +{project.stack.length - 4}
+                      </Badge>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {project.liveUrl ? (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className={cn(
+                          buttonVariants({ variant: "default", size: "sm" }),
+                          "gap-1.5 font-medium",
+                        )}
+                      >
+                        <span>Live Demo</span>
+                        <ArrowUpRight className="size-3.5" />
+                      </a>
+                    ) : null}
+
+                    {project.githubUrl ? (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className={cn(
+                          buttonVariants({ variant: "outline", size: "sm" }),
+                          "gap-1.5 border-border/80 bg-background/60",
+                        )}
+                      >
+                        <GitHubIcon className="size-3.5" />
+                        <span>Code</span>
+                      </a>
+                    ) : project.isPrivateProduction ? (
+                      <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border/70 bg-background/50 px-2.5 font-mono text-[11px] text-muted-foreground">
+                        <Lock className="size-3 text-primary" />
+                        <span>Production</span>
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedProject(project)}
+                    className="gap-1.5 font-mono text-xs text-primary hover:bg-primary/10 hover:text-primary"
+                  >
+                    <Layers className="size-3.5" />
+                    <span>Details</span>
+                  </Button>
+                </div>
+              </SpotlightCard>
+            </Reveal>
+          ))}
+        </div>
+
+        {canToggleAll ? (
+          <div className="flex justify-center">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="mt-4"
-              onClick={() => {
-                setCategory("all");
-                setQuery("");
-              }}
+              onClick={() => setShowAll((prev) => !prev)}
+              className="gap-1.5 rounded-xl px-4 font-mono text-xs"
             >
-              Reset Filters
+              <span>
+                {showAll
+                  ? "Show featured only"
+                  : `Show all projects (${projects.length})`}
+              </span>
+              {showAll ? (
+                <ChevronUp className="size-3.5" />
+              ) : (
+                <ChevronDown className="size-3.5" />
+              )}
             </Button>
           </div>
-        ) : (
-          <div className="grid gap-6 md:grid-cols-2">
-            {filteredProjects.map((project, index) => (
-              <Reveal key={project.id} delay={Math.min(index * 0.05, 0.2)}>
-                <SpotlightCard className="flex h-full flex-col justify-between p-6">
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge
-                          variant="secondary"
-                          className="border border-primary/25 bg-primary/10 font-mono text-[11px] text-primary"
-                        >
-                          {CATEGORY_LABELS[project.category]}
-                        </Badge>
-                        {project.impactMetric ? (
-                          <Badge
-                            variant="outline"
-                            className="gap-1 border-cyber-cyan/35 bg-cyber-cyan/10 font-mono text-[11px] text-cyber-cyan"
-                          >
-                            <Sparkles className="size-3" />
-                            {project.impactMetric}
-                          </Badge>
-                        ) : project.language ? (
-                          <Badge
-                            variant="outline"
-                            className="font-mono text-[11px] text-muted-foreground"
-                          >
-                            {project.language}
-                          </Badge>
-                        ) : null}
-                      </div>
-
-                      {project.stars > 0 ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-xs font-medium text-amber-400">
-                          <Star className="size-3 fill-current" />
-                          {project.stars}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
-                        {project.title}
-                      </h3>
-                      <p className="font-mono text-xs text-primary">
-                        {project.tagline}
-                      </p>
-                    </div>
-
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {project.summary}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {project.stack.slice(0, 6).map((tech) => (
-                        <Badge
-                          key={tech}
-                          variant="outline"
-                          className="border-border/75 bg-background/60 font-mono text-[11px] font-normal text-muted-foreground"
-                        >
-                          {tech}
-                        </Badge>
-                      ))}
-                      {project.stack.length > 6 ? (
-                        <Badge
-                          variant="outline"
-                          className="font-mono text-[11px] text-muted-foreground"
-                        >
-                          +{project.stack.length - 6}
-                        </Badge>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {project.liveUrl ? (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className={cn(
-                            buttonVariants({ variant: "default", size: "sm" }),
-                            "gap-1.5 font-medium",
-                          )}
-                        >
-                          <span>Live Demo</span>
-                          <ArrowUpRight className="size-3.5" />
-                        </a>
-                      ) : null}
-
-                      {project.githubUrl ? (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className={cn(
-                            buttonVariants({ variant: "outline", size: "sm" }),
-                            "gap-1.5 border-border/80 bg-background/60",
-                          )}
-                        >
-                          <GitHubIcon className="size-3.5" />
-                          <span>Code</span>
-                        </a>
-                      ) : project.isPrivateProduction ? (
-                        <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border/70 bg-background/50 px-2.5 font-mono text-[11px] text-muted-foreground">
-                          <Lock className="size-3 text-primary" />
-                          <span>Production</span>
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setSelectedProject(project)}
-                      className="gap-1.5 font-mono text-xs text-primary hover:bg-primary/10 hover:text-primary"
-                    >
-                      <Layers className="size-3.5" />
-                      <span>Case Study</span>
-                    </Button>
-                  </div>
-                </SpotlightCard>
-              </Reveal>
-            ))}
-          </div>
-        )}
+        ) : null}
 
         {/* Expandable Live GitHub Recent Repos */}
         {recentRepos.length > 0 ? (
@@ -290,7 +263,7 @@ export function ProjectsSection({
               <div className="flex items-center gap-2">
                 <FolderGit2 className="size-4 text-primary" />
                 <h3 className="font-heading text-base font-semibold text-foreground">
-                  More Recent Repositories on GitHub
+                  More on GitHub
                 </h3>
               </div>
               <Button
@@ -300,7 +273,9 @@ export function ProjectsSection({
                 onClick={() => setShowMoreRepos((prev) => !prev)}
                 className="gap-1.5 font-mono text-xs"
               >
-                <span>{showMoreRepos ? "Hide" : `Show (${recentRepos.length})`}</span>
+                <span>
+                  {showMoreRepos ? "Hide" : `Show (${recentRepos.length})`}
+                </span>
                 {showMoreRepos ? (
                   <ChevronUp className="size-3.5" />
                 ) : (
@@ -335,7 +310,7 @@ export function ProjectsSection({
                     <div className="mt-3 flex items-center justify-between pt-2 font-mono text-[11px] text-muted-foreground">
                       <span>{repo.language ?? "Code"}</span>
                       {repo.stars > 0 ? (
-                        <span className="inline-flex items-center gap-1 text-amber-400">
+                        <span className="inline-flex items-center gap-1 text-accent-amber">
                           <Star className="size-3 fill-current" />
                           {repo.stars}
                         </span>
@@ -370,16 +345,16 @@ export function ProjectsSection({
                   {selectedProject.impactMetric ? (
                     <Badge
                       variant="outline"
-                      className="gap-1 border-cyber-cyan/35 bg-cyber-cyan/10 font-mono text-xs text-cyber-cyan"
+                      className="gap-1 border-border/80 bg-background/60 font-mono text-xs text-foreground"
                     >
-                      <Sparkles className="size-3" />
+                      <Sparkles className="size-3 text-primary" />
                       {selectedProject.impactMetric}
                     </Badge>
                   ) : null}
                   {selectedProject.stars > 0 ? (
                     <Badge
                       variant="outline"
-                      className="gap-1 border-amber-500/30 text-amber-400 font-mono text-xs"
+                      className="gap-1 border-accent-amber/30 font-mono text-xs text-accent-amber"
                     >
                       <Star className="size-3 fill-current" />
                       {selectedProject.stars} Stars
@@ -398,7 +373,7 @@ export function ProjectsSection({
               <div className="space-y-5 py-2">
                 <div className="space-y-2.5">
                   <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                    Architecture &amp; Engineering Highlights
+                    Highlights
                   </h4>
                   <ul className="space-y-2">
                     {selectedProject.highlights.map((item) => (
@@ -443,7 +418,7 @@ export function ProjectsSection({
                         "gap-1.5",
                       )}
                     >
-                      <span>Open Live Demo</span>
+                      <span>Live Demo</span>
                       <ArrowUpRight className="size-3.5" />
                     </a>
                   ) : null}
@@ -459,7 +434,7 @@ export function ProjectsSection({
                       )}
                     >
                       <GitHubIcon className="size-3.5" />
-                      <span>Primary Repo</span>
+                      <span>View Code</span>
                     </a>
                   ) : null}
 

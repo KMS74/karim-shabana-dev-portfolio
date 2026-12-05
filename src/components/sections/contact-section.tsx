@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowUpRight,
-  Briefcase,
   Check,
   Copy,
   FileText,
@@ -36,9 +35,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Reveal } from "@/components/ui-custom/reveal";
 import { SectionHeader } from "@/components/ui-custom/section-header";
 import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
-import {
-  WhatsAppIcon,
-} from "@/components/ui-custom/social-icons";
+import { WhatsAppIcon } from "@/components/ui-custom/social-icons";
 
 const INQUIRY_OPTIONS: {
   id: ContactInquiryType;
@@ -50,17 +47,17 @@ const INQUIRY_OPTIONS: {
     id: "remote",
     label: "Remote Role",
     icon: Globe,
-    subjectPlaceholder: "Senior / Mid Frontend or Full-Stack Remote Role",
+    subjectPlaceholder: "Frontend or Full-Stack Remote Role",
   },
   {
     id: "relocation",
     label: "Relocation (EU / GCC)",
     icon: Plane,
-    subjectPlaceholder: "Relocation-Sponsored Engineering Role (Germany / UAE / KSA...)",
+    subjectPlaceholder: "Relocation Role (Germany / UAE / KSA...)",
   },
   {
     id: "freelance",
-    label: "Freelance Project",
+    label: "Freelance",
     icon: Rocket,
     subjectPlaceholder: "Next.js / Full-Stack MVP or Product Build",
   },
@@ -68,7 +65,7 @@ const INQUIRY_OPTIONS: {
     id: "general",
     label: "General",
     icon: MessageSquare,
-    subjectPlaceholder: "Collaboration or engineering question",
+    subjectPlaceholder: "Collaboration or question",
   },
 ];
 
@@ -203,7 +200,7 @@ export function ContactSection() {
       }
 
       toast.success(data.message ?? "Email sent! Thanks for reaching out.", {
-        description: "Thanks for reaching out — I'll get back to you soon.",
+        description: "I'll get back to you within 24 hours.",
       });
       reset({
         inquiryType,
@@ -226,150 +223,128 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 border-t border-border/60 py-20 sm:py-24"
+      className="border-t border-border/60 pt-20 pb-24 sm:py-24"
     >
       <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeader
-            eyebrow="06 // Get in Touch"
-            title="Let's build something together"
-            description="Hiring for a remote role, sponsoring relocation to Europe or the GCC, or scoping a freelance product? Choose a track below or reach out directly on WhatsApp."
+            eyebrow="Contact"
+            title="Let's build something together."
+            description="Send a message below or reach out directly via email or WhatsApp."
           />
         </Reveal>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left Column — Direct Contact, Recruiter Facts & Socials */}
+          {/* Left Column — Direct Contact */}
           <Reveal className="lg:col-span-5" delay={0.05}>
-            <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
-              <div className="space-y-6">
-                {/* Recruiter Quick-Facts Strip */}
-                <div className="space-y-2.5 rounded-xl border border-primary/25 bg-primary/8 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
-                      <Briefcase className="size-3.5" />
-                      Recruiter Snapshot
-                    </span>
-                    <Link
-                      href="/resume"
-                      className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-cyber-cyan hover:underline"
+            <SpotlightCard
+              interactive={false}
+              className="flex h-full flex-col justify-between p-6 sm:p-7"
+            >
+              <div className="space-y-4">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                  Direct Contact
+                </span>
+
+                {/* Email */}
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/70 p-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <Mail className="size-4 shrink-0 text-primary" />
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      className="truncate font-mono text-xs font-medium text-foreground hover:text-primary sm:text-sm"
                     >
-                      <FileText className="size-3" />
-                      Resume / PDF
-                    </Link>
+                      {PROFILE.email}
+                    </a>
                   </div>
-                  <div className="space-y-1 text-xs text-muted-foreground">
-                    <p>
-                      <span className="font-medium text-foreground">Notice:</span>{" "}
-                      {PROFILE.noticePeriod}
-                    </p>
-                    <p>
-                      <span className="font-medium text-foreground">
-                        Relocation:
-                      </span>{" "}
-                      {PROFILE.relocationRegions.join(" · ")}
-                    </p>
-                    <p>
-                      <span className="font-medium text-foreground">
-                        Languages:
-                      </span>{" "}
-                      {PROFILE.languages.join(" · ")}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                    Direct Contact
-                  </span>
-
-                  {/* Email */}
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/70 p-3.5">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <Mail className="size-4 shrink-0 text-primary" />
-                      <a
-                        href={`mailto:${PROFILE.email}`}
-                        className="truncate font-mono text-xs font-medium text-foreground hover:text-primary sm:text-sm"
-                      >
-                        {PROFILE.email}
-                      </a>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon-sm"
-                      onClick={() => handleCopy("email", PROFILE.email)}
-                      aria-label="Copy email address"
-                      className="shrink-0"
-                    >
-                      {copied === "email" ? (
-                        <Check className="size-3.5 text-primary" />
-                      ) : (
-                        <Copy className="size-3.5" />
-                      )}
-                    </Button>
-                  </div>
-
-                  {/* Phone */}
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/70 p-3.5">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <Phone className="size-4 shrink-0 text-cyber-cyan" />
-                      <a
-                        href={PROFILE.phoneHref}
-                        className="truncate font-mono text-xs font-medium text-foreground hover:text-primary sm:text-sm"
-                      >
-                        {PROFILE.phone}
-                      </a>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon-sm"
-                      onClick={() => handleCopy("phone", PROFILE.phone)}
-                      aria-label="Copy phone number"
-                      className="shrink-0"
-                    >
-                      {copied === "phone" ? (
-                        <Check className="size-3.5 text-primary" />
-                      ) : (
-                        <Copy className="size-3.5" />
-                      )}
-                    </Button>
-                  </div>
-
-                  {/* WhatsApp Hiring & Work CTA */}
-                  <a
-                    href={PROFILE.whatsappUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="group flex items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/12 p-3.5 transition-all hover:border-emerald-500/65 hover:bg-emerald-500/18"
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    onClick={() => handleCopy("email", PROFILE.email)}
+                    aria-label="Copy email address"
+                    className="shrink-0"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm shadow-emerald-500/30">
-                        <WhatsAppIcon className="size-5" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">
-                          Chat on WhatsApp
-                        </p>
-                        <p className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
-                          Fast response for hiring &amp; work
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowUpRight className="size-4 text-emerald-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
+                    {copied === "email" ? (
+                      <Check className="size-3.5 text-primary" />
+                    ) : (
+                      <Copy className="size-3.5" />
+                    )}
+                  </Button>
                 </div>
+
+                {/* Phone */}
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/70 p-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <Phone className="size-4 shrink-0 text-primary" />
+                    <a
+                      href={PROFILE.phoneHref}
+                      className="truncate font-mono text-xs font-medium text-foreground hover:text-primary sm:text-sm"
+                    >
+                      {PROFILE.phone}
+                    </a>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    onClick={() => handleCopy("phone", PROFILE.phone)}
+                    aria-label="Copy phone number"
+                    className="shrink-0"
+                  >
+                    {copied === "phone" ? (
+                      <Check className="size-3.5 text-primary" />
+                    ) : (
+                      <Copy className="size-3.5" />
+                    )}
+                  </Button>
+                </div>
+
+                {/* WhatsApp CTA */}
+                <a
+                  href={PROFILE.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-accent-success/35 bg-accent-success/10 p-3.5 transition-colors hover:border-accent-success/65 hover:bg-accent-success/15"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-sm">
+                      <WhatsAppIcon className="size-5" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        Chat on WhatsApp
+                      </p>
+                      <p className="font-mono text-[11px] text-accent-success">
+                        Fast response for hiring &amp; projects
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="size-4 text-accent-success transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
               </div>
 
-              <p className="mt-6 border-t border-border/60 pt-4 font-mono text-xs text-muted-foreground">
-                Typically responds within 24 hours · {PROFILE.timezone}
-              </p>
+              <div className="mt-6 space-y-2.5 border-t border-border/60 pt-4 text-xs text-muted-foreground">
+                <p>
+                  Notice: Immediate–4 wks · EN / AR · {PROFILE.timezone}
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono">Replies within 24h</span>
+                  <Link
+                    href="/resume"
+                    className="inline-flex items-center gap-1 font-mono font-medium text-primary hover:underline"
+                  >
+                    <FileText className="size-3.5" />
+                    Resume / PDF
+                  </Link>
+                </div>
+              </div>
             </SpotlightCard>
           </Reveal>
 
-          {/* Right Column — Intent-Aware Validated Contact Form */}
+          {/* Right Column — Contact Form */}
           <Reveal className="lg:col-span-7" delay={0.1}>
-            <SpotlightCard className="p-6 sm:p-7">
+            <SpotlightCard interactive={false} className="p-6 sm:p-7">
               <form
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
@@ -389,7 +364,7 @@ export function ContactSection() {
 
                 {/* Inquiry Type Selector */}
                 <div className="space-y-2">
-                  <Label>What are you reaching out about?</Label>
+                  <Label>Topic</Label>
                   <div className="flex flex-wrap gap-2">
                     {INQUIRY_OPTIONS.map((option) => {
                       const Icon = option.icon;
@@ -405,7 +380,7 @@ export function ContactSection() {
                           }
                           aria-pressed={active}
                           className={cn(
-                            "inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium whitespace-nowrap transition-all",
+                            "inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors",
                             active
                               ? "border-primary bg-primary/15 text-primary shadow-xs"
                               : "border-border/80 bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -452,11 +427,10 @@ export function ContactSection() {
                   </div>
                 </div>
 
-                {/* Contextual Field based on Track */}
                 {inquiryType === "remote" || inquiryType === "relocation" ? (
                   <div className="space-y-2">
                     <Label htmlFor="contact-company">
-                      Company &amp; Role Location{" "}
+                      Company &amp; Location{" "}
                       <span className="font-normal text-muted-foreground">
                         (optional)
                       </span>
@@ -465,7 +439,7 @@ export function ContactSection() {
                       id="contact-company"
                       placeholder={
                         inquiryType === "relocation"
-                          ? "e.g., Acme GmbH · Berlin, Germany / Dubai, UAE"
+                          ? "e.g., Acme GmbH · Berlin / Dubai"
                           : "e.g., Acme Labs · Remote (EU / US-East)"
                       }
                       {...register("companyOrLocation")}
@@ -476,7 +450,7 @@ export function ContactSection() {
                 {inquiryType === "freelance" ? (
                   <div className="space-y-2">
                     <Label>
-                      Estimated Project Budget{" "}
+                      Estimated Budget{" "}
                       <span className="font-normal text-muted-foreground">
                         (optional)
                       </span>
@@ -497,7 +471,7 @@ export function ContactSection() {
                             className={cn(
                               "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
                               active
-                                ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-500 dark:text-emerald-400"
+                                ? "border-accent-success/60 bg-accent-success/15 text-accent-success"
                                 : "border-border/80 bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
                             )}
                           >
@@ -528,8 +502,8 @@ export function ContactSection() {
                   <Label htmlFor="contact-message">Message</Label>
                   <Textarea
                     id="contact-message"
-                    rows={5}
-                    placeholder="Share a bit about the role, relocation package, product scope, or timeline..."
+                    rows={4}
+                    placeholder="Share a bit about the role, project scope, or timeline..."
                     aria-invalid={Boolean(errors.message)}
                     {...register("message")}
                   />
@@ -543,9 +517,9 @@ export function ContactSection() {
                 {deliveryFallback ? (
                   <div
                     role="alert"
-                    className="space-y-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs"
+                    className="space-y-3 rounded-xl border border-accent-amber/35 bg-accent-amber/10 p-4 text-xs"
                   >
-                    <div className="flex items-start gap-2.5 text-amber-700 dark:text-amber-300">
+                    <div className="flex items-start gap-2.5 text-accent-amber">
                       <AlertCircle className="mt-0.5 size-4 shrink-0" />
                       <p className="leading-relaxed">{deliveryFallback.error}</p>
                     </div>
@@ -561,7 +535,7 @@ export function ContactSection() {
                         href={deliveryFallback.whatsappHref}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-medium text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent-success/40 bg-accent-success/15 px-3 py-1.5 font-medium text-accent-success hover:bg-accent-success/20"
                       >
                         <WhatsAppIcon className="size-3.5" />
                         <span>Send via WhatsApp</span>
@@ -570,10 +544,7 @@ export function ContactSection() {
                   </div>
                 ) : null}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <p className="font-mono text-xs text-muted-foreground">
-                    Delivered to {PROFILE.email}
-                  </p>
+                <div className="flex justify-end pt-1">
                   <Button
                     type="submit"
                     size="lg"

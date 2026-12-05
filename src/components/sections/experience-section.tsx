@@ -11,14 +11,14 @@ export function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="scroll-mt-20 border-t border-border/60 py-20 sm:py-24"
+      className="border-t border-border/60 py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-12 px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeader
-            eyebrow="Experience & Education"
-            title="Where I've shipped & learned"
-            description="Production frontend and full-stack experience across enterprise platforms and SaaS products, grounded in Computer Science and ITI engineering training."
+            eyebrow="Experience"
+            title="Where I've shipped & learned."
+            description="Production frontend and full-stack experience across enterprise platforms and SaaS products."
           />
         </Reveal>
 
@@ -31,22 +31,22 @@ export function ExperienceSection() {
 
           <TimelineProgress>
             {EXPERIENCES.map((exp, index) => (
-              <Reveal key={exp.id} delay={index * 0.06}>
+              <Reveal key={exp.id} delay={index * 0.05}>
                 <div className="relative">
                   {/* Timeline Dot */}
                   <span
                     aria-hidden="true"
                     className={`absolute top-6 -left-6 flex size-3.5 items-center justify-center rounded-full border-2 border-background sm:-left-8 ${
                       exp.current
-                        ? "bg-primary shadow-[0_0_12px_var(--cyber-emerald)]"
+                        ? "bg-primary shadow-[0_0_10px_var(--primary)]"
                         : "bg-muted-foreground/60"
                     }`}
                   />
 
-                  <SpotlightCard className="p-6">
-                    <div className="flex flex-col justify-between gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-start">
+                  <SpotlightCard interactive={false} className="p-6">
+                    <div className="flex flex-col justify-between gap-2.5 border-b border-border/60 pb-4 sm:flex-row sm:items-start">
                       <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-lg font-bold text-foreground sm:text-xl">
                             {exp.role}
                           </h3>
@@ -76,11 +76,7 @@ export function ExperienceSection() {
                       </div>
                     </div>
 
-                    <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                      {exp.summary}
-                    </p>
-
-                    <ul className="mt-3 space-y-2 text-sm text-foreground/90">
+                    <ul className="mt-4 space-y-2 text-sm text-foreground/90">
                       {exp.highlights.map((bullet) => (
                         <li key={bullet} className="flex gap-2.5 leading-relaxed">
                           <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/80" />
@@ -108,48 +104,42 @@ export function ExperienceSection() {
         </div>
 
         {/* Education */}
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <GraduationCap className="size-4 text-cyber-cyan" />
-            <span>Education &amp; Credentials</span>
+            <GraduationCap className="size-4 text-primary" />
+            <span>Education</span>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
             {EDUCATION.map((edu, index) => (
-              <Reveal key={edu.id} delay={index * 0.06}>
-                <SpotlightCard className="flex h-full flex-col justify-between p-6">
-                  <div className="space-y-3">
+              <Reveal key={edu.id} delay={index * 0.05}>
+                <SpotlightCard interactive={false} className="h-full p-5 sm:p-6">
+                  <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge
-                        variant="outline"
-                        className="border-cyber-cyan/30 bg-cyber-cyan/10 font-mono text-[11px] text-cyber-cyan"
-                      >
+                      <span className="font-mono text-xs text-muted-foreground">
                         {edu.period}
-                      </Badge>
+                      </span>
                       {edu.credential ? (
-                        <span className="font-mono text-[11px] text-primary">
+                        <Badge
+                          variant="outline"
+                          className="border-primary/30 bg-primary/8 font-mono text-[11px] text-primary"
+                        >
                           {edu.credential}
-                        </span>
+                        </Badge>
                       ) : null}
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-bold text-foreground">
+                      <h3 className="text-base font-bold text-foreground sm:text-lg">
                         {edu.institution}
                       </h3>
-                      <p className="mt-0.5 text-sm font-medium text-foreground/90">
-                        {edu.degree} —{" "}
-                        <span className="text-primary">{edu.field}</span>
+                      <p className="mt-0.5 text-sm text-muted-foreground">
+                        <span className="font-medium text-foreground/90">
+                          {edu.degree}
+                        </span>{" "}
+                        · {edu.field}
                       </p>
                     </div>
-
-                    <ul className="space-y-1.5 pt-1 text-sm text-muted-foreground">
-                      {edu.highlights.map((item) => (
-                        <li key={item} className="leading-relaxed">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
                   </div>
                 </SpotlightCard>
               </Reveal>

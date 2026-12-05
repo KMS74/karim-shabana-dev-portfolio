@@ -22,8 +22,9 @@ import { SocialPlatformIcon } from "@/components/ui-custom/social-icons";
 const NAV_ITEMS = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
-  { id: "services", label: "Services" },
   { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+  { id: "work-with-me", label: "Hire" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -127,7 +128,7 @@ export function Navbar() {
           >
             <Search className="size-3.5 text-primary" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="rounded-md border border-border bg-muted/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <kbd className="hidden rounded-md border border-border bg-muted/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline">
               Ctrl K
             </kbd>
           </Button>

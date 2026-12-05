@@ -1,14 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import {
-  ArrowRight,
-  CheckCircle2,
-  FileText,
-  Globe,
-  Plane,
-  Rocket,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Globe, Plane, Rocket } from "lucide-react";
 
 import { ENGAGEMENT_TRACKS } from "@/data/engagement";
 import { PROFILE } from "@/data/profile";
@@ -41,93 +33,47 @@ export function EngagementSection() {
   return (
     <section
       id="work-with-me"
-      className="scroll-mt-20 border-t border-border/60 py-20 sm:py-24"
+      className="border-t border-border/60 py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl space-y-12 px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <Reveal>
-            <SectionHeader
-              eyebrow="05 // Work With Me"
-              title="Built for remote teams, global relocation & freelance launches."
-              description="Whether you're hiring for an international remote team, sponsoring relocation to Europe or the GCC, or shipping a product MVP — here's how we can work together."
-            />
-          </Reveal>
-
-          <Reveal delay={0.08}>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Badge
-                variant="outline"
-                className="rounded-full border-primary/35 bg-primary/10 px-3 py-1 font-mono text-xs text-primary"
-              >
-                {PROFILE.noticePeriod}
-              </Badge>
-              <Link
-                href="/resume"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "sm" }),
-                  "gap-1.5 rounded-xl border-border/80 glass-pill hover:border-primary/50",
-                )}
-              >
-                <FileText className="size-3.5 text-primary" />
-                <span>View / Print Resume</span>
-              </Link>
-            </div>
-          </Reveal>
-        </div>
+      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeader
+            eyebrow="Work With Me"
+            title="Three ways we can work together."
+            description="Available for international remote teams, visa-sponsored relocation, and focused freelance builds."
+          />
+        </Reveal>
 
         <div className="grid gap-6 lg:grid-cols-3">
           {ENGAGEMENT_TRACKS.map((track, index) => {
             const Icon = TRACK_ICONS[track.id];
             const whatsappHref = `https://wa.me/${PROFILE.whatsappNumber}?text=${encodeURIComponent(track.whatsappMessage)}`;
-
-            const accentStyles =
-              track.accent === "cyan"
-                ? {
-                    iconBg:
-                      "border-cyber-cyan/35 bg-cyber-cyan/12 text-cyber-cyan",
-                    badge:
-                      "border-cyber-cyan/35 bg-cyber-cyan/10 text-cyber-cyan",
-                    check: "text-cyber-cyan",
-                  }
-                : track.accent === "emerald"
-                  ? {
-                      iconBg:
-                        "border-emerald-500/35 bg-emerald-500/12 text-emerald-500 dark:text-emerald-400",
-                      badge:
-                        "border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-                      check: "text-emerald-500 dark:text-emerald-400",
-                    }
-                  : {
-                      iconBg: "border-primary/35 bg-primary/12 text-primary",
-                      badge: "border-primary/35 bg-primary/10 text-primary",
-                      check: "text-primary",
-                    };
+            const isFreelance = track.id === "freelance";
 
             return (
-              <Reveal key={track.id} delay={index * 0.07}>
+              <Reveal key={track.id} delay={index * 0.06}>
                 <SpotlightCard className="flex h-full flex-col justify-between p-6">
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     <div className="flex items-start justify-between gap-3">
                       <div
                         className={cn(
-                          "flex size-11 items-center justify-center rounded-2xl border",
-                          accentStyles.iconBg,
+                          "flex size-10 items-center justify-center rounded-xl border",
+                          isFreelance
+                            ? "border-accent-success/35 bg-accent-success/10 text-accent-success"
+                            : "border-primary/30 bg-primary/10 text-primary",
                         )}
                       >
                         <Icon className="size-5" />
                       </div>
                       <Badge
                         variant="outline"
-                        className={cn("font-mono text-[11px]", accentStyles.badge)}
+                        className="border-border/80 bg-background/60 font-mono text-[11px] text-muted-foreground"
                       >
                         {track.availability}
                       </Badge>
                     </div>
 
-                    <div className="space-y-2">
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        {track.badge}
-                      </p>
+                    <div className="space-y-1.5">
                       <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
                         {track.title}
                       </h3>
@@ -136,16 +82,18 @@ export function EngagementSection() {
                       </p>
                     </div>
 
-                    <ul className="space-y-2.5 pt-1">
+                    <ul className="space-y-2 pt-1">
                       {track.highlights.map((bullet) => (
                         <li
                           key={bullet}
-                          className="flex items-start gap-2.5 text-xs leading-relaxed text-foreground/90 sm:text-sm"
+                          className="flex items-start gap-2 text-sm leading-relaxed text-foreground/90"
                         >
                           <CheckCircle2
                             className={cn(
                               "mt-0.5 size-4 shrink-0",
-                              accentStyles.check,
+                              isFreelance
+                                ? "text-accent-success"
+                                : "text-primary",
                             )}
                           />
                           <span>{bullet}</span>
@@ -154,7 +102,7 @@ export function EngagementSection() {
                     </ul>
                   </div>
 
-                  <div className="mt-6 flex items-center gap-2 border-t border-border/60 pt-5">
+                  <div className="mt-6 flex items-center gap-2 border-t border-border/60 pt-4">
                     <Button
                       type="button"
                       size="sm"
@@ -172,7 +120,7 @@ export function EngagementSection() {
                       aria-label={`WhatsApp about ${track.title}`}
                       className={cn(
                         buttonVariants({ variant: "outline", size: "icon" }),
-                        "size-9 shrink-0 rounded-xl border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:border-emerald-500/70 hover:bg-emerald-500/18 dark:text-emerald-400",
+                        "size-9 shrink-0 rounded-xl border-accent-success/40 bg-accent-success/10 text-accent-success hover:border-accent-success/70 hover:bg-accent-success/15",
                       )}
                     >
                       <WhatsAppIcon className="size-4" />

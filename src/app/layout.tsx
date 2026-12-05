@@ -147,7 +147,7 @@ const jsonLd = {
         },
         {
           "@type": "EducationalOrganization",
-          name: "Minufiya University",
+          name: "Menoufia University",
         },
       ],
       address: {
@@ -191,20 +191,23 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
 
-        {/* Fixed Ambient Aurora Backdrop for Frosted Glass Refraction */}
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+
+        {/* Fixed ambient backdrop (kept light for scroll performance) */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         >
-          <div className="absolute -top-40 left-[12%] h-[520px] w-[520px] rounded-full bg-primary/18 blur-[140px] dark:bg-primary/20" />
-          <div className="absolute top-[28%] -right-24 h-[460px] w-[460px] rounded-full bg-cyber-cyan/14 blur-[140px] dark:bg-cyber-cyan/16" />
-          <div className="absolute bottom-[-10%] left-[30%] h-[420px] w-[520px] rounded-full bg-cyber-aurora/10 blur-[150px] dark:bg-cyber-aurora/14" />
+          <div className="absolute -top-48 left-[10%] h-[480px] w-[480px] rounded-full bg-primary/12 blur-[120px] dark:bg-primary/16" />
+          <div className="absolute top-[35%] -right-32 h-[420px] w-[420px] rounded-full bg-cyber-cyan/10 blur-[120px] dark:bg-cyber-cyan/12" />
         </div>
 
         <AppProviders>
           <ScrollProgressBar />
           <Navbar />
-          <main id="main-content" className="flex-1">
+          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
           <Footer />

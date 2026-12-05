@@ -40,13 +40,12 @@ import { SocialPlatformIcon, WhatsAppIcon } from "@/components/ui-custom/social-
 
 const NAV_DESTINATIONS = [
   { id: "top", label: "Top / Hero", icon: Compass, shortcut: "G H" },
-  { id: "about", label: "About & Philosophy", icon: User, shortcut: "G A" },
-  { id: "projects", label: "Featured Projects", icon: FolderGit2, shortcut: "G P" },
-  { id: "skills", label: "Tech Stack & Skills", icon: Code2, shortcut: "G S" },
+  { id: "about", label: "About", icon: User, shortcut: "G A" },
+  { id: "projects", label: "Projects", icon: FolderGit2, shortcut: "G P" },
   { id: "experience", label: "Experience & Education", icon: Briefcase, shortcut: "G E" },
-  { id: "services", label: "Services (Work & Freelance)", icon: Sparkles, shortcut: "G V" },
+  { id: "skills", label: "Skills & Tech Stack", icon: Code2, shortcut: "G S" },
   { id: "work-with-me", label: "Work With Me (Remote · Relocation · Freelance)", icon: Globe, shortcut: "G W" },
-  { id: "contact", label: "Contact & Outreach", icon: Mail, shortcut: "G C" },
+  { id: "contact", label: "Contact", icon: Mail, shortcut: "G C" },
 ];
 
 export function CommandPalette() {

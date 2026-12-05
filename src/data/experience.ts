@@ -10,14 +10,12 @@ export const EXPERIENCES: ExperienceItem[] = [
     duration: "2+ yrs",
     location: "Cairo, Egypt · Hybrid",
     current: true,
-    summary:
-      "Developing enterprise web applications, monitoring tools, and operational platforms with React, Next.js, and TypeScript.",
     highlights: [
-      "Optimized rendering, asset delivery, and frontend performance, achieving a 30% improvement in page load efficiency.",
-      "Built internal monitoring, incident management, and operational platforms supporting critical workflows.",
-      "Integrated RESTful APIs and real-time data services in collaboration with backend engineering teams.",
+      "Improved page load efficiency by 30% through rendering and asset optimizations.",
+      "Built internal monitoring, incident management, and operations platforms.",
+      "Integrated REST APIs and real-time data services with the backend team.",
     ],
-    skills: ["React", "Next.js", "TypeScript", "REST APIs", "Performance"],
+    skills: ["React", "Next.js", "TypeScript", "REST APIs"],
   },
   {
     id: "passboard",
@@ -27,14 +25,12 @@ export const EXPERIENCES: ExperienceItem[] = [
     period: "May 2023 – Sep 2024",
     duration: "1 yr 4 mos",
     location: "Cairo, Egypt · Hybrid",
-    summary:
-      "Co-developed scalable Buyer and Organizer portals for a SaaS event management & ticketing platform.",
     highlights: [
-      "Built secure ticket purchasing, order management, automated invitations, and digital ticketing workflows.",
-      "Implemented multi-language support and timezone-aware event handling across buyer and organizer portals.",
-      "Managed complex state and dynamic form validation using Redux Toolkit, Formik, and Zod.",
+      "Co-built the Buyer and Organizer portals of a SaaS event ticketing platform.",
+      "Shipped checkout, digital tickets, invitations, i18n, and timezone-aware events.",
+      "Managed complex state and forms with Redux Toolkit, Formik, and Zod.",
     ],
-    skills: ["React", "Next.js", "TypeScript", "Redux Toolkit", "Formik", "Zod"],
+    skills: ["React", "Next.js", "Redux Toolkit", "Zod"],
   },
   {
     id: "algoriza",
@@ -44,12 +40,10 @@ export const EXPERIENCES: ExperienceItem[] = [
     period: "Oct 2023 – Dec 2023",
     duration: "3 mos",
     location: "Cairo, Egypt · Remote",
-    summary:
-      "Built reactive frontend modules using Vue.js and Pinia in a remote agile team.",
     highlights: [
-      "Implemented Vue 3 views and centralized Pinia state management with clean code reviews.",
+      "Built Vue 3 views with Pinia state management in a remote agile team.",
     ],
-    skills: ["Vue.js", "Pinia", "JavaScript"],
+    skills: ["Vue.js", "Pinia"],
   },
 ];
 
@@ -58,21 +52,21 @@ export const EDUCATION: EducationItem[] = [
     id: "iti",
     institution: "Information Technology Institute (ITI)",
     degree: "9-Month Professional Training Program",
-    field: "Open-Source Application Development Track",
+    field: "Open-Source Application Development",
     period: "Oct 2022 – Jul 2023",
     credential: "ITI Certified",
     highlights: [
-      "Intensive full-stack engineering program in open-source web architectures, APIs, and databases.",
+      "Intensive full-stack program covering web architecture, APIs, and databases.",
     ],
   },
   {
     id: "minufiya",
     institution: "Menoufia University",
     degree: "B.Sc. in Computer Science",
-    field: "Computer Science · Grade: Good",
+    field: "Computer Science",
     period: "Jul 2018 – Jul 2022",
     highlights: [
-      "Core foundations in algorithms, data structures, relational databases, and software engineering.",
+      "Algorithms, data structures, databases, and software engineering.",
     ],
   },
 ];

@@ -53,7 +53,7 @@ export function WhatsAppFloat() {
   return (
     <div
       data-whatsapp-float="true"
-      className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3"
+      className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:right-5 sm:bottom-5"
     >
       <AnimatePresence>
         {open ? (
@@ -76,7 +76,7 @@ export function WhatsAppFloat() {
                   <p className="font-heading text-sm font-bold text-foreground">
                     {PROFILE.name}
                   </p>
-                  <p className="font-mono text-[11px] text-emerald-500 dark:text-emerald-400">
+                  <p className="font-mono text-[11px] text-accent-success">
                     WhatsApp · Hiring &amp; Work
                   </p>
                 </div>
@@ -109,7 +109,7 @@ export function WhatsAppFloat() {
                     className="group flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/55 px-3 py-2.5 transition-all hover:border-emerald-500/45 hover:bg-emerald-500/8"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-500 dark:text-emerald-400">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-success/12 text-accent-success">
                         <Icon className="size-4" />
                       </span>
                       <div>
@@ -121,7 +121,7 @@ export function WhatsAppFloat() {
                         </p>
                       </div>
                     </div>
-                    <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-400" />
+                    <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-success" />
                   </a>
                 );
               })}
@@ -150,7 +150,7 @@ export function WhatsAppFloat() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Open WhatsApp chat for hiring and work"
         aria-expanded={open}
-        className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-emerald-500/40 bg-emerald-500 px-4 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition-all hover:-translate-y-0.5 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+        className="group inline-flex size-12 items-center justify-center gap-2.5 rounded-full border border-emerald-500/40 bg-emerald-600 text-sm font-semibold text-white shadow-lg shadow-emerald-600/30 transition-all hover:-translate-y-0.5 hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:h-12 sm:w-auto sm:px-4"
       >
         <span className="relative flex size-5 items-center justify-center">
           <WhatsAppIcon className="size-5" />
