@@ -1,18 +1,18 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://karimshabana.dev";
   const lastModified = new Date("2026-12-05");
 
   return [
     {
-      url: baseUrl,
+      url: SITE_URL,
       lastModified,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${baseUrl}/resume`,
+      url: `${SITE_URL}/resume`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
