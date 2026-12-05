@@ -2,34 +2,35 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Briefcase, Code2, MessageCircle, Phone, X } from "lucide-react";
+import { ArrowUpRight, Code2, Globe, Phone, Plane, X } from "lucide-react";
 
 import { PROFILE } from "@/data/profile";
 import { WhatsAppIcon } from "@/components/ui-custom/social-icons";
 
 const WHATSAPP_TOPICS = [
   {
-    id: "hiring",
-    label: "Hiring / Full-Time Role",
-    subtitle: "Discuss Frontend or Full-Stack roles",
-    icon: Briefcase,
+    id: "remote",
+    label: "Remote Full-Time Role",
+    subtitle: "Frontend or Full-Stack remote teams",
+    icon: Globe,
     message:
-      "Hi Karim, I saw your portfolio and would like to discuss a Frontend / Full-Stack engineering role with you.",
+      "Hi Karim, I saw your portfolio and would like to discuss a remote Frontend / Full-Stack engineering role with you.",
   },
   {
-    id: "project",
+    id: "relocation",
+    label: "Relocation Role (EU / GCC)",
+    subtitle: "Europe, UAE & KSA visa-sponsored roles",
+    icon: Plane,
+    message:
+      "Hi Karim, I'd like to discuss a relocation-sponsored Frontend / Full-Stack engineering opportunity (Europe / GCC) with you.",
+  },
+  {
+    id: "freelance",
     label: "Freelance / Project Work",
-    subtitle: "Scope a web app, SaaS, or API build",
+    subtitle: "Scope a web app, SaaS, or MVP build",
     icon: Code2,
     message:
-      "Hi Karim, I have a web / full-stack project I'd love to collaborate on with you.",
-  },
-  {
-    id: "hello",
-    label: "Quick Hello",
-    subtitle: "Start a direct conversation",
-    icon: MessageCircle,
-    message: "Hi Karim, I visited your portfolio and would love to connect!",
+      "Hi Karim, I have a freelance / product project I'd love to collaborate on with you.",
   },
 ];
 
@@ -50,7 +51,10 @@ export function WhatsAppFloat() {
   }, [open]);
 
   return (
-    <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3">
+    <div
+      data-whatsapp-float="true"
+      className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3"
+    >
       <AnimatePresence>
         {open ? (
           <motion.div

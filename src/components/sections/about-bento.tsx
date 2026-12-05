@@ -16,6 +16,7 @@ import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
 import { SectionHeader } from "@/components/ui-custom/section-header";
 import { Reveal } from "@/components/ui-custom/reveal";
 import { AnimatedBar } from "@/components/ui-custom/animated-bar";
+import { TimezoneClock } from "@/components/ui-custom/timezone-clock";
 import { GitHubIcon } from "@/components/ui-custom/social-icons";
 
 interface AboutBentoProps {
@@ -205,17 +206,23 @@ export function AboutBento({ stats }: AboutBentoProps) {
                 </h3>
 
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Comfortable in hybrid product teams and async remote engineering
-                  environments across EMEA and US timezones.
+                  Open to international remote teams, freelance builds, and
+                  visa-sponsored relocation to{" "}
+                  <span className="font-medium text-foreground">
+                    Europe &amp; GCC (KSA, UAE)
+                  </span>
+                  .
                 </p>
+
+                <TimezoneClock />
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-2 border-t border-border/60 pt-4">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-border/60 pt-4">
                 <Badge variant="outline" className="font-mono text-[11px]">
-                  ITI Open Source Diploma
+                  {PROFILE.noticePeriod}
                 </Badge>
                 <Badge variant="outline" className="font-mono text-[11px]">
-                  B.Sc. Computer Science
+                  ITI + B.Sc. CS
                 </Badge>
               </div>
             </SpotlightCard>

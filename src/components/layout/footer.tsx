@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -20,10 +21,12 @@ import {
 } from "@/components/ui-custom/social-icons";
 
 const QUICK_LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Experience" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#about", label: "About" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#services", label: "Services" },
+  { href: "/#experience", label: "Experience" },
+  { href: "/#work-with-me", label: "Work With Me" },
+  { href: "/resume", label: "Resume / CV" },
 ];
 
 const FOOTER_PROJECTS = CURATED_PROJECTS.slice(0, 4);
@@ -38,31 +41,23 @@ export function Footer() {
       />
 
       <div className="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pb-12 lg:px-8">
-        {/* Rich Frosted-Glass Hiring & Collaboration Banner */}
-        <div className="relative mb-12 overflow-hidden rounded-3xl border border-border/80 p-6 glass-panel sm:p-8">
+        {/* Compact Frosted-Glass Hiring & Collaboration Banner */}
+        <div className="relative mb-10 overflow-hidden rounded-2xl border border-border/80 p-5 glass-panel sm:p-6">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-primary/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-cyber-cyan/15 blur-3xl"
+            className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-primary/20 blur-3xl"
           />
 
-          <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="max-w-2xl space-y-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 font-mono text-[11px] font-medium text-primary">
+          <div className="relative flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-primary">
                 <Sparkles className="size-3 text-cyber-cyan" />
                 <span>{PROFILE.availability}</span>
               </div>
-              <h2 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              <h2 className="font-heading text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                 Ready to build something{" "}
                 <span className="text-gradient-cyber">remarkable together?</span>
               </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Available for Frontend &amp; Full-Stack engineering roles,
-                product collaborations, and freelance engagements worldwide.
-              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -144,12 +139,12 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm">
               {QUICK_LINKS.map((item) => (
                 <li key={item.href}>
-                  <a
+                  <Link
                     href={item.href}
                     className="text-muted-foreground transition-colors hover:text-primary"
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

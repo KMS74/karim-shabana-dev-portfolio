@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { contactSchema } from "@/lib/schemas/contact";
 
+const INQUIRY_LABELS: Record<string, string> = {
+  remote: "Remote Role",
+  relocation: "Relocation Role (EU / GCC)",
+  freelance: "Freelance Project",
+  general: "General Inquiry",
+};
+
 export async function POST(request: Request) {
   try {
     const body: unknown = await request.json();
@@ -19,7 +26,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, subject, message, website } = parsed.data;
+    const {
+      inquiryType,
+      name,
+      email,
+      companyOrLocation,
+      budgetRange,
+      subject,
+      message,
+      website,
+    } = parsed.data;
 
     // Silently accept if honeypot field was filled by a bot
     if (website && website.trim().length > 0) {
@@ -29,9 +45,18 @@ export async function POST(request: Request) {
       });
     }
 
+    const inquiryLabel = INQUIRY_LABELS[inquiryType] ?? "Inquiry";
     const resendApiKey = process.env.RESEND_API_KEY;
     const toEmail =
       process.env.CONTACT_TO_EMAIL || "karim.shabana.dev@gmail.com";
+
+    const extraMeta = [
+      `Track: ${inquiryLabel}`,
+      companyOrLocation ? `Company / Location: ${companyOrLocation}` : null,
+      budgetRange ? `Estimated Budget: ${budgetRange}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     if (resendApiKey) {
       const resendRes = await fetch("https://api.resend.com/emails", {
@@ -44,8 +69,8 @@ export async function POST(request: Request) {
           from: "Portfolio Contact <onboarding@resend.dev>",
           to: [toEmail],
           reply_to: email,
-          subject: `[Portfolio] ${subject}`,
-          text: `From: ${name} <${email}>\n\n${message}`,
+          subject: `[Portfolio · ${inquiryLabel}] ${subject}`,
+          text: `From: ${name} <${email}>\n${extraMeta}\n\n${message}`,
         }),
       });
 
@@ -54,15 +79,19 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             ok: false,
-            error: "Email service error. Please email karim.shabana.dev@gmail.com directly.",
+            error:
+              "Email service error. Please email karim.shabana.dev@gmail.com directly.",
           },
           { status: 502 },
         );
       }
     } else {
       console.info("[Portfolio Contact Submission]", {
+        inquiryType,
         name,
         email,
+        companyOrLocation: companyOrLocation || undefined,
+        budgetRange: budgetRange || undefined,
         subject,
         messageLength: message.length,
         receivedAt: new Date().toISOString(),

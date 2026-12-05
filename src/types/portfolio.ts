@@ -1,5 +1,31 @@
 export type ProjectCategory = "all" | "fullstack" | "frontend" | "backend" | "ai";
 
+export type ContactInquiryType = "remote" | "relocation" | "freelance" | "general";
+
+export interface EngagementTrack {
+  id: Exclude<ContactInquiryType, "general">;
+  badge: string;
+  title: string;
+  subtitle: string;
+  availability: string;
+  highlights: string[];
+  ctaLabel: string;
+  whatsappMessage: string;
+  accent: "primary" | "cyan" | "emerald";
+}
+
+export interface ServiceItem {
+  id: string;
+  title: string;
+  tag: string;
+  audience: "freelance" | "work" | "both";
+  defaultInquiry: ContactInquiryType;
+  summary: string;
+  deliverables: string[];
+  iconName: "rocket" | "layout" | "server" | "shield" | "sparkles" | "gauge";
+  whatsappMessage: string;
+}
+
 export interface SocialLink {
   key: "github" | "linkedin" | "devto";
   label: string;
@@ -31,6 +57,9 @@ export interface ProfileConfig {
   whatsappUrl: string;
   avatarUrl: string;
   availability: string;
+  noticePeriod: string;
+  relocationRegions: string[];
+  languages: string[];
   currentCompany: string;
   links: SocialLinks;
   socials: SocialLink[];

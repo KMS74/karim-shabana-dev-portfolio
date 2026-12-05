@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   Briefcase,
+  FileText,
   GitBranch,
   MapPin,
   Sparkles,
@@ -14,7 +16,10 @@ import type { GitHubStats } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SocialPlatformIcon, WhatsAppIcon } from "@/components/ui-custom/social-icons";
+import {
+  SocialPlatformIcon,
+  WhatsAppIcon,
+} from "@/components/ui-custom/social-icons";
 import { CommandPaletteTrigger } from "@/components/ui-custom/command-palette-trigger";
 import { HeroParallaxCard } from "@/components/ui-custom/hero-parallax";
 
@@ -60,20 +65,12 @@ export function HeroSection({ stats }: HeroSectionProps) {
               {PROFILE.title}
             </p>
             <h1 className="text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-[4.25rem] lg:leading-[1.03]">
-              Karim{" "}
-              <span className="text-gradient-cyber">Shabana</span>
+              Karim <span className="text-gradient-cyber">Shabana</span>
             </h1>
-            <p className="font-heading text-xl font-semibold tracking-tight text-foreground/90 sm:text-2xl">
-              Crafting scalable web products from pixel to production.
-            </p>
-            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               {PROFILE.bio}
             </p>
           </div>
-
-          <blockquote className="rounded-xl border border-border/70 border-l-2 border-l-primary px-4 py-3 font-mono text-xs italic text-muted-foreground glass-pill sm:text-sm">
-            &ldquo;{PROFILE.quote}&rdquo;
-          </blockquote>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
@@ -99,6 +96,17 @@ export function HeroSection({ stats }: HeroSectionProps) {
               <WhatsAppIcon className="size-4" />
               <span>WhatsApp Me</span>
             </a>
+
+            <Link
+              href="/resume"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-11 gap-2 rounded-xl border-border/80 px-5 font-medium glass-pill hover:border-primary/50",
+              )}
+            >
+              <FileText className="size-4 text-primary" />
+              <span>Resume / CV</span>
+            </Link>
 
             <CommandPaletteTrigger />
           </div>
@@ -180,8 +188,8 @@ export function HeroSection({ stats }: HeroSectionProps) {
                 {/* Floating Verified Role Pill */}
                 <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-primary/40 px-3 py-1 font-mono text-[11px] font-medium text-foreground shadow-md glass-surface">
                   <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="size-3 text-cyber-cyan" />
-                    @{PROFILE.handle}
+                    <Sparkles className="size-3 text-cyber-cyan" />@
+                    {PROFILE.handle}
                   </span>
                 </div>
               </div>
@@ -202,13 +210,22 @@ export function HeroSection({ stats }: HeroSectionProps) {
               <code>
                 <span className="text-primary">const</span>{" "}
                 <span className="text-foreground">stack</span> = {"{\n"}
-                {"  "}ui: [<span className="text-cyan-400">&quot;Next.js&quot;</span>,{" "}
+                {"  "}ui: [
+                <span className="text-cyan-400">&quot;Next.js&quot;</span>,{" "}
                 <span className="text-cyan-400">&quot;React&quot;</span>,{" "}
-                <span className="text-cyan-400">&quot;TypeScript&quot;</span>],{"\n"}
-                {"  "}api: [<span className="text-indigo-400">&quot;NestJS&quot;</span>,{" "}
-                <span className="text-indigo-400">&quot;Spring Boot&quot;</span>,{" "}
-                <span className="text-indigo-400">&quot;Postgres&quot;</span>],{"\n"}
-                {"  "}edu: <span className="text-fuchsia-400">&quot;ITI · Minufiya CS&quot;</span>,{"\n"}
+                <span className="text-cyan-400">&quot;TypeScript&quot;</span>],
+                {"\n"}
+                {"  "}api: [
+                <span className="text-indigo-400">&quot;NestJS&quot;</span>,{" "}
+                <span className="text-indigo-400">&quot;Spring Boot&quot;</span>
+                , <span className="text-indigo-400">&quot;Postgres&quot;</span>
+                ],{"\n"}
+                {"  "}edu:{" "}
+                <span className="text-fuchsia-400">
+                  &quot;ITI · B.Sc. Computers and Information, Computer
+                  Science&quot;
+                </span>
+                ,{"\n"}
                 {"};"}
               </code>
             </pre>

@@ -1,20 +1,29 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import Link from "next/link";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
   ArrowUpRight,
+  Briefcase,
   Check,
   Copy,
+  FileText,
+  Globe,
   Loader2,
   Mail,
+  MessageSquare,
   Phone,
+  Plane,
+  Rocket,
   Send,
 } from "lucide-react";
 
 import { PROFILE } from "@/data/profile";
+import type { ContactInquiryType } from "@/types/portfolio";
+import { cn } from "@/lib/utils";
 import {
   contactSchema,
   type ContactFormValues,
@@ -26,7 +35,49 @@ import { Textarea } from "@/components/ui/textarea";
 import { Reveal } from "@/components/ui-custom/reveal";
 import { SectionHeader } from "@/components/ui-custom/section-header";
 import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
-import { SocialPlatformIcon, WhatsAppIcon } from "@/components/ui-custom/social-icons";
+import {
+  WhatsAppIcon,
+} from "@/components/ui-custom/social-icons";
+
+const INQUIRY_OPTIONS: {
+  id: ContactInquiryType;
+  label: string;
+  icon: typeof Globe;
+  subjectPlaceholder: string;
+}[] = [
+  {
+    id: "remote",
+    label: "Remote Role",
+    icon: Globe,
+    subjectPlaceholder: "Senior / Mid Frontend or Full-Stack Remote Role",
+  },
+  {
+    id: "relocation",
+    label: "Relocation (EU / GCC)",
+    icon: Plane,
+    subjectPlaceholder: "Relocation-Sponsored Engineering Role (Germany / UAE / KSA...)",
+  },
+  {
+    id: "freelance",
+    label: "Freelance Project",
+    icon: Rocket,
+    subjectPlaceholder: "Next.js / Full-Stack MVP or Product Build",
+  },
+  {
+    id: "general",
+    label: "General",
+    icon: MessageSquare,
+    subjectPlaceholder: "Collaboration or engineering question",
+  },
+];
+
+const BUDGET_RANGES = [
+  "< $2k",
+  "$2k – $5k",
+  "$5k – $10k",
+  "$10k+",
+  "Hourly / Flexible",
+];
 
 export function ContactSection() {
   const [copied, setCopied] = React.useState<"email" | "phone" | null>(null);
@@ -35,17 +86,51 @@ export function ContactSection() {
     register,
     handleSubmit,
     reset,
+    setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
+      inquiryType: "remote",
       name: "",
       email: "",
+      companyOrLocation: "",
+      budgetRange: "",
       subject: "",
       message: "",
       website: "",
     },
   });
+
+  const inquiryType =
+    useWatch({ control, name: "inquiryType" }) ?? "remote";
+  const selectedBudget =
+    useWatch({ control, name: "budgetRange" }) ?? "";
+
+  React.useEffect(() => {
+    const onSelectInquiry = (event: Event) => {
+      const custom = event as CustomEvent<
+        ContactInquiryType | { inquiryType: ContactInquiryType; subject?: string }
+      >;
+      if (!custom.detail) return;
+      if (typeof custom.detail === "string") {
+        setValue("inquiryType", custom.detail, { shouldDirty: true });
+      } else {
+        setValue("inquiryType", custom.detail.inquiryType, { shouldDirty: true });
+        if (custom.detail.subject) {
+          setValue("subject", custom.detail.subject, { shouldDirty: true });
+        }
+      }
+    };
+
+    window.addEventListener("portfolio:select-inquiry", onSelectInquiry);
+    return () =>
+      window.removeEventListener("portfolio:select-inquiry", onSelectInquiry);
+  }, [setValue]);
+
+  const activeOption =
+    INQUIRY_OPTIONS.find((opt) => opt.id === inquiryType) ?? INQUIRY_OPTIONS[0];
 
   const handleCopy = async (kind: "email" | "phone", value: string) => {
     try {
@@ -85,7 +170,16 @@ export function ContactSection() {
       toast.success(data.message ?? "Message sent successfully!", {
         description: "Thanks for reaching out — I'll get back to you soon.",
       });
-      reset();
+      reset({
+        inquiryType,
+        name: "",
+        email: "",
+        companyOrLocation: "",
+        budgetRange: "",
+        subject: "",
+        message: "",
+        website: "",
+      });
     } catch {
       toast.error("Network error while sending your message.");
     }
@@ -99,17 +193,52 @@ export function ContactSection() {
       <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeader
-            eyebrow="Get in Touch"
+            eyebrow="06 // Get in Touch"
             title="Let's build something together"
-            description="Have a frontend or full-stack role, product idea, or engineering collaboration in mind? Send a message directly or connect on LinkedIn & GitHub."
+            description="Hiring for a remote role, sponsoring relocation to Europe or the GCC, or scoping a freelance product? Choose a track below or reach out directly on WhatsApp."
           />
         </Reveal>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left Column — Direct Contact & Socials */}
+          {/* Left Column — Direct Contact, Recruiter Facts & Socials */}
           <Reveal className="lg:col-span-5" delay={0.05}>
             <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
               <div className="space-y-6">
+                {/* Recruiter Quick-Facts Strip */}
+                <div className="space-y-2.5 rounded-xl border border-primary/25 bg-primary/8 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                      <Briefcase className="size-3.5" />
+                      Recruiter Snapshot
+                    </span>
+                    <Link
+                      href="/resume"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-cyber-cyan hover:underline"
+                    >
+                      <FileText className="size-3" />
+                      Resume / PDF
+                    </Link>
+                  </div>
+                  <div className="space-y-1 text-xs text-muted-foreground">
+                    <p>
+                      <span className="font-medium text-foreground">Notice:</span>{" "}
+                      {PROFILE.noticePeriod}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground">
+                        Relocation:
+                      </span>{" "}
+                      {PROFILE.relocationRegions.join(" · ")}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground">
+                        Languages:
+                      </span>{" "}
+                      {PROFILE.languages.join(" · ")}
+                    </p>
+                  </div>
+                </div>
+
                 <div className="space-y-3">
                   <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                     Direct Contact
@@ -192,39 +321,6 @@ export function ContactSection() {
                     <ArrowUpRight className="size-4 text-emerald-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 </div>
-
-                <div className="space-y-3">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Social Profiles
-                  </span>
-                  <div className="grid gap-2.5">
-                    {PROFILE.socials.map((social) => (
-                      <a
-                        key={social.key}
-                        href={social.href}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="group flex items-center justify-between rounded-xl border border-border/70 bg-background/50 px-3.5 py-2.5 transition-colors hover:border-primary/40 hover:bg-primary/5"
-                      >
-                        <div className="flex items-center gap-3">
-                          <SocialPlatformIcon
-                            platform={social.key}
-                            className="size-4 text-primary"
-                          />
-                          <div>
-                            <p className="text-sm font-medium text-foreground">
-                              {social.label}
-                            </p>
-                            <p className="font-mono text-xs text-muted-foreground">
-                              {social.handle}
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowUpRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
               </div>
 
               <p className="mt-6 border-t border-border/60 pt-4 font-mono text-xs text-muted-foreground">
@@ -233,7 +329,7 @@ export function ContactSection() {
             </SpotlightCard>
           </Reveal>
 
-          {/* Right Column — Validated Contact Form */}
+          {/* Right Column — Intent-Aware Validated Contact Form */}
           <Reveal className="lg:col-span-7" delay={0.1}>
             <SpotlightCard className="p-6 sm:p-7">
               <form
@@ -251,6 +347,38 @@ export function ContactSection() {
                     autoComplete="off"
                     {...register("website")}
                   />
+                </div>
+
+                {/* Inquiry Type Selector */}
+                <div className="space-y-2">
+                  <Label>What are you reaching out about?</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {INQUIRY_OPTIONS.map((option) => {
+                      const Icon = option.icon;
+                      const active = inquiryType === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() =>
+                            setValue("inquiryType", option.id, {
+                              shouldDirty: true,
+                            })
+                          }
+                          aria-pressed={active}
+                          className={cn(
+                            "inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium whitespace-nowrap transition-all",
+                            active
+                              ? "border-primary bg-primary/15 text-primary shadow-xs"
+                              : "border-border/80 bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                          )}
+                        >
+                          <Icon className="size-3.5 shrink-0" />
+                          <span>{option.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -286,11 +414,68 @@ export function ContactSection() {
                   </div>
                 </div>
 
+                {/* Contextual Field based on Track */}
+                {inquiryType === "remote" || inquiryType === "relocation" ? (
+                  <div className="space-y-2">
+                    <Label htmlFor="contact-company">
+                      Company &amp; Role Location{" "}
+                      <span className="font-normal text-muted-foreground">
+                        (optional)
+                      </span>
+                    </Label>
+                    <Input
+                      id="contact-company"
+                      placeholder={
+                        inquiryType === "relocation"
+                          ? "e.g., Acme GmbH · Berlin, Germany / Dubai, UAE"
+                          : "e.g., Acme Labs · Remote (EU / US-East)"
+                      }
+                      {...register("companyOrLocation")}
+                    />
+                  </div>
+                ) : null}
+
+                {inquiryType === "freelance" ? (
+                  <div className="space-y-2">
+                    <Label>
+                      Estimated Project Budget{" "}
+                      <span className="font-normal text-muted-foreground">
+                        (optional)
+                      </span>
+                    </Label>
+                    <div className="flex flex-wrap gap-2">
+                      {BUDGET_RANGES.map((range) => {
+                        const active = selectedBudget === range;
+                        return (
+                          <button
+                            key={range}
+                            type="button"
+                            onClick={() =>
+                              setValue("budgetRange", active ? "" : range, {
+                                shouldDirty: true,
+                              })
+                            }
+                            aria-pressed={active}
+                            className={cn(
+                              "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
+                              active
+                                ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-500 dark:text-emerald-400"
+                                : "border-border/80 bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                            )}
+                          >
+                            {range}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+
                 <div className="space-y-2">
                   <Label htmlFor="contact-subject">Subject</Label>
                   <Input
                     id="contact-subject"
-                    placeholder="Frontend / Full-Stack opportunity or project inquiry"
+                    placeholder={activeOption.subjectPlaceholder}
                     aria-invalid={Boolean(errors.subject)}
                     {...register("subject")}
                   />
@@ -306,7 +491,7 @@ export function ContactSection() {
                   <Textarea
                     id="contact-message"
                     rows={5}
-                    placeholder="Share a bit about your team, product, timeline, or question..."
+                    placeholder="Share a bit about the role, relocation package, product scope, or timeline..."
                     aria-invalid={Boolean(errors.message)}
                     {...register("message")}
                   />
@@ -319,13 +504,13 @@ export function ContactSection() {
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <p className="font-mono text-xs text-muted-foreground">
-                    Validated with Zod · Delivered to {PROFILE.email}
+                    Delivered to {PROFILE.email}
                   </p>
                   <Button
                     type="submit"
                     size="lg"
                     disabled={isSubmitting}
-                    className="h-10 gap-2 px-6 font-medium"
+                    className="h-10 gap-2 rounded-xl px-6 font-medium"
                   >
                     {isSubmitting ? (
                       <>

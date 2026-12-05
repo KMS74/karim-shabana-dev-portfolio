@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import {
@@ -9,7 +10,9 @@ import {
   Compass,
   Copy,
   ExternalLink,
+  FileText,
   FolderGit2,
+  Globe,
   Link2,
   Mail,
   Moon,
@@ -41,10 +44,13 @@ const NAV_DESTINATIONS = [
   { id: "projects", label: "Featured Projects", icon: FolderGit2, shortcut: "G P" },
   { id: "skills", label: "Tech Stack & Skills", icon: Code2, shortcut: "G S" },
   { id: "experience", label: "Experience & Education", icon: Briefcase, shortcut: "G E" },
+  { id: "services", label: "Services (Work & Freelance)", icon: Sparkles, shortcut: "G V" },
+  { id: "work-with-me", label: "Work With Me (Remote · Relocation · Freelance)", icon: Globe, shortcut: "G W" },
   { id: "contact", label: "Contact & Outreach", icon: Mail, shortcut: "G C" },
 ];
 
 export function CommandPalette() {
+  const router = useRouter();
   const { open, setOpen } = useCommandPalette();
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -65,7 +71,14 @@ export function CommandPalette() {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      router.push(`/#${id}`);
     }
+  };
+
+  const openResume = () => {
+    setOpen(false);
+    router.push("/resume");
   };
 
   const openExternal = (url: string) => {
@@ -175,6 +188,14 @@ export function CommandPalette() {
               <Moon className="block dark:hidden text-primary" />
               <span>Toggle Color Theme (Dark / Light)</span>
               <CommandShortcut>Theme</CommandShortcut>
+            </CommandItem>
+            <CommandItem
+              value="resume cv pdf print download"
+              onSelect={openResume}
+            >
+              <FileText className="text-primary" />
+              <span>View / Print Resume (ATS PDF)</span>
+              <CommandShortcut>/resume</CommandShortcut>
             </CommandItem>
             <CommandItem
               value="whatsapp chat hire work message phone"

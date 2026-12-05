@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Menu, Moon, Search, Sun } from "lucide-react";
+import { FileText, Menu, Moon, Search, Sun } from "lucide-react";
 
 import { PROFILE } from "@/data/profile";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ import { SocialPlatformIcon } from "@/components/ui-custom/social-icons";
 const NAV_ITEMS = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
-  { id: "skills", label: "Stack" },
+  { id: "services", label: "Services" },
   { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
 ];
@@ -63,8 +64,8 @@ export function Navbar() {
   return (
     <header className="sticky top-3 z-40 w-full px-3 sm:px-6 lg:px-8">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border border-border/80 px-3.5 glass-surface sm:h-15 sm:px-5">
-        <a
-          href="#top"
+        <Link
+          href="/#top"
           className="group flex items-center gap-2.5 font-heading text-sm font-bold tracking-tight text-foreground"
         >
           <Image
@@ -83,7 +84,7 @@ export function Navbar() {
               Frontend &amp; Full-Stack
             </span>
           </span>
-        </a>
+        </Link>
 
         <nav
           aria-label="Primary Navigation"
@@ -92,9 +93,9 @@ export function Navbar() {
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
-              <a
+              <Link
                 key={item.id}
-                href={`#${item.id}`}
+                href={`/#${item.id}`}
                 className={cn(
                   "rounded-lg px-3 py-1 text-sm font-medium transition-all",
                   isActive
@@ -103,9 +104,16 @@ export function Navbar() {
                 )}
               >
                 {item.label}
-              </a>
+              </Link>
             );
           })}
+          <Link
+            href="/resume"
+            className="inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium text-muted-foreground transition-all hover:bg-muted/60 hover:text-foreground"
+          >
+            <FileText className="size-3.5 text-primary" />
+            <span>Resume</span>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -136,15 +144,15 @@ export function Navbar() {
             <Moon className="block size-4 text-primary dark:hidden" />
           </Button>
 
-          <a
-            href="#contact"
+          <Link
+            href="/#contact"
             className={cn(
               buttonVariants({ variant: "default", size: "sm" }),
               "hidden rounded-xl bg-gradient-to-r from-primary to-cyber-cyan text-primary-foreground shadow-sm shadow-primary/25 hover:opacity-95 sm:inline-flex font-semibold",
             )}
           >
             Hire Me
-          </a>
+          </Link>
 
           <Button
             type="button"
@@ -182,9 +190,9 @@ export function Navbar() {
 
           <div className="mt-6 flex flex-col gap-1.5">
             {NAV_ITEMS.map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={`#${item.id}`}
+                href={`/#${item.id}`}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
                   "rounded-xl px-3 py-2 text-sm font-medium transition-colors",
@@ -194,8 +202,16 @@ export function Navbar() {
                 )}
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
+            <Link
+              href="/resume"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+            >
+              <FileText className="size-4" />
+              <span>Resume / CV (PDF)</span>
+            </Link>
           </div>
 
           <div className="mt-6 border-t border-border/70 pt-5">

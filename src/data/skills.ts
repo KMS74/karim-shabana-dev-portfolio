@@ -71,7 +71,6 @@ export const SKILL_GROUPS: SkillGroup[] = [
     accentLabel: "Next-Gen",
     skills: [
       "React Native",
-      "Flutter",
       "Gemini Generative AI",
       "Figma to Code",
       "Accessibility (WCAG)",
