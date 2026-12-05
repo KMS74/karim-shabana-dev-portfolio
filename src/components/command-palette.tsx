@@ -160,24 +160,31 @@ export function CommandPalette() {
           <CommandSeparator />
 
           <CommandGroup heading="Featured Projects">
-            {CURATED_PROJECTS.map((project) => (
-              <CommandItem
-                key={project.id}
-                value={`project ${project.title} ${project.category} ${project.stack.join(" ")}`}
-                onSelect={() =>
-                  openExternal(project.liveUrl ?? project.githubUrl)
-                }
-              >
-                <Sparkles className="text-cyber-cyan" />
-                <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                  <span className="truncate font-medium">{project.title}</span>
-                  <span className="shrink-0 font-mono text-[11px] uppercase text-muted-foreground">
-                    {project.liveUrl ? "Live Demo" : "GitHub"}
-                  </span>
-                </div>
-                <ExternalLink className="size-3.5 text-muted-foreground" />
-              </CommandItem>
-            ))}
+            {CURATED_PROJECTS.map((project) => {
+              const targetUrl = project.liveUrl ?? project.githubUrl;
+              return (
+                <CommandItem
+                  key={project.id}
+                  value={`project ${project.title} ${project.category} ${project.stack.join(" ")}`}
+                  onSelect={() =>
+                    targetUrl ? openExternal(targetUrl) : navigateTo("projects")
+                  }
+                >
+                  <Sparkles className="text-cyber-cyan" />
+                  <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                    <span className="truncate font-medium">{project.title}</span>
+                    <span className="shrink-0 font-mono text-[11px] uppercase text-muted-foreground">
+                      {project.liveUrl
+                        ? "Live Demo"
+                        : project.githubUrl
+                          ? "GitHub"
+                          : "Enterprise"}
+                    </span>
+                  </div>
+                  <ExternalLink className="size-3.5 text-muted-foreground" />
+                </CommandItem>
+              );
+            })}
           </CommandGroup>
 
           <CommandSeparator />

@@ -67,7 +67,7 @@ export interface ProfileConfig {
 
 export interface ProjectItem {
   id: string;
-  repoName: string;
+  repoName?: string;
   title: string;
   tagline: string;
   summary: string;
@@ -75,10 +75,14 @@ export interface ProjectItem {
   featured: boolean;
   stack: string[];
   highlights: string[];
-  githubUrl: string;
+  githubUrl?: string;
   secondaryRepoUrl?: string;
   secondaryRepoLabel?: string;
   liveUrl?: string;
+  secondaryLiveUrl?: string;
+  secondaryLiveLabel?: string;
+  impactMetric?: string;
+  isPrivateProduction?: boolean;
   stars: number;
   language?: string;
   updatedAt?: string;

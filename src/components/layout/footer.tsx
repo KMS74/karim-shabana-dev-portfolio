@@ -159,19 +159,32 @@ export function Footer() {
               Selected Work
             </h3>
             <ul className="space-y-2.5 text-sm">
-              {FOOTER_PROJECTS.map((project) => (
-                <li key={project.id}>
-                  <a
-                    href={project.liveUrl ?? project.githubUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="group inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <span>{project.title}</span>
-                    <ArrowUpRight className="size-3.5 text-muted-foreground/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
-                  </a>
-                </li>
-              ))}
+              {FOOTER_PROJECTS.map((project) => {
+                const href = project.liveUrl ?? project.githubUrl;
+                return (
+                  <li key={project.id}>
+                    {href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="group inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        <span>{project.title}</span>
+                        <ArrowUpRight className="size-3.5 text-muted-foreground/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+                      </a>
+                    ) : (
+                      <Link
+                        href="/#projects"
+                        className="group inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        <span>{project.title}</span>
+                        <ArrowUpRight className="size-3.5 text-muted-foreground/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

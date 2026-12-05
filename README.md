@@ -121,7 +121,7 @@ This project is ready for one-click deployment on **Vercel**:
 ## Connect
 
 - **Email**: [karim.shabana.dev@gmail.com](mailto:karim.shabana.dev@gmail.com)
-- **Phone / WhatsApp**: [+20115975233](https://wa.me/20115975233)
+- **Phone / WhatsApp**: [+201157975233](https://wa.me/201157975233)
 - **GitHub**: [github.com/KMS74](https://github.com/KMS74)
 - **LinkedIn**: [linkedin.com/in/karem-shabana](https://www.linkedin.com/in/karem-shabana/)
 - **Dev.to**: [dev.to/kms74](https://dev.to/kms74)

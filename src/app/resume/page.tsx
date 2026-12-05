@@ -179,14 +179,20 @@ export default function ResumePage() {
                   <h3 className="font-heading text-sm font-bold text-foreground print:text-black">
                     {project.title}
                   </h3>
-                  <a
-                    href={project.liveUrl ?? project.githubUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="font-mono text-[11px] text-primary hover:underline print:text-neutral-700"
-                  >
-                    {project.liveUrl ? "Live Demo" : "GitHub"}
-                  </a>
+                  {project.liveUrl || project.githubUrl ? (
+                    <a
+                      href={project.liveUrl ?? project.githubUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="font-mono text-[11px] text-primary hover:underline print:text-neutral-700"
+                    >
+                      {project.liveUrl ? "Live Demo" : "GitHub"}
+                    </a>
+                  ) : (
+                    <span className="font-mono text-[11px] text-muted-foreground print:text-neutral-700">
+                      Production
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground print:text-neutral-800">
                   {project.summary}

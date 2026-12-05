@@ -114,12 +114,13 @@ export async function getPortfolioGitHubData(): Promise<PortfolioGitHubData> {
     }
 
     const curatedSlugs = new Set(
-      CURATED_PROJECTS.map((project) => project.repoName.toLowerCase()),
+      CURATED_PROJECTS.flatMap((project) =>
+        project.repoName ? [project.repoName.toLowerCase()] : [],
+      ),
     );
-    curatedSlugs.add("job-portal-react-app");
-    curatedSlugs.add("taskly-nestjs-app");
 
     const enrichedProjects: ProjectItem[] = CURATED_PROJECTS.map((project) => {
+      if (!project.repoName) return project;
       const live = repoMap.get(project.repoName.toLowerCase());
       if (!live) return project;
 

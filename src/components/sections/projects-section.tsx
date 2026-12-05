@@ -9,7 +9,9 @@ import {
   ExternalLink,
   FolderGit2,
   Layers,
+  Lock,
   Search,
+  Sparkles,
   Star,
 } from "lucide-react";
 
@@ -166,7 +168,15 @@ export function ProjectsSection({
                         >
                           {CATEGORY_LABELS[project.category]}
                         </Badge>
-                        {project.language ? (
+                        {project.impactMetric ? (
+                          <Badge
+                            variant="outline"
+                            className="gap-1 border-cyber-cyan/35 bg-cyber-cyan/10 font-mono text-[11px] text-cyber-cyan"
+                          >
+                            <Sparkles className="size-3" />
+                            {project.impactMetric}
+                          </Badge>
+                        ) : project.language ? (
                           <Badge
                             variant="outline"
                             className="font-mono text-[11px] text-muted-foreground"
@@ -235,18 +245,25 @@ export function ProjectsSection({
                         </a>
                       ) : null}
 
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className={cn(
-                          buttonVariants({ variant: "outline", size: "sm" }),
-                          "gap-1.5 border-border/80 bg-background/60",
-                        )}
-                      >
-                        <GitHubIcon className="size-3.5" />
-                        <span>Code</span>
-                      </a>
+                      {project.githubUrl ? (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className={cn(
+                            buttonVariants({ variant: "outline", size: "sm" }),
+                            "gap-1.5 border-border/80 bg-background/60",
+                          )}
+                        >
+                          <GitHubIcon className="size-3.5" />
+                          <span>Code</span>
+                        </a>
+                      ) : project.isPrivateProduction ? (
+                        <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border/70 bg-background/50 px-2.5 font-mono text-[11px] text-muted-foreground">
+                          <Lock className="size-3 text-primary" />
+                          <span>Production</span>
+                        </span>
+                      ) : null}
                     </div>
 
                     <Button
@@ -350,6 +367,15 @@ export function ProjectsSection({
                   <Badge variant="outline" className="font-mono text-xs">
                     {selectedProject.role}
                   </Badge>
+                  {selectedProject.impactMetric ? (
+                    <Badge
+                      variant="outline"
+                      className="gap-1 border-cyber-cyan/35 bg-cyber-cyan/10 font-mono text-xs text-cyber-cyan"
+                    >
+                      <Sparkles className="size-3" />
+                      {selectedProject.impactMetric}
+                    </Badge>
+                  ) : null}
                   {selectedProject.stars > 0 ? (
                     <Badge
                       variant="outline"
@@ -422,18 +448,20 @@ export function ProjectsSection({
                     </a>
                   ) : null}
 
-                  <a
-                    href={selectedProject.githubUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "sm" }),
-                      "gap-1.5",
-                    )}
-                  >
-                    <GitHubIcon className="size-3.5" />
-                    <span>Primary Repo</span>
-                  </a>
+                  {selectedProject.githubUrl ? (
+                    <a
+                      href={selectedProject.githubUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className={cn(
+                        buttonVariants({ variant: "outline", size: "sm" }),
+                        "gap-1.5",
+                      )}
+                    >
+                      <GitHubIcon className="size-3.5" />
+                      <span>Primary Repo</span>
+                    </a>
+                  ) : null}
 
                   {selectedProject.secondaryRepoUrl ? (
                     <a

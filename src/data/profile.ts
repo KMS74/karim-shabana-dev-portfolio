@@ -22,9 +22,9 @@ export const PROFILE: ProfileConfig = {
   email: "karim.shabana.dev@gmail.com",
   phone: "+201157975233",
   phoneHref: "tel:+201157975233",
-  whatsappNumber: "20115975233",
+  whatsappNumber: "201157975233",
   whatsappUrl:
-    "https://wa.me/20115975233?text=Hi%20Karim%2C%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20discuss%20a%20hiring%20or%20work%20opportunity%20with%20you.",
+    "https://wa.me/201157975233?text=Hi%20Karim%2C%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20discuss%20a%20hiring%20or%20work%20opportunity%20with%20you.",
   avatarUrl: "https://avatars.githubusercontent.com/u/51063078?v=4",
   availability: "Open to Remote · Freelance · Relocation",
   noticePeriod: "Immediate / 2–4 weeks notice",

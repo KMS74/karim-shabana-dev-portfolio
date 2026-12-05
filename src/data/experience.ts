@@ -11,29 +11,30 @@ export const EXPERIENCES: ExperienceItem[] = [
     location: "Cairo, Egypt · Hybrid",
     current: true,
     summary:
-      "Building production web applications with React, Next.js, and TypeScript.",
+      "Developing enterprise web applications, monitoring tools, and operational platforms with React, Next.js, and TypeScript.",
     highlights: [
-      "Built reusable UI component libraries and modular frontend architectures.",
-      "Integrated REST APIs covering auth, data fetching, validation, and complex states.",
-      "Delivered real-time dashboards, RBAC permissions, and enterprise workflows with cross-functional teams.",
+      "Optimized rendering, asset delivery, and frontend performance, achieving a 30% improvement in page load efficiency.",
+      "Built internal monitoring, incident management, and operational platforms supporting critical workflows.",
+      "Integrated RESTful APIs and real-time data services in collaboration with backend engineering teams.",
     ],
-    skills: ["React", "Next.js", "TypeScript", "React Native", "RBAC"],
+    skills: ["React", "Next.js", "TypeScript", "REST APIs", "Performance"],
   },
   {
     id: "passboard",
     role: "Frontend Developer",
     company: "Passboard",
     employmentType: "Full-time",
-    period: "Jan 2023 – Sep 2024",
-    duration: "1 yr 9 mos",
+    period: "May 2023 – Sep 2024",
+    duration: "1 yr 4 mos",
     location: "Cairo, Egypt · Hybrid",
     summary:
-      "Developed a customer-facing event discovery and ticketing SaaS platform.",
+      "Co-developed scalable Buyer and Organizer portals for a SaaS event management & ticketing platform.",
     highlights: [
-      "Shipped event search, ticket checkout, order tracking, and organizer follow/like flows.",
-      "Translated Figma designs into responsive interfaces using structured Git workflows.",
+      "Built secure ticket purchasing, order management, automated invitations, and digital ticketing workflows.",
+      "Implemented multi-language support and timezone-aware event handling across buyer and organizer portals.",
+      "Managed complex state and dynamic form validation using Redux Toolkit, Formik, and Zod.",
     ],
-    skills: ["React", "TypeScript", "SaaS", "Figma", "Git"],
+    skills: ["React", "Next.js", "TypeScript", "Redux Toolkit", "Formik", "Zod"],
   },
   {
     id: "algoriza",
@@ -44,7 +45,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     duration: "3 mos",
     location: "Cairo, Egypt · Remote",
     summary:
-      "Built reactive frontend modules using Vue.js and Pinia in a remote team.",
+      "Built reactive frontend modules using Vue.js and Pinia in a remote agile team.",
     highlights: [
       "Implemented Vue 3 views and centralized Pinia state management with clean code reviews.",
     ],
@@ -56,22 +57,22 @@ export const EDUCATION: EducationItem[] = [
   {
     id: "iti",
     institution: "Information Technology Institute (ITI)",
-    degree: "Diploma",
-    field: "Open Source Application Development",
-    period: "Oct 2022 – Jun 2023",
+    degree: "9-Month Professional Training Program",
+    field: "Open-Source Application Development Track",
+    period: "Oct 2022 – Jul 2023",
     credential: "ITI Certified",
     highlights: [
-      "9-month intensive full-stack engineering diploma in open-source web architectures and databases.",
+      "Intensive full-stack engineering program in open-source web architectures, APIs, and databases.",
     ],
   },
   {
     id: "minufiya",
-    institution: "Minufiya University",
-    degree: "B.Sc. Computers and Information",
-    field: "Computer Science",
-    period: "Sep 2018 – Jul 2022",
+    institution: "Menoufia University",
+    degree: "B.Sc. in Computer Science",
+    field: "Computer Science · Grade: Good",
+    period: "Jul 2018 – Jul 2022",
     highlights: [
-      "Core foundations in algorithms, data structures, databases, and software engineering.",
+      "Core foundations in algorithms, data structures, relational databases, and software engineering.",
     ],
   },
 ];
