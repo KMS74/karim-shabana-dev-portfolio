@@ -87,7 +87,7 @@ export function ProjectsSection({
   return (
     <section
       id="projects"
-      className="border-t border-border/60 bg-muted/20 py-20 sm:py-24"
+      className="border-t border-border/60 py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -339,7 +339,7 @@ export function ProjectsSection({
           if (!isOpen) setSelectedProject(null);
         }}
       >
-        <DialogContent className="max-h-[88vh] overflow-y-auto border border-border/80 bg-card p-6 sm:max-w-2xl">
+        <DialogContent className="max-h-[88vh] overflow-y-auto border border-border/80 p-6 glass-surface sm:max-w-2xl">
           {selectedProject ? (
             <>
               <DialogHeader className="space-y-2 text-left">

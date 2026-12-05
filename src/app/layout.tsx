@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Outfit, Plus_Jakarta_Sans } from "next/font/google";
 
 import { PROFILE } from "@/data/profile";
 import { AppProviders } from "@/components/providers/app-providers";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CommandPalette } from "@/components/command-palette";
+import { ScrollProgressBar } from "@/components/ui-custom/scroll-progress";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -72,10 +75,21 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full`}
+      className={`${outfit.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full`}
     >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body className="relative flex min-h-full flex-col bg-background text-foreground overflow-x-clip">
+        {/* Fixed Ambient Aurora Backdrop for Frosted Glass Refraction */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div className="absolute -top-40 left-[12%] h-[520px] w-[520px] rounded-full bg-primary/18 blur-[140px] dark:bg-primary/20" />
+          <div className="absolute top-[28%] -right-24 h-[460px] w-[460px] rounded-full bg-cyber-cyan/14 blur-[140px] dark:bg-cyber-cyan/16" />
+          <div className="absolute bottom-[-10%] left-[30%] h-[420px] w-[520px] rounded-full bg-cyber-aurora/10 blur-[150px] dark:bg-cyber-aurora/14" />
+        </div>
+
         <AppProviders>
+          <ScrollProgressBar />
           <Navbar />
           <main id="main-content" className="flex-1">
             {children}

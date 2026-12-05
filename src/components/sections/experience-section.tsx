@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/ui-custom/reveal";
 import { SectionHeader } from "@/components/ui-custom/section-header";
 import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
+import { TimelineProgress } from "@/components/ui-custom/timeline-progress";
 
 export function ExperienceSection() {
   return (
@@ -28,7 +29,7 @@ export function ExperienceSection() {
             <span>Work Experience</span>
           </div>
 
-          <div className="relative space-y-6 pl-6 before:absolute before:top-3 before:bottom-3 before:left-[7px] before:w-px before:bg-gradient-to-b before:from-primary before:via-border before:to-transparent sm:pl-8">
+          <TimelineProgress>
             {EXPERIENCES.map((exp, index) => (
               <Reveal key={exp.id} delay={index * 0.06}>
                 <div className="relative">
@@ -103,7 +104,7 @@ export function ExperienceSection() {
                 </div>
               </Reveal>
             ))}
-          </div>
+          </TimelineProgress>
         </div>
 
         {/* Education */}

@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
 import { SectionHeader } from "@/components/ui-custom/section-header";
 import { Reveal } from "@/components/ui-custom/reveal";
+import { AnimatedBar } from "@/components/ui-custom/animated-bar";
 import { GitHubIcon } from "@/components/ui-custom/social-icons";
 
 interface AboutBentoProps {
@@ -130,7 +131,7 @@ export function AboutBento({ stats }: AboutBentoProps) {
                 </div>
 
                 <div className="space-y-3 pt-1">
-                  {stats.topLanguages.map((lang) => (
+                  {stats.topLanguages.map((lang, index) => (
                     <div key={lang.name} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-mono font-medium text-foreground">
@@ -140,12 +141,10 @@ export function AboutBento({ stats }: AboutBentoProps) {
                           {lang.count} repos ({lang.percentage}%)
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-primary to-cyber-cyan"
-                          style={{ width: `${lang.percentage}%` }}
-                        />
-                      </div>
+                      <AnimatedBar
+                        percentage={lang.percentage}
+                        delay={index * 0.08}
+                      />
                     </div>
                   ))}
                 </div>

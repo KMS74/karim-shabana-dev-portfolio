@@ -60,13 +60,13 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/70 glass-surface">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-3 z-40 w-full px-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border border-border/80 px-3.5 glass-surface sm:h-15 sm:px-5">
         <a
           href="#top"
-          className="group flex items-center gap-2.5 font-mono text-sm font-semibold tracking-tight text-foreground"
+          className="group flex items-center gap-2.5 font-heading text-sm font-bold tracking-tight text-foreground"
         >
-          <span className="flex size-8 items-center justify-center rounded-lg border border-primary/40 bg-primary/10 text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+          <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-cyber-cyan font-mono text-xs font-bold text-primary-foreground shadow-sm shadow-primary/30 transition-transform group-hover:scale-105">
             {PROFILE.monogram}
           </span>
           <span className="hidden sm:inline-block">
@@ -76,7 +76,7 @@ export function Navbar() {
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-1 rounded-xl border border-border/60 bg-background/40 p-1 md:flex"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
@@ -85,10 +85,10 @@ export function Navbar() {
                 key={item.id}
                 href={`#${item.id}`}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                  "rounded-lg px-3 py-1 text-sm font-medium transition-all",
                   isActive
-                    ? "bg-primary/12 text-primary"
-                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                    ? "bg-primary/15 text-primary shadow-xs"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -103,12 +103,12 @@ export function Navbar() {
             variant="outline"
             size="sm"
             onClick={() => setOpen(true)}
-            className="h-8 gap-2 border-border/80 bg-background/60 px-2.5 font-mono text-xs text-muted-foreground hover:border-primary/40 hover:text-foreground"
+            className="h-8 gap-2 rounded-xl border-border/75 bg-background/45 px-2.5 font-mono text-xs text-muted-foreground backdrop-blur-md hover:border-primary/45 hover:text-foreground"
             aria-label="Open command palette"
           >
             <Search className="size-3.5 text-primary" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <kbd className="rounded-md border border-border bg-muted/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
               Ctrl K
             </kbd>
           </Button>
@@ -119,17 +119,17 @@ export function Navbar() {
             size="icon-sm"
             onClick={toggleTheme}
             aria-label="Toggle color theme"
-            className="border border-border/70 bg-background/50 hover:border-primary/40"
+            className="rounded-xl border border-border/70 bg-background/45 hover:border-primary/45"
           >
-            <Sun className="size-4 hidden dark:block text-primary" />
-            <Moon className="size-4 block dark:hidden text-foreground" />
+            <Sun className="hidden size-4 text-cyber-cyan dark:block" />
+            <Moon className="block size-4 text-primary dark:hidden" />
           </Button>
 
           <a
             href="#contact"
             className={cn(
               buttonVariants({ variant: "default", size: "sm" }),
-              "hidden sm:inline-flex font-medium",
+              "hidden rounded-xl bg-gradient-to-r from-primary to-cyber-cyan text-primary-foreground shadow-sm shadow-primary/25 hover:opacity-95 sm:inline-flex font-semibold",
             )}
           >
             Hire Me
@@ -140,7 +140,7 @@ export function Navbar() {
             variant="ghost"
             size="icon-sm"
             onClick={() => setMobileOpen(true)}
-            className="md:hidden border border-border/70"
+            className="rounded-xl border border-border/70 bg-background/45 md:hidden"
             aria-label="Open navigation menu"
           >
             <Menu className="size-4" />
@@ -149,10 +149,13 @@ export function Navbar() {
       </div>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="right" className="w-72 border-l border-border bg-background p-6">
+        <SheetContent
+          side="right"
+          className="w-72 border-l border-border/80 p-6 glass-surface"
+        >
           <SheetHeader className="p-0 text-left">
-            <SheetTitle className="flex items-center gap-2 font-mono text-base">
-              <span className="flex size-7 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-xs font-bold text-primary">
+            <SheetTitle className="flex items-center gap-2 font-heading text-base font-bold">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-cyber-cyan font-mono text-xs font-bold text-primary-foreground">
                 {PROFILE.monogram}
               </span>
               {PROFILE.name}
@@ -169,10 +172,10 @@ export function Navbar() {
                 href={`#${item.id}`}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                   activeId === item.id
-                    ? "bg-primary/12 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -180,7 +183,7 @@ export function Navbar() {
             ))}
           </div>
 
-          <div className="mt-6 border-t border-border pt-5">
+          <div className="mt-6 border-t border-border/70 pt-5">
             <p className="mb-3 font-mono text-xs uppercase tracking-wider text-muted-foreground">
               Connect
             </p>
@@ -194,6 +197,7 @@ export function Navbar() {
                   aria-label={social.label}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "icon-sm" }),
+                    "rounded-xl",
                   )}
                 >
                   <SocialPlatformIcon platform={social.key} className="size-4" />

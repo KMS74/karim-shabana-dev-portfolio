@@ -8,11 +8,11 @@ import { SocialPlatformIcon } from "@/components/ui-custom/social-icons";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/70 bg-background/80">
+    <footer className="border-t border-border/70 glass-surface">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 py-10 sm:flex-row sm:px-6 lg:px-8">
         <div className="flex flex-col items-center gap-1.5 text-center sm:items-start sm:text-left">
-          <div className="flex items-center gap-2 font-mono text-sm font-semibold">
-            <span className="flex size-6 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-[11px] font-bold text-primary">
+          <div className="flex items-center gap-2 font-heading text-sm font-bold">
+            <span className="flex size-6 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-cyber-cyan font-mono text-[11px] font-bold text-primary-foreground">
               {PROFILE.monogram}
             </span>
             <span>{PROFILE.name}</span>
@@ -34,7 +34,7 @@ export function Footer() {
               aria-label={social.label}
               className={cn(
                 buttonVariants({ variant: "outline", size: "icon-sm" }),
-                "border-border/70 bg-card/60 hover:border-primary/40 hover:text-primary",
+                "rounded-xl border-border/75 bg-card/55 hover:border-primary/45 hover:text-primary",
               )}
             >
               <SocialPlatformIcon platform={social.key} className="size-4" />
@@ -46,7 +46,7 @@ export function Footer() {
             aria-label="Back to top"
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon-sm" }),
-              "border border-border/70 hover:border-primary/40 hover:text-primary",
+              "rounded-xl border border-border/75 hover:border-primary/45 hover:text-primary",
             )}
           >
             <ArrowUp className="size-4" />
