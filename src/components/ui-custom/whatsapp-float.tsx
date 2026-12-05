@@ -69,7 +69,7 @@ export function WhatsAppFloat() {
             {/* Header */}
             <div className="flex items-center justify-between gap-3 border-b border-border/70 bg-emerald-500/10 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-sm shadow-emerald-500/30">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm">
                   <WhatsAppIcon className="size-5" />
                 </span>
                 <div>
@@ -150,11 +150,11 @@ export function WhatsAppFloat() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Open WhatsApp chat for hiring and work"
         aria-expanded={open}
-        className="group inline-flex size-12 items-center justify-center gap-2.5 rounded-full border border-emerald-500/40 bg-emerald-600 text-sm font-semibold text-white shadow-lg shadow-emerald-600/30 transition-all hover:-translate-y-0.5 hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:h-12 sm:w-auto sm:px-4"
+        className="group inline-flex size-12 items-center justify-center gap-2.5 rounded-full border border-emerald-600/40 bg-emerald-700 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 transition-all hover:-translate-y-0.5 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:h-12 sm:w-auto sm:px-4"
       >
         <span className="relative flex size-5 items-center justify-center">
           <WhatsAppIcon className="size-5" />
-          <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-white ring-2 ring-emerald-500" />
+          <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-white ring-2 ring-emerald-700" />
         </span>
         <span className="hidden sm:inline">WhatsApp</span>
       </button>

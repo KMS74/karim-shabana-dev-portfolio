@@ -122,7 +122,7 @@ export function ProjectsSection({
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge
                         variant="secondary"
-                        className="border border-primary/25 bg-primary/10 font-mono text-[11px] text-primary"
+                        className="border border-primary/25 bg-primary/10 font-mono text-[11px] text-primary dark:text-accent-foreground"
                       >
                         {CATEGORY_LABELS[project.category]}
                       </Badge>
@@ -336,7 +336,7 @@ export function ProjectsSection({
             <>
               <DialogHeader className="space-y-2 text-left">
                 <div className="flex flex-wrap items-center gap-2 pr-8">
-                  <Badge className="bg-primary/15 font-mono text-xs text-primary hover:bg-primary/20">
+                  <Badge className="bg-primary/12 font-mono text-xs text-primary hover:bg-primary/20 dark:text-accent-foreground">
                     {CATEGORY_LABELS[selectedProject.category]}
                   </Badge>
                   <Badge variant="outline" className="font-mono text-xs">

@@ -103,7 +103,7 @@ export function Navbar() {
                 className={cn(
                   "rounded-lg px-3 py-1 text-sm font-medium transition-all",
                   isActive
-                    ? "bg-primary/15 text-primary shadow-xs"
+                    ? "bg-primary/12 text-primary shadow-xs dark:text-accent-foreground"
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
               >
@@ -152,7 +152,7 @@ export function Navbar() {
             href="/#contact"
             className={cn(
               buttonVariants({ variant: "default", size: "sm" }),
-              "hidden rounded-xl bg-linear-to-r from-primary to-cyber-cyan text-primary-foreground shadow-sm shadow-primary/25 hover:opacity-95 sm:inline-flex font-semibold",
+              "hidden rounded-xl font-semibold shadow-sm shadow-primary/25 sm:inline-flex",
             )}
           >
             Hire Me
@@ -201,7 +201,7 @@ export function Navbar() {
                 className={cn(
                   "rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                   activeId === item.id
-                    ? "bg-primary/15 text-primary"
+                    ? "bg-primary/12 text-primary dark:text-accent-foreground"
                     : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                 )}
               >

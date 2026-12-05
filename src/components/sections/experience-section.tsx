@@ -51,7 +51,7 @@ export function ExperienceSection() {
                             {exp.role}
                           </h3>
                           {exp.current ? (
-                            <Badge className="bg-primary/15 font-mono text-[11px] text-primary hover:bg-primary/20">
+                            <Badge className="bg-primary/12 font-mono text-[11px] text-primary hover:bg-primary/20 dark:text-accent-foreground">
                               Present
                             </Badge>
                           ) : null}
@@ -122,7 +122,7 @@ export function ExperienceSection() {
                       {edu.credential ? (
                         <Badge
                           variant="outline"
-                          className="border-primary/30 bg-primary/8 font-mono text-[11px] text-primary"
+                          className="border-primary/30 bg-primary/10 font-mono text-[11px] text-primary dark:text-accent-foreground"
                         >
                           {edu.credential}
                         </Badge>

@@ -42,7 +42,7 @@ export function HeroSection({ stats }: HeroSectionProps) {
         {/* Left — intro & CTAs */}
         <div className="min-w-0 space-y-8 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-3 py-1 text-xs font-medium text-primary">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary dark:text-accent-foreground">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-accent-success opacity-70 motion-safe:animate-ping" />
                 <span className="relative inline-flex size-2 rounded-full bg-accent-success" />

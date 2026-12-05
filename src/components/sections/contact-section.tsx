@@ -308,7 +308,7 @@ export function ContactSection() {
                   className="group flex items-center justify-between gap-3 rounded-xl border border-accent-success/35 bg-accent-success/10 p-3.5 transition-colors hover:border-accent-success/65 hover:bg-accent-success/15"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-sm">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm">
                       <WhatsAppIcon className="size-5" />
                     </span>
                     <div>
@@ -382,7 +382,7 @@ export function ContactSection() {
                           className={cn(
                             "inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors",
                             active
-                              ? "border-primary bg-primary/15 text-primary shadow-xs"
+                              ? "border-primary bg-primary/12 text-primary shadow-xs dark:text-accent-foreground"
                               : "border-border/80 bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
                           )}
                         >
@@ -471,7 +471,7 @@ export function ContactSection() {
                             className={cn(
                               "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
                               active
-                                ? "border-accent-success/60 bg-accent-success/15 text-accent-success"
+                                ? "border-accent-success/60 bg-accent-success/10 text-accent-success"
                                 : "border-border/80 bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
                             )}
                           >
@@ -526,7 +526,7 @@ export function ContactSection() {
                     <div className="flex flex-wrap gap-2">
                       <a
                         href={deliveryFallback.mailtoHref}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/15 px-3 py-1.5 font-medium text-primary hover:bg-primary/20"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/12 px-3 py-1.5 font-medium text-primary hover:bg-primary/20 dark:text-accent-foreground"
                       >
                         <Mail className="size-3.5" />
                         <span>Open in Email App</span>
@@ -535,7 +535,7 @@ export function ContactSection() {
                         href={deliveryFallback.whatsappHref}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent-success/40 bg-accent-success/15 px-3 py-1.5 font-medium text-accent-success hover:bg-accent-success/20"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent-success/40 bg-accent-success/10 px-3 py-1.5 font-medium text-accent-success hover:bg-accent-success/20"
                       >
                         <WhatsAppIcon className="size-3.5" />
                         <span>Send via WhatsApp</span>
