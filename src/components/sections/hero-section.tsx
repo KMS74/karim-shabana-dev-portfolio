@@ -14,7 +14,7 @@ import type { GitHubStats } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SocialPlatformIcon } from "@/components/ui-custom/social-icons";
+import { SocialPlatformIcon, WhatsAppIcon } from "@/components/ui-custom/social-icons";
 import { CommandPaletteTrigger } from "@/components/ui-custom/command-palette-trigger";
 import { HeroParallaxCard } from "@/components/ui-custom/hero-parallax";
 
@@ -56,14 +56,16 @@ export function HeroSection({ stats }: HeroSectionProps) {
           </div>
 
           <div className="space-y-4">
-            <p className="font-mono text-sm font-medium tracking-wide text-cyber-cyan">
-              Hi, I&apos;m {PROFILE.name} — {PROFILE.shortRole}
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-cyber-cyan sm:text-sm">
+              {PROFILE.title}
             </p>
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.65rem] lg:leading-[1.06]">
-              Crafting{" "}
-              <span className="text-gradient-cyber">scalable web products</span>{" "}
-              from pixel to production.
+            <h1 className="text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-[4.25rem] lg:leading-[1.03]">
+              Karim{" "}
+              <span className="text-gradient-cyber">Shabana</span>
             </h1>
+            <p className="font-heading text-xl font-semibold tracking-tight text-foreground/90 sm:text-2xl">
+              Crafting scalable web products from pixel to production.
+            </p>
             <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               {PROFILE.bio}
             </p>
@@ -86,13 +88,16 @@ export function HeroSection({ stats }: HeroSectionProps) {
             </a>
 
             <a
-              href="#contact"
+              href={PROFILE.whatsappUrl}
+              target="_blank"
+              rel="noreferrer noopener"
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
-                "h-11 rounded-xl border-border/80 px-5 font-medium glass-pill hover:border-primary/50",
+                "h-11 gap-2 rounded-xl border-emerald-500/40 bg-emerald-500/10 px-5 font-semibold text-emerald-600 glass-pill hover:border-emerald-500/70 hover:bg-emerald-500/15 dark:text-emerald-400",
               )}
             >
-              Get in Touch
+              <WhatsAppIcon className="size-4" />
+              <span>WhatsApp Me</span>
             </a>
 
             <CommandPaletteTrigger />

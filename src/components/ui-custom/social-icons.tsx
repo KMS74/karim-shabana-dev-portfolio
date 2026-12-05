@@ -18,23 +18,10 @@ export function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function CodePenIcon(props: SVGProps<SVGSVGElement>) {
+export function WhatsAppIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
-      <line x1="12" y1="22" x2="12" y2="15.5" />
-      <polyline points="22 8.5 12 15.5 2 8.5" />
-      <polyline points="2 15.5 12 8.5 22 15.5" />
-      <line x1="12" y1="2" x2="12" y2="8.5" />
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M12.031 2C6.506 2 2.012 6.494 2.012 12.019c0 1.766.462 3.49 1.339 5.01L2 22l5.1-1.336a9.985 9.985 0 0 0 4.931 1.298h.004c5.524 0 10.019-4.494 10.019-10.019A9.978 9.978 0 0 0 19.12 4.91 9.954 9.954 0 0 0 12.031 2zm5.826 14.234c-.245.689-1.434 1.318-1.98 1.399-.506.075-1.147.107-1.85-.117-.427-.135-.975-.316-1.676-.619-2.948-1.273-4.873-4.244-5.02-4.44-.147-.196-1.198-1.594-1.198-3.04 0-1.446.757-2.157 1.026-2.451.269-.294.588-.368.784-.368.196 0 .392.002.563.01.181.009.423-.068.662.505.245.588.833 2.034.906 2.181.074.147.123.319.025.515-.098.196-.147.319-.294.49-.147.172-.309.384-.441.515-.147.147-.301.307-.129.601.171.294.763 1.258 1.638 2.038 1.125 1.003 2.073 1.314 2.367 1.461.294.147.466.123.637-.074.172-.196.735-.858.931-1.152.196-.294.392-.245.662-.147.269.098 1.715.809 2.009.956.294.147.49.22.563.343.074.122.074.71-.171 1.4z" />
     </svg>
   );
 }
@@ -51,8 +38,6 @@ export function SocialPlatformIcon({
       return <GitHubIcon className={className} />;
     case "linkedin":
       return <LinkedInIcon className={className} />;
-    case "codepen":
-      return <CodePenIcon className={className} />;
     case "devto":
       return <BookOpen className={className} />;
   }

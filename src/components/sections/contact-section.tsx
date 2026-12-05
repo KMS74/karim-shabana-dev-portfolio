@@ -10,6 +10,7 @@ import {
   Copy,
   Loader2,
   Mail,
+  Phone,
   Send,
 } from "lucide-react";
 
@@ -25,10 +26,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Reveal } from "@/components/ui-custom/reveal";
 import { SectionHeader } from "@/components/ui-custom/section-header";
 import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
-import { SocialPlatformIcon } from "@/components/ui-custom/social-icons";
+import { SocialPlatformIcon, WhatsAppIcon } from "@/components/ui-custom/social-icons";
 
 export function ContactSection() {
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = React.useState<"email" | "phone" | null>(null);
 
   const {
     register,
@@ -46,16 +47,19 @@ export function ContactSection() {
     },
   });
 
-  const handleCopyEmail = async () => {
+  const handleCopy = async (kind: "email" | "phone", value: string) => {
     try {
-      await navigator.clipboard.writeText(PROFILE.email);
-      setCopied(true);
-      toast.success("Email copied to clipboard", {
-        description: PROFILE.email,
-      });
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(value);
+      setCopied(kind);
+      toast.success(
+        kind === "email"
+          ? "Email copied to clipboard"
+          : "Phone number copied to clipboard",
+        { description: value },
+      );
+      setTimeout(() => setCopied(null), 2000);
     } catch {
-      toast.error("Unable to copy email.");
+      toast.error(`Unable to copy ${kind}.`);
     }
   };
 
@@ -106,10 +110,12 @@ export function ContactSection() {
           <Reveal className="lg:col-span-5" delay={0.05}>
             <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
               <div className="space-y-6">
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                    Direct Email
+                    Direct Contact
                   </span>
+
+                  {/* Email */}
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/70 p-3.5">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <Mail className="size-4 shrink-0 text-primary" />
@@ -124,17 +130,67 @@ export function ContactSection() {
                       type="button"
                       variant="outline"
                       size="icon-sm"
-                      onClick={handleCopyEmail}
+                      onClick={() => handleCopy("email", PROFILE.email)}
                       aria-label="Copy email address"
                       className="shrink-0"
                     >
-                      {copied ? (
+                      {copied === "email" ? (
                         <Check className="size-3.5 text-primary" />
                       ) : (
                         <Copy className="size-3.5" />
                       )}
                     </Button>
                   </div>
+
+                  {/* Phone */}
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background/70 p-3.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Phone className="size-4 shrink-0 text-cyber-cyan" />
+                      <a
+                        href={PROFILE.phoneHref}
+                        className="truncate font-mono text-xs font-medium text-foreground hover:text-primary sm:text-sm"
+                      >
+                        {PROFILE.phone}
+                      </a>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-sm"
+                      onClick={() => handleCopy("phone", PROFILE.phone)}
+                      aria-label="Copy phone number"
+                      className="shrink-0"
+                    >
+                      {copied === "phone" ? (
+                        <Check className="size-3.5 text-primary" />
+                      ) : (
+                        <Copy className="size-3.5" />
+                      )}
+                    </Button>
+                  </div>
+
+                  {/* WhatsApp Hiring & Work CTA */}
+                  <a
+                    href={PROFILE.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/12 p-3.5 transition-all hover:border-emerald-500/65 hover:bg-emerald-500/18"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm shadow-emerald-500/30">
+                        <WhatsAppIcon className="size-5" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">
+                          Chat on WhatsApp
+                        </p>
+                        <p className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                          Fast response for hiring &amp; work
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="size-4 text-emerald-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
                 </div>
 
                 <div className="space-y-3">

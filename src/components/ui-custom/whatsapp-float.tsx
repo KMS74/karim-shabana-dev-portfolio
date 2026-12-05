@@ -1,0 +1,159 @@
+"use client";
+
+import * as React from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowUpRight, Briefcase, Code2, MessageCircle, Phone, X } from "lucide-react";
+
+import { PROFILE } from "@/data/profile";
+import { WhatsAppIcon } from "@/components/ui-custom/social-icons";
+
+const WHATSAPP_TOPICS = [
+  {
+    id: "hiring",
+    label: "Hiring / Full-Time Role",
+    subtitle: "Discuss Frontend or Full-Stack roles",
+    icon: Briefcase,
+    message:
+      "Hi Karim, I saw your portfolio and would like to discuss a Frontend / Full-Stack engineering role with you.",
+  },
+  {
+    id: "project",
+    label: "Freelance / Project Work",
+    subtitle: "Scope a web app, SaaS, or API build",
+    icon: Code2,
+    message:
+      "Hi Karim, I have a web / full-stack project I'd love to collaborate on with you.",
+  },
+  {
+    id: "hello",
+    label: "Quick Hello",
+    subtitle: "Start a direct conversation",
+    icon: MessageCircle,
+    message: "Hi Karim, I visited your portfolio and would love to connect!",
+  },
+];
+
+function buildWhatsAppHref(message: string) {
+  return `https://wa.me/${PROFILE.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
+export function WhatsAppFloat() {
+  const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  return (
+    <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3">
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            initial={{ opacity: 0, y: 14, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            role="dialog"
+            aria-label="WhatsApp quick chat for hiring and work"
+            className="w-[310px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-emerald-500/35 bg-popover/95 shadow-2xl backdrop-blur-2xl"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-3 border-b border-border/70 bg-emerald-500/10 px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-sm shadow-emerald-500/30">
+                  <WhatsAppIcon className="size-5" />
+                </span>
+                <div>
+                  <p className="font-heading text-sm font-bold text-foreground">
+                    {PROFILE.name}
+                  </p>
+                  <p className="font-mono text-[11px] text-emerald-500 dark:text-emerald-400">
+                    WhatsApp · Hiring &amp; Work
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close WhatsApp menu"
+                className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            {/* Quick Pre-filled Topics */}
+            <div className="space-y-2 p-3">
+              <p className="px-1 font-mono text-[11px] text-muted-foreground">
+                Pick a topic to start a WhatsApp chat:
+              </p>
+
+              {WHATSAPP_TOPICS.map((topic) => {
+                const Icon = topic.icon;
+                return (
+                  <a
+                    key={topic.id}
+                    href={buildWhatsAppHref(topic.message)}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    onClick={() => setOpen(false)}
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/55 px-3 py-2.5 transition-all hover:border-emerald-500/45 hover:bg-emerald-500/8"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-500 dark:text-emerald-400">
+                        <Icon className="size-4" />
+                      </span>
+                      <div>
+                        <p className="text-xs font-semibold text-foreground">
+                          {topic.label}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {topic.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-400" />
+                  </a>
+                );
+              })}
+            </div>
+
+            {/* Direct Phone Call Footer */}
+            <div className="flex items-center justify-between border-t border-border/70 bg-background/40 px-4 py-2.5">
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {PROFILE.phone}
+              </span>
+              <a
+                href={PROFILE.phoneHref}
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-primary hover:underline"
+              >
+                <Phone className="size-3" />
+                <span>Call directly</span>
+              </a>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Floating Toggle Pill */}
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-label="Open WhatsApp chat for hiring and work"
+        aria-expanded={open}
+        className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-emerald-500/40 bg-emerald-500 px-4 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition-all hover:-translate-y-0.5 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+      >
+        <span className="relative flex size-5 items-center justify-center">
+          <WhatsAppIcon className="size-5" />
+          <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-white ring-2 ring-emerald-500" />
+        </span>
+        <span className="hidden sm:inline">WhatsApp</span>
+      </button>
+    </div>
+  );
+}

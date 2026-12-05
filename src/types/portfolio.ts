@@ -1,7 +1,7 @@
 export type ProjectCategory = "all" | "fullstack" | "frontend" | "backend" | "ai";
 
 export interface SocialLink {
-  key: "github" | "linkedin" | "devto" | "codepen";
+  key: "github" | "linkedin" | "devto";
   label: string;
   handle: string;
   href: string;
@@ -11,7 +11,6 @@ export interface SocialLinks {
   github: string;
   linkedin: string;
   devto: string;
-  codepen: string;
 }
 
 export interface ProfileConfig {
@@ -26,6 +25,10 @@ export interface ProfileConfig {
   location: string;
   timezone: string;
   email: string;
+  phone: string;
+  phoneHref: string;
+  whatsappNumber: string;
+  whatsappUrl: string;
   avatarUrl: string;
   availability: string;
   currentCompany: string;

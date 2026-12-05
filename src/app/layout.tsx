@@ -7,6 +7,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CommandPalette } from "@/components/command-palette";
 import { ScrollProgressBar } from "@/components/ui-custom/scroll-progress";
+import { WhatsAppFloat } from "@/components/ui-custom/whatsapp-float";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -96,7 +97,8 @@ export default function RootLayout({
           </main>
           <Footer />
           <CommandPalette />
-          <Toaster position="bottom-right" richColors />
+          <WhatsAppFloat />
+          <Toaster position="bottom-left" richColors />
         </AppProviders>
       </body>
     </html>

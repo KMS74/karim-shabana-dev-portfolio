@@ -66,11 +66,16 @@ export function Navbar() {
           href="#top"
           className="group flex items-center gap-2.5 font-heading text-sm font-bold tracking-tight text-foreground"
         >
-          <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-cyber-cyan font-mono text-xs font-bold text-primary-foreground shadow-sm shadow-primary/30 transition-transform group-hover:scale-105">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-cyber-cyan font-mono text-xs font-bold text-primary-foreground shadow-sm shadow-primary/30 transition-transform group-hover:scale-105">
             {PROFILE.monogram}
           </span>
-          <span className="hidden sm:inline-block">
-            karim<span className="text-primary">.dev</span>
+          <span className="flex shrink-0 flex-col leading-none whitespace-nowrap">
+            <span className="text-sm font-bold tracking-tight text-foreground sm:text-[15px]">
+              Karim <span className="text-gradient-cyber">Shabana</span>
+            </span>
+            <span className="hidden font-mono text-[10px] font-medium text-muted-foreground lg:inline-block">
+              Frontend &amp; Full-Stack
+            </span>
           </span>
         </a>
 

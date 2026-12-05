@@ -13,6 +13,7 @@ import {
   Link2,
   Mail,
   Moon,
+  Phone,
   Sparkles,
   Sun,
   User,
@@ -32,7 +33,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
-import { SocialPlatformIcon } from "@/components/ui-custom/social-icons";
+import { SocialPlatformIcon, WhatsAppIcon } from "@/components/ui-custom/social-icons";
 
 const NAV_DESTINATIONS = [
   { id: "top", label: "Top / Hero", icon: Compass, shortcut: "G H" },
@@ -81,6 +82,18 @@ export function CommandPalette() {
       });
     } catch {
       toast.error("Could not copy email automatically.");
+    }
+  };
+
+  const copyPhone = async () => {
+    setOpen(false);
+    try {
+      await navigator.clipboard.writeText(PROFILE.phone);
+      toast.success("Phone number copied to clipboard", {
+        description: PROFILE.phone,
+      });
+    } catch {
+      toast.error("Could not copy phone number automatically.");
     }
   };
 
@@ -162,6 +175,19 @@ export function CommandPalette() {
               <Moon className="block dark:hidden text-primary" />
               <span>Toggle Color Theme (Dark / Light)</span>
               <CommandShortcut>Theme</CommandShortcut>
+            </CommandItem>
+            <CommandItem
+              value="whatsapp chat hire work message phone"
+              onSelect={() => openExternal(PROFILE.whatsappUrl)}
+            >
+              <WhatsAppIcon className="size-4 text-emerald-500" />
+              <span>Chat on WhatsApp (Hiring &amp; Work)</span>
+              <CommandShortcut>WhatsApp</CommandShortcut>
+            </CommandItem>
+            <CommandItem value="copy phone number call" onSelect={copyPhone}>
+              <Phone className="text-cyber-cyan" />
+              <span>Copy Phone ({PROFILE.phone})</span>
+              <CommandShortcut>Copy</CommandShortcut>
             </CommandItem>
             <CommandItem value="copy email address contact" onSelect={copyEmail}>
               <Copy className="text-primary" />
