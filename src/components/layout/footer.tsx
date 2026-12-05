@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -100,9 +101,13 @@ export function Footer() {
               href="#top"
               className="group inline-flex items-center gap-3 font-heading"
             >
-              <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-cyber-cyan font-mono text-sm font-bold text-primary-foreground shadow-md shadow-primary/25 transition-transform group-hover:scale-105">
-                {PROFILE.monogram}
-              </span>
+              <Image
+                src="/logo.png"
+                alt={`${PROFILE.name} logo`}
+                width={42}
+                height={42}
+                className="size-10.5 rounded-xl border border-primary/35 object-cover shadow-md shadow-primary/25 transition-transform group-hover:scale-105"
+              />
               <span className="flex flex-col leading-tight">
                 <span className="text-lg font-extrabold tracking-tight text-foreground">
                   Karim <span className="text-gradient-cyber">Shabana</span>

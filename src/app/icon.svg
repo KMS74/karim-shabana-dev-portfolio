@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111327"/>
+      <stop offset="100%" stop-color="#070811"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="55%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M16 18H22.5V30.5L32 18H39.5L28.5 31.5L40 46H32.2L22.5 33.4V46H16V18Z" fill="url(#accent)"/>
+  <path d="M48.5 24.2C48.5 20.4 45.2 18 40.6 18C36.4 18 33.6 20.1 33.6 23.2C33.6 26.2 35.8 27.6 39.8 28.5L42.2 29.1C44.7 29.7 45.6 30.6 45.6 32.1C45.6 33.9 43.9 35.1 41.3 35.1C38.4 35.1 36.8 33.8 36.4 31.6H31.2C31.6 36.7 35.4 39.8 41.3 39.8C47.2 39.8 51 36.7 51 31.8C51 28.3 48.8 26.3 44.3 25.3L41.8 24.7C39.6 24.2 38.8 23.5 38.8 22.4C38.8 21.1 40.1 20.2 42 20.2C44.2 20.2 45.5 21.3 45.8 23.1L48.5 24.2Z" fill="url(#accent)" fill-opacity="0.95"/>
+</svg>

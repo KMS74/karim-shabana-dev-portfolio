@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useTheme } from "next-themes";
 import { Menu, Moon, Search, Sun } from "lucide-react";
 
@@ -66,9 +67,14 @@ export function Navbar() {
           href="#top"
           className="group flex items-center gap-2.5 font-heading text-sm font-bold tracking-tight text-foreground"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-cyber-cyan font-mono text-xs font-bold text-primary-foreground shadow-sm shadow-primary/30 transition-transform group-hover:scale-105">
-            {PROFILE.monogram}
-          </span>
+          <Image
+            src="/logo.png"
+            alt={`${PROFILE.name} logo`}
+            width={34}
+            height={34}
+            priority
+            className="size-8.5 shrink-0 rounded-xl border border-primary/35 object-cover shadow-sm shadow-primary/25 transition-transform group-hover:scale-105"
+          />
           <span className="flex shrink-0 flex-col leading-none whitespace-nowrap">
             <span className="text-sm font-bold tracking-tight text-foreground sm:text-[15px]">
               Karim <span className="text-gradient-cyber">Shabana</span>
@@ -159,10 +165,14 @@ export function Navbar() {
           className="w-72 border-l border-border/80 p-6 glass-surface"
         >
           <SheetHeader className="p-0 text-left">
-            <SheetTitle className="flex items-center gap-2 font-heading text-base font-bold">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-cyber-cyan font-mono text-xs font-bold text-primary-foreground">
-                {PROFILE.monogram}
-              </span>
+            <SheetTitle className="flex items-center gap-2.5 font-heading text-base font-bold">
+              <Image
+                src="/logo.png"
+                alt={`${PROFILE.name} logo`}
+                width={28}
+                height={28}
+                className="size-7 rounded-lg border border-primary/35 object-cover"
+              />
               {PROFILE.name}
             </SheetTitle>
             <SheetDescription className="text-xs">
