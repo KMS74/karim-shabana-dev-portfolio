@@ -222,8 +222,7 @@ export function HeroSection({ stats }: HeroSectionProps) {
                 ],{"\n"}
                 {"  "}edu:{" "}
                 <span className="text-fuchsia-400">
-                  &quot;ITI · B.Sc. Computers and Information, Computer
-                  Science&quot;
+                  &quot;ITI · B.Sc. Computers and Information&quot;
                 </span>
                 ,{"\n"}
                 {"};"}
