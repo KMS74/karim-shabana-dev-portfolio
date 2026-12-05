@@ -22,6 +22,34 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/resume",
   },
+  openGraph: {
+    type: "profile",
+    title: `${PROFILE.name} — Resume / CV`,
+    description: `ATS-friendly Resume & CV for ${PROFILE.name} — ${PROFILE.title}.`,
+    url: "/resume",
+    images: [
+      {
+        url: "/resume/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${PROFILE.name} — Resume / CV`,
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PROFILE.name} — Resume / CV`,
+    description: `ATS-friendly Resume & CV for ${PROFILE.name} — ${PROFILE.title}.`,
+    images: [
+      {
+        url: "/resume/twitter-image",
+        width: 1200,
+        height: 630,
+        alt: `${PROFILE.name} — Resume / CV`,
+      },
+    ],
+  },
 };
 
 const TOP_PROJECTS = CURATED_PROJECTS.slice(0, 4);
