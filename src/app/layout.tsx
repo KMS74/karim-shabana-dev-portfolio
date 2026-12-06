@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Outfit, Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 
 import { PROFILE } from "@/data/profile";
 import { SITE_URL } from "@/lib/site-url";
@@ -215,6 +216,7 @@ export default function RootLayout({
           <WhatsAppFloat />
           <Toaster position="bottom-left" richColors />
         </AppProviders>
+        <Analytics />
       </body>
     </html>
   );
