@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="540" fill="url(#bg)"/>
+  <text x="56" y="60" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">DESIGN SYSTEMS · TAILWIND V4 + OKLCH TOKEN ARCHITECTURE</text>
+  <text x="56" y="94" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Three-Layer Token Pipeline &amp; GPU-Friendly Glass Surface Tiers</text>
+
+  <!-- Tier 1: OKLCH Semantic Variables -->
+  <rect x="56" y="140" width="330" height="236" rx="18" fill="#151933" stroke="#6366f1" stroke-width="1.8"/>
+  <text x="78" y="172" fill="#818cf8" font-family="ui-monospace, monospace" font-size="12" font-weight="700">1. OKLCH THEME TOKENS</text>
+  <text x="78" y="200" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">:root &amp; .dark Variables</text>
+  <rect x="78" y="220" width="286" height="36" rx="8" fill="#1e223d"/>
+  <circle cx="98" cy="238" r="8" fill="#6366f1"/>
+  <text x="116" y="242" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">--primary: oklch(0.76 0.145 272)</text>
+  <rect x="78" y="266" width="286" height="36" rx="8" fill="#1e223d"/>
+  <circle cx="98" cy="284" r="8" fill="#22d3ee"/>
+  <text x="116" y="288" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">--cyber-cyan: oklch(0.79 0.14 208)</text>
+  <rect x="78" y="312" width="286" height="36" rx="8" fill="#1e223d"/>
+  <circle cx="98" cy="330" r="8" fill="#c084fc"/>
+  <text x="116" y="334" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">--cyber-aurora: oklch(0.76 0.17 315)</text>
+
+  <!-- Tier 2: Tailwind v4 @theme inline -->
+  <rect x="444" y="140" width="312" height="236" rx="18" fill="#151933" stroke="#22d3ee" stroke-width="1.8"/>
+  <text x="466" y="172" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="12" font-weight="700">2. TAILWIND V4 @THEME</text>
+  <text x="466" y="200" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Zero-JS CSS Registration</text>
+  <text x="466" y="232" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">@theme inline {</text>
+  <text x="466" y="254" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">  --color-primary: var(--primary);</text>
+  <text x="466" y="276" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">  --font-display: var(--font-outfit);</text>
+  <text x="466" y="298" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">}</text>
+  <text x="466" y="334" fill="#34d399" font-family="ui-monospace, monospace" font-size="11.5">color-mix(in oklch, ...) opacity</text>
+  <text x="466" y="354" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11.5">works natively on every utility</text>
+
+  <!-- Tier 3: Two-Tier Surface Performance -->
+  <rect x="814" y="140" width="330" height="236" rx="18" fill="#151933" stroke="#c084fc" stroke-width="1.8"/>
+  <text x="836" y="172" fill="#c084fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">3. TWO-TIER SURFACES</text>
+  <text x="836" y="200" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">60fps Compositing Budget</text>
+
+  <rect x="836" y="220" width="286" height="62" rx="10" fill="#1f1c3a" stroke="#6366f1" stroke-opacity="0.7"/>
+  <text x="852" y="244" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="12" font-weight="700">.glass-surface (Sticky Chrome)</text>
+  <text x="852" y="266" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">backdrop-filter: blur(20px) · 2 layers</text>
+
+  <rect x="836" y="294" width="286" height="62" rx="10" fill="#192238" stroke="#34d399" stroke-opacity="0.7"/>
+  <text x="852" y="318" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">.glass-panel (Cards &amp; Articles)</text>
+  <text x="852" y="340" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Opaque gradient (92%) · 0 blur cost</text>
+
+  <!-- Arrows -->
+  <path d="M 388 258 L 438 258" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 758 258 L 808 258" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Accessibility Bar -->
+  <rect x="56" y="410" width="1088" height="86" rx="16" fill="#121528" stroke="#334155" stroke-width="1.5"/>
+  <text x="82" y="442" fill="#34d399" font-family="ui-monospace, monospace" font-size="13" font-weight="700">BUILT-IN ACCESSIBILITY GUARANTEES</text>
+  <text x="82" y="472" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13.5">WCAG AA contrast (&gt;= 4.5:1) in both Light &amp; Dark · Skip-link &amp; focus-visible rings · prefers-reduced-motion · Print PDF reset</text>
+</svg>

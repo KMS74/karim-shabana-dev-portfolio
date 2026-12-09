@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { PROFILE } from "@/data/profile";
+import { getBlogCommandItems } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site-url";
 import { AppProviders } from "@/components/providers/app-providers";
 import { Navbar } from "@/components/layout/navbar";
@@ -54,6 +55,9 @@ export const metadata: Metadata = {
   classification: "Software Engineering Portfolio",
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": `${siteUrl}/feed.xml`,
+    },
   },
   keywords: [
     "Karim Shabana",
@@ -176,11 +180,13 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const blogPosts = await getBlogCommandItems();
+
   return (
     <html
       lang="en"
@@ -202,8 +208,8 @@ export default function RootLayout({
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         >
-          <div className="absolute -top-48 left-[10%] h-[480px] w-[480px] rounded-full bg-primary/12 blur-[120px] dark:bg-primary/16" />
-          <div className="absolute top-[35%] -right-32 h-[420px] w-[420px] rounded-full bg-cyber-cyan/10 blur-[120px] dark:bg-cyber-cyan/12" />
+          <div className="absolute -top-48 left-[10%] h-120 w-120 rounded-full bg-primary/12 blur-[120px] dark:bg-primary/16" />
+          <div className="absolute top-[35%] -right-32 h-105 w-105 rounded-full bg-cyber-cyan/10 blur-[120px] dark:bg-cyber-cyan/12" />
         </div>
 
         <AppProviders>
@@ -213,7 +219,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
-          <CommandPalette />
+          <CommandPalette posts={blogPosts} />
           <WhatsAppFloat />
           <Toaster position="bottom-left" richColors />
         </AppProviders>

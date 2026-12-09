@@ -1,0 +1,381 @@
+---
+title: "Frontend System Design: Building a 60fps Infinite News Feed"
+description: "A complete frontend system design guide for building fast, reliable news feeds—covering performance budgets, normalized state, cursor pagination, virtualization, zero-CLS media, and optimistic updates."
+publishedAt: "2026-12-07"
+updatedAt: "2026-12-09"
+category: "Frontend"
+tags: ["System Design", "Frontend", "React", "Performance", "TypeScript"]
+featured: true
+draft: false
+coverGradient: "indigo"
+coverImage: "/blog/covers/frontend-system-design-news-feed.jpg"
+coverAlt: "Isometric glass browser frame displaying an infinite virtualized stream of glowing content cards"
+series:
+  name: "Frontend System Design"
+  order: 1
+references:
+  - title: "TanStack Virtual — Headless UI for Virtualizing Large Lists"
+    url: "https://tanstack.com/virtual/latest"
+    source: "tanstack.com"
+    description: "Dynamic row measurement and virtualized scroll rendering for 60fps feeds."
+  - title: "web.dev — Optimize Cumulative Layout Shift (CLS)"
+    url: "https://web.dev/articles/optimize-cls"
+    source: "web.dev"
+    description: "Core Web Vitals guidance on reserving aspect-ratio space for async media."
+  - title: "MDN — Intersection Observer API"
+    url: "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+    source: "MDN"
+    description: "Browser API for prefetching the next cursor page before reaching the bottom."
+---
+
+An infinite news feed looks easy on paper: fetch 20 posts, map over them in React, and load 20 more when the user reaches the bottom.
+
+In production, that simple version breaks down quickly. After a few minutes of scrolling, the page holds thousands of DOM nodes, scroll frames start dropping on mobile, newly published posts cause duplicate cards to appear, and clicking **Like** feels sluggish.
+
+This guide walks through the complete **frontend system design** I use to keep social and activity feeds smooth at **60fps**, free of duplicate items, and responsive on every interaction.
+
+<Callout type="tip" title="What this system design covers">
+  We will design the five core pillars of a production feed: **performance budgets**, **normalized client state**, **keyset cursor pagination**, **dynamic virtualization**, and **optimistic mutations with buffered live updates**.
+</Callout>
+
+## 1. Requirements & Performance Budgets
+
+Before choosing libraries or writing components, agree on concrete targets. Every architectural decision later flows directly from these numbers:
+
+| Area | Target | Why It Matters | How We Hit It |
+| --- | --- | --- | --- |
+| Scroll smoothness | **60fps** (`< 16.6ms` frame) | Prevents stutter on mid-range phones | Virtualization (`<= 15` mounted cards) |
+| Like / Bookmark latency | **`< 16ms`** UI response | Makes interactions feel instant | Optimistic update + rollback snapshot |
+| Layout stability (CLS) | **`< 0.05`** | Stops text from jumping as photos load | Server-sent `width` & `height` + `aspect-ratio` |
+| Pagination accuracy | **`0%` duplicates** | Avoids jarring repeated posts on scroll | Keyset cursor + `Set` ID deduplication |
+| Next-page wait time | **Near-zero** perceived | Keeps scrolling uninterrupted | `IntersectionObserver` prefetch at `600px` |
+
+## 2. High-Level Architecture
+
+A scalable feed splits responsibilities cleanly across three layers:
+
+1. **Virtualized Viewport**: Renders only the cards currently visible on screen (plus a small buffer), keeping memory and layout work constant no matter how far the user scrolls.
+2. **Normalized Client Store**: Holds posts and authors once by ID so updates in one place (like an author renaming themselves or a like count changing) reflect everywhere immediately.
+3. **Keyset Cursor API & CDN**: Serves stable pages using timestamps + IDs instead of fragile page numbers, while image CDNs deliver sized AVIF/WebP assets.
+
+<Figure
+  src="/blog/diagrams/news-feed-architecture.svg"
+  alt="News Feed Frontend System Design Architecture"
+  caption="Visible cards render from a normalized client store fed by keyset cursor pagination—keeping DOM size constant and mutations instant."
+/>
+
+## 3. Normalize the Client Store
+
+If you store raw API arrays (`Post[]` with a full `author` object duplicated inside every post), liking a post in a detail modal or updating an author's avatar leaves stale copies behind in the main feed.
+
+Instead, store **entities once in lookup maps** (`postsById`, `authorsById`) and keep the feed timeline as a lightweight array of IDs (`feedIds`).
+
+<MdxTabs items={["Store Types", "Deduplicating Page Merger"]} defaultValue="Store Types">
+  <MdxTab value="Store Types">
+    Separate visible `feedIds` from `bufferedNewIds` so incoming WebSocket posts never shift the reader's screen unexpectedly:
+
+    ```ts title="src/store/feed-store.ts" showLineNumbers {18-26}
+    export interface AuthorEntity {
+      id: string;
+      name: string;
+      handle: string;
+      avatarUrl: string;
+    }
+
+    export interface PostEntity {
+      id: string;
+      authorId: string;
+      body: string;
+      media?: { url: string; width: number; height: number; alt: string }[];
+      likeCount: number;
+      likedByMe: boolean;
+      createdAt: string;
+    }
+
+    export interface NormalizedFeedState {
+      postsById: Record<string, PostEntity>;
+      authorsById: Record<string, AuthorEntity>;
+      feedIds: string[];
+      bufferedNewIds: string[]; // Real-time posts waiting behind "Show new posts"
+      nextCursor: string | null;
+      hasMore: boolean;
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="Deduplicating Page Merger">
+    Merge incoming cursor pages using a `Set` so network retries or overlapping real-time inserts never produce duplicate React keys:
+
+    ```ts title="src/store/merge-feed-page.ts" showLineNumbers {8-23}
+    export function mergeFeedPage(
+      state: NormalizedFeedState,
+      page: { posts: PostEntity[]; authors: AuthorEntity[]; nextCursor: string | null },
+    ): NormalizedFeedState {
+      const nextAuthors = { ...state.authorsById };
+      for (const author of page.authors) nextAuthors[author.id] = author;
+
+      const nextPosts = { ...state.postsById };
+      const seenIds = new Set(state.feedIds);
+      const nextFeedIds = [...state.feedIds];
+
+      for (const post of page.posts) {
+        nextPosts[post.id] = post;
+        if (!seenIds.has(post.id)) {
+          seenIds.add(post.id);
+          nextFeedIds.push(post.id);
+        }
+      }
+
+      return {
+        ...state,
+        authorsById: nextAuthors,
+        postsById: nextPosts,
+        feedIds: nextFeedIds,
+        nextCursor: page.nextCursor,
+        hasMore: page.nextCursor !== null,
+      };
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+<Callout type="info" title="Why normalization pays off right away">
+  Updating a post's like count is a single `O(1)` lookup by ID. Every card, modal, and profile preview pointing at that `postId` updates in sync—zero array scanning needed.
+</Callout>
+
+## 4. Cursor Pagination Instead of Page Numbers
+
+Classic page-number pagination (`?page=2&limit=20`) breaks on active feeds. Imagine you fetch page 1 (posts `100..81`). While you read, **3 brand-new posts** (`103, 102, 101`) are published. When you request `?page=2&limit=20` (`OFFSET 20`), the database shifts every row down by 3—returning `83, 82, 81` all over again!
+
+**Keyset cursor pagination** solves this by asking the server: *"Give me the next 20 posts strictly older than `(created_at, id)` of the last post I received."*
+
+| Approach | Duplicates on live writes? | Speed at row 50,000 | Can jump to page 40? |
+| --- | --- | --- | --- |
+| Page / Offset (`OFFSET 50000`) | Yes (rows shift down) | Slow (`O(N)` rows scanned) | Yes |
+| Keyset Cursor (`(created_at, id) < cursor`) | **Never** | Fast (`O(log N)` index seek) | No (not needed for feeds) |
+
+<MdxTabs items={["Client Cursor Fetcher", "Backend Keyset SQL"]} defaultValue="Client Cursor Fetcher">
+  <MdxTab value="Client Cursor Fetcher">
+    Pass the opaque `nextCursor` from the previous response along with an `AbortSignal` so switching tabs or filters cancels any in-flight page load:
+
+    ```ts title="src/lib/feed-api.ts" showLineNumbers {9-23}
+    export interface FeedPageResponse {
+      posts: PostEntity[];
+      authors: AuthorEntity[];
+      nextCursor: string | null;
+    }
+
+    export async function fetchFeedPage(
+      cursor: string | null,
+      signal: AbortSignal,
+    ): Promise<FeedPageResponse> {
+      const params = new URLSearchParams({ limit: "20" });
+      if (cursor) params.set("cursor", cursor);
+
+      const res = await fetch(`/api/feed?${params.toString()}`, {
+        signal,
+        headers: { Accept: "application/json" },
+      });
+
+      if (!res.ok) {
+        throw new Error(`Feed request failed (${res.status})`);
+      }
+
+      return res.json();
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="Backend Keyset SQL">
+    Ask PostgreSQL for `limit + 1` rows. If row 21 comes back, you know `hasMore` is true without running an expensive `COUNT(*)` query:
+
+    ```sql title="src/modules/feed/queries/list-feed.sql" showLineNumbers {1-3,6-11}
+    CREATE INDEX CONCURRENTLY idx_posts_feed_keyset
+      ON posts (created_at DESC, id DESC)
+      WHERE deleted_at IS NULL;
+
+    -- Fetch the next page strictly older than (cursor_ts, cursor_id)
+    SELECT id, author_id, body, like_count, created_at
+    FROM posts
+    WHERE deleted_at IS NULL
+      AND ($1::timestamptz IS NULL OR (created_at, id) < ($1, $2))
+    ORDER BY created_at DESC, id DESC
+    LIMIT $3 + 1;
+    ```
+  </MdxTab>
+</MdxTabs>
+
+## 5. Keep the DOM Small with List Virtualization
+
+Even lightweight cards add up quickly: 400 rich social cards (each with avatars, media, menus, and buttons) easily create **12,000+ DOM nodes**, slowing down style recalculation, scrolling, and garbage collection.
+
+**Virtualization** solves this by mounting only the cards visible inside the viewport plus 3–4 buffer rows above and below (`overscan`). And by placing an `IntersectionObserver` sentinel **600px ahead** of the bottom, the next cursor page loads *before* the reader reaches the end.
+
+<MdxTabs items={["Dynamic Row Virtualizer", "Early Prefetch Sentinel"]} defaultValue="Dynamic Row Virtualizer">
+  <MdxTab value="Dynamic Row Virtualizer">
+    Feed cards vary in height (short status updates vs. multi-image posts). Provide a sensible `estimateSize` and attach `virtualizer.measureElement` so `ResizeObserver` records exact heights as cards mount:
+
+    ```tsx title="src/components/feed/virtualized-feed.tsx" showLineNumbers {7-12,21-26}
+    import * as React from "react";
+    import { useVirtualizer } from "@tanstack/react-virtual";
+
+    export function VirtualizedFeed({ ids }: { ids: string[] }) {
+      const parentRef = React.useRef<HTMLDivElement>(null);
+
+      const virtualizer = useVirtualizer({
+        count: ids.length,
+        getScrollElement: () => parentRef.current,
+        estimateSize: () => 280,
+        overscan: 4,
+      });
+
+      return (
+        <div ref={parentRef} className="h-[calc(100vh-5rem)] overflow-y-auto">
+          <div
+            style={{ height: `${virtualizer.getTotalSize()}px` }}
+            className="relative w-full"
+          >
+            {virtualizer.getVirtualItems().map((row) => (
+              <div
+                key={ids[row.index]}
+                data-index={row.index}
+                ref={virtualizer.measureElement}
+                style={{ transform: `translateY(${row.start}px)` }}
+                className="absolute top-0 left-0 w-full pb-4"
+              >
+                <FeedPostCard postId={ids[row.index]} />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="Early Prefetch Sentinel">
+    Trigger the next cursor fetch **600px before** the user reaches the bottom so network latency stays hidden behind scroll momentum:
+
+    ```tsx title="src/components/feed/load-more-sentinel.tsx" showLineNumbers {11-18}
+    export function LoadMoreSentinel({
+      hasMore,
+      isFetching,
+      onLoadMore,
+    }: {
+      hasMore: boolean;
+      isFetching: boolean;
+      onLoadMore: () => void;
+    }) {
+      const ref = React.useRef<HTMLDivElement>(null);
+
+      React.useEffect(() => {
+        if (!hasMore || isFetching || !ref.current) return;
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]?.isIntersecting) onLoadMore();
+          },
+          { rootMargin: "600px 0px" },
+        );
+        observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, [hasMore, isFetching, onLoadMore]);
+
+      return <div ref={ref} aria-hidden="true" className="h-1" />;
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+## 6. Prevent Layout Jumps with Sized Media
+
+In a virtualized feed, an image that changes height *after* loading above the viewport pushes every card underneath it downward—creating jarring scroll jumps.
+
+Lock each attachment's box **before** the image downloads by returning `width` and `height` from the feed API and applying `aspectRatio` on the container:
+
+```tsx title="src/components/feed/post-media.tsx" showLineNumbers {7-16}
+import Image from "next/image";
+
+export function PostMedia({
+  media,
+}: {
+  media: { url: string; width: number; height: number; alt: string };
+}) {
+  return (
+    <div
+      style={{ aspectRatio: `${media.width} / ${media.height}` }}
+      className="relative w-full overflow-hidden rounded-xl bg-muted/60"
+    >
+      <Image
+        src={media.url}
+        alt={media.alt}
+        fill
+        sizes="(max-width: 768px) 100vw, 680px"
+        className="object-cover"
+      />
+    </div>
+  );
+}
+```
+
+## 7. Optimistic Likes & Non-Disruptive Live Updates
+
+Two small interaction details separate a great feed from a frustrating one:
+
+- **Optimistic likes with an in-flight lock**: Update the UI immediately so likes feel instant, block rapid double-clicks on the same `postId` while a request is already running (`pendingLikes`), and restore the previous snapshot if the API fails.
+- **Buffer real-time posts instead of hijacking scroll**: When new posts arrive over WebSockets or SSE while someone is reading halfway down the feed, hold them in `bufferedNewIds` and show a floating **"Show 3 new posts"** pill at the top. Flush them only when the user asks for them.
+
+```ts title="src/store/toggle-like.ts" showLineNumbers {4-23}
+const pendingLikes = new Set<string>();
+
+export async function toggleLikeOptimistic(postId: string, store: FeedStoreApi) {
+  if (pendingLikes.has(postId)) return;
+  const previous = store.getPost(postId);
+  if (!previous) return;
+
+  pendingLikes.add(postId);
+  const nextLiked = !previous.likedByMe;
+
+  store.patchPost(postId, {
+    likedByMe: nextLiked,
+    likeCount: Math.max(0, previous.likeCount + (nextLiked ? 1 : -1)),
+  });
+
+  try {
+    const res = await fetch(`/api/posts/${postId}/like`, {
+      method: nextLiked ? "POST" : "DELETE",
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  } catch {
+    store.patchPost(postId, {
+      likedByMe: previous.likedByMe,
+      likeCount: previous.likeCount,
+    });
+  } finally {
+    pendingLikes.delete(postId);
+  }
+}
+```
+
+<Callout type="warning" title="Don't forget error recovery at the bottom of the feed">
+  If fetching page 4 fails on a flaky mobile connection, never leave the user staring at an endless spinner. Replace the bottom sentinel with a clean **"Couldn't load more posts · Retry"** button that resumes from the exact same `nextCursor`.
+</Callout>
+
+## Production Launch Checklist
+
+<Steps>
+  <Step title="Lock media dimensions before images download" badge="CLS < 0.05">
+    Include `width` and `height` on every attachment in the feed API and wrap images in an `aspect-ratio` container so cards never shift height mid-scroll.
+  </Step>
+  <Step title="Guard pagination with cursor + Set deduplication" badge="Data Integrity">
+    Combine keyset cursors `(created_at, id)` with a client `Set` check when merging pages so retries and real-time inserts never render duplicate cards.
+  </Step>
+  <Step title="Preserve scroll offset and measured heights on Back navigation" badge="UX Polish">
+    Cache the virtualizer's `scrollOffset` and item size measurements (or rely on Next.js 16 `<Activity>`) so returning from a post detail view lands at the exact pixel.
+  </Step>
+  <Step title="Expose a clear Retry control on failed page fetches" badge="Resilience">
+    Track `pageError` separately from `isFetching` so a failed cursor request stops spinning and lets the reader retry cleanly without losing loaded posts.
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/blog/frontend-system-design-typeahead-search"
+  title="Part 2: Frontend System Design — Race-Free Typeahead & Autocomplete Search"
+  description="Continue the series with debouncing, TTL LRU caching, AbortController race protection, and WAI-ARIA combobox keyboard UX."
+/>

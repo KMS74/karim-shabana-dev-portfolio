@@ -1,0 +1,259 @@
+---
+title: "Distributed Rate Limiting in NestJS with Redis & Atomic Lua Scripts"
+description: "Why in-memory rate limiters break when you scale to multiple servers, how Token Bucket works in plain English, and how to build an atomic Redis Lua guard in NestJS."
+publishedAt: "2026-12-03"
+updatedAt: "2026-12-08"
+category: "Backend"
+tags: ["NestJS", "Redis", "Backend", "System Design", "TypeScript"]
+featured: false
+draft: false
+coverGradient: "cyan"
+coverImage: "/blog/covers/distributed-rate-limiting-nestjs-redis.jpg"
+coverAlt: "Glowing request particles flowing through a frosted-glass rate-limiting gate beside a token bucket cylinder"
+references:
+  - title: "Redis — Lua Scripting & Atomicity"
+    url: "https://redis.io/docs/latest/develop/programmability/eval-intro/"
+    source: "redis.io"
+    description: "Running atomic rate-limit check-and-decrement scripts inside Redis."
+  - title: "IETF Draft — RateLimit Header Fields for HTTP"
+    url: "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/"
+    source: "IETF"
+    description: "Standardized RateLimit-Limit, Remaining, and Reset response headers."
+  - title: "NestJS — Guards Documentation"
+    url: "https://docs.nestjs.com/guards"
+    source: "docs.nestjs.com"
+    description: "Implementing request-level rate-limit enforcement with NestJS ExecutionContext."
+---
+
+An in-memory rate limiter works fine when your NestJS app runs on one server. The moment you scale to 6 pods behind a load balancer, each pod keeps its own separate counter—so one client can suddenly send **6× more requests** than you allowed.
+
+To enforce real limits across a fleet of servers, every pod needs to share one fast, atomic counter in **Redis**.
+
+<Figure
+  src="/blog/diagrams/redis-sliding-window-rate-limiter.svg"
+  alt="Distributed Redis Token Bucket Rate Limiter Architecture"
+  caption="All NestJS pods share one atomic Redis Lua script that uses Redis server TIME and returns standard RateLimit headers."
+/>
+
+## 1. Pick the Right Algorithm (in Plain English)
+
+| Algorithm | How It Works | Memory | Best For |
+| --- | --- | --- | --- |
+| Fixed Window | Counts requests per clock minute | `O(1)` | Simple daily quotas (can allow 2× burst at minute edge) |
+| Sliding Window Log | Remembers the exact timestamp of each request | `O(N)` | Strict login / OTP / password-reset routes |
+| Token Bucket | Gives each user a bucket of tokens that refills steadily | `O(1)` | Most public, search, and partner APIs |
+
+**Token Bucket** is the best all-around choice. Imagine a bucket that holds **60 tokens** and refills at **1 token per second**. Each API call takes 1 token: normal users can load a page with 8 quick requests at once, while a scraper gets throttled smoothly once its bucket empties.
+
+## 2. Make the Check Atomic with a Redis Lua Script
+
+Never do `GET` in Node.js, calculate the new tokens, and then `SET` back to Redis. If two requests arrive at the same millisecond, both read the same balance and both slip through.
+
+A **Redis Lua script** runs as a single indivisible step inside Redis—**1 network round-trip, zero race conditions**—and uses Redis's own `TIME` command so server clocks never disagree.
+
+```lua title="src/rate-limit/token-bucket.lua" showLineNumbers {10-34}
+-- KEYS[1] = bucket key (e.g. "rl:u:42:/api/search")
+-- ARGV[1] = capacity (max burst tokens)
+-- ARGV[2] = refill_rate (tokens per second)
+-- ARGV[3] = requested tokens (usually 1)
+
+local capacity = tonumber(ARGV[1])
+local refill_rate = tonumber(ARGV[2])
+local requested = tonumber(ARGV[3])
+
+local now_parts = redis.call("TIME")
+local now_ms = tonumber(now_parts[1]) * 1000 + math.floor(tonumber(now_parts[2]) / 1000)
+
+local data = redis.call("HMGET", KEYS[1], "tokens", "updated_at")
+local tokens = tonumber(data[1])
+local updated_at = tonumber(data[2])
+
+if not tokens then
+  tokens = capacity
+  updated_at = now_ms
+else
+  local elapsed_sec = math.max(0, (now_ms - updated_at) / 1000)
+  tokens = math.min(capacity, tokens + (elapsed_sec * refill_rate))
+end
+
+local allowed = 0
+local retry_after_sec = 0
+
+if tokens >= requested then
+  tokens = tokens - requested
+  allowed = 1
+else
+  retry_after_sec = math.ceil((requested - tokens) / refill_rate)
+end
+
+local reset_sec = math.ceil((capacity - tokens) / refill_rate)
+local ttl_sec = math.max(1, math.ceil((capacity / refill_rate) * 2))
+
+redis.call("HMSET", KEYS[1], "tokens", tokens, "updated_at", now_ms)
+redis.call("EXPIRE", KEYS[1], ttl_sec)
+
+return { allowed, math.floor(tokens), retry_after_sec, reset_sec }
+```
+
+## 3. Wire It into NestJS with a Clean `@RateLimit()` Decorator
+
+Register the Lua script once at startup using `ioredis`'s `defineCommand` (so Redis caches it by SHA1 instead of re-reading the script on every call). Then add a `@RateLimit()` decorator so every controller route declares its own limits and failure policy.
+
+<MdxTabs items={["Redis Service (EVALSHA)", "NestJS Guard & Decorator"]} defaultValue="Redis Service (EVALSHA)">
+  <MdxTab value="Redis Service (EVALSHA)">
+    Give the rate-limiter Redis client a short `commandTimeout` (`40ms`) so a slow cache node never stalls incoming HTTP requests:
+
+    ```ts title="src/rate-limit/redis-rate-limiter.service.ts" showLineNumbers {12-28}
+    import { Injectable } from "@nestjs/common";
+    import { readFileSync } from "node:fs";
+    import path from "node:path";
+    import Redis from "ioredis";
+
+    export interface RateLimitResult {
+      allowed: boolean;
+      remaining: number;
+      retryAfterSec: number;
+      resetSec: number;
+    }
+
+    @Injectable()
+    export class RedisRateLimiterService {
+      private readonly redis: Redis & {
+        consumeTokenBucket: (
+          key: string,
+          capacity: number,
+          refillRate: number,
+          requested: number,
+        ) => Promise<[number, number, number, number]>;
+      };
+
+      constructor() {
+        const client = new Redis(process.env.REDIS_URL!, {
+          commandTimeout: 40,
+          maxRetriesPerRequest: 1,
+        });
+
+        client.defineCommand("consumeTokenBucket", {
+          numberOfKeys: 1,
+          lua: readFileSync(path.join(__dirname, "token-bucket.lua"), "utf8"),
+        });
+
+        this.redis = client as typeof this.redis;
+      }
+
+      async consume(
+        key: string,
+        opts: { capacity: number; refillPerSecond: number; cost?: number },
+      ): Promise<RateLimitResult> {
+        const [allowed, remaining, retryAfterSec, resetSec] =
+          await this.redis.consumeTokenBucket(
+            key,
+            opts.capacity,
+            opts.refillPerSecond,
+            opts.cost ?? 1,
+          );
+
+        return {
+          allowed: allowed === 1,
+          remaining,
+          retryAfterSec,
+          resetSec,
+        };
+      }
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="NestJS Guard & Decorator">
+    Return standard `RateLimit-*` headers so SDKs and frontend apps know exactly when to back off:
+
+    ```ts title="src/rate-limit/redis-rate-limit.guard.ts" showLineNumbers {22-53}
+    import {
+      CanActivate,
+      ExecutionContext,
+      HttpException,
+      HttpStatus,
+      Injectable,
+      SetMetadata,
+    } from "@nestjs/common";
+    import { Reflector } from "@nestjs/core";
+    import type { Request, Response } from "express";
+    import { RedisRateLimiterService } from "./redis-rate-limiter.service";
+
+    export interface RateLimitPolicy {
+      capacity: number;
+      refillPerSecond: number;
+      failMode: "open" | "closed";
+    }
+
+    export const RATE_LIMIT_KEY = "rate_limit_policy";
+    export const RateLimit = (policy: RateLimitPolicy) =>
+      SetMetadata(RATE_LIMIT_KEY, policy);
+
+    @Injectable()
+    export class RedisRateLimitGuard implements CanActivate {
+      constructor(
+        private readonly reflector: Reflector,
+        private readonly limiter: RedisRateLimiterService,
+      ) {}
+
+      async canActivate(context: ExecutionContext): Promise<boolean> {
+        const policy = this.reflector.getAllAndOverride<RateLimitPolicy>(
+          RATE_LIMIT_KEY,
+          [context.getHandler(), context.getClass()],
+        );
+        if (!policy) return true;
+
+        const http = context.switchToHttp();
+        const req = http.getRequest<Request & { user?: { id: string } }>();
+        const res = http.getResponse<Response>();
+
+        const identity = req.user?.id ? `u:${req.user.id}` : `ip:${req.ip}`;
+        const bucketKey = `rl:${identity}:${req.route?.path ?? req.path}`;
+
+        try {
+          const result = await this.limiter.consume(bucketKey, policy);
+
+          res.setHeader("RateLimit-Limit", String(policy.capacity));
+          res.setHeader("RateLimit-Remaining", String(result.remaining));
+          res.setHeader("RateLimit-Reset", String(result.resetSec));
+
+          if (!result.allowed) {
+            res.setHeader("Retry-After", String(result.retryAfterSec));
+            throw new HttpException(
+              {
+                code: "RATE_LIMIT_EXCEEDED",
+                message: "Too many requests. Please retry shortly.",
+                retryAfterSec: result.retryAfterSec,
+              },
+              HttpStatus.TOO_MANY_REQUESTS,
+            );
+          }
+
+          return true;
+        } catch (err) {
+          if (err instanceof HttpException) throw err;
+          return policy.failMode === "open";
+        }
+      }
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+<Callout type="danger" title="Fail-open for reads, fail-closed for auth & payments">
+  If Redis goes down for 10 seconds, public read routes (`/api/search`, `/api/products`) should **fail-open** so users can still browse. Login, OTP, and checkout routes should **fail-closed** so attackers cannot brute-force accounts during a cache outage.
+</Callout>
+
+## Quick Production Checklist
+
+<Steps>
+  <Step title="Trust only your real load balancer for IPs">
+    Set Express/Fastify `trust proxy` to match your proxy hops so clients cannot fake `X-Forwarded-For` headers to bypass limits.
+  </Step>
+  <Step title="Test new limits in shadow mode first">
+    Log how many requests *would* be blocked for 48 hours before turning on `429` responses, so you don't accidentally throttle legitimate partner webhooks.
+  </Step>
+  <Step title="Verify concurrency with a real Redis test">
+    Fire 100 parallel `Promise.all` requests against `capacity = 20` in a Redis Testcontainer and assert that exactly 20 pass and 80 get `429`.
+  </Step>
+</Steps>
