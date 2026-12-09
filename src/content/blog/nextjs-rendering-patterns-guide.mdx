@@ -9,6 +9,27 @@ draft: false
 coverGradient: "aurora"
 coverImage: "/blog/covers/nextjs-rendering-patterns-guide.jpg"
 coverAlt: "Isometric floating glass UI planes connected by aurora and cyan light streams from server nodes to a browser frame"
+references:
+  - title: "Next.js — Rendering Philosophy"
+    url: "https://nextjs.org/docs/app/guides/rendering-philosophy"
+    source: "nextjs.org"
+    description: "How Next.js treats static and dynamic rendering as a component-level spectrum."
+  - title: "Next.js — Streaming & Suspense"
+    url: "https://nextjs.org/docs/app/guides/streaming"
+    source: "nextjs.org"
+    description: "Progressive HTML delivery using loading.tsx and sibling <Suspense> boundaries."
+  - title: "Next.js — Caching & Cache Components"
+    url: "https://nextjs.org/docs/app/getting-started/caching"
+    source: "nextjs.org"
+    description: "Using 'use cache', cacheLife profiles, and Partial Prerendering for instant static shells."
+  - title: "Next.js — Server and Client Components"
+    url: "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+    source: "nextjs.org"
+    description: "Splitting work cleanly between Server Components and 'use client' interactive leaves."
+  - title: "React Reference — <Suspense>"
+    url: "https://react.dev/reference/react/Suspense"
+    source: "react.dev"
+    description: "Declarative loading fallbacks for async server boundaries and streaming UI."
 ---
 
 When someone asks *"How does Next.js render a page?"*, the real answer is: **it depends on the component—not just the whole route**.
