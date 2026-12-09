@@ -10,9 +10,6 @@ draft: false
 coverGradient: "cyan"
 coverImage: "/blog/covers/distributed-rate-limiting-nestjs-redis.jpg"
 coverAlt: "Glowing request particles flowing through a frosted-glass rate-limiting gate beside a token bucket cylinder"
-series:
-  name: "Backend Systems in Production"
-  order: 1
 references:
   - title: "Redis — Lua Scripting & Atomicity"
     url: "https://redis.io/docs/latest/develop/programmability/eval-intro/"
@@ -260,9 +257,3 @@ Register the Lua script once at startup using `ioredis`'s `defineCommand` (so Re
     Fire 100 parallel `Promise.all` requests against `capacity = 20` in a Redis Testcontainer and assert that exactly 20 pass and 80 get `429`.
   </Step>
 </Steps>
-
-<LinkCard
-  href="/blog/transactional-outbox-postgres-bullmq"
-  title="Part 2: Reliable Event-Driven Backends with the Transactional Outbox Pattern"
-  description="See how to guarantee zero lost background jobs between PostgreSQL and BullMQ."
-/>
