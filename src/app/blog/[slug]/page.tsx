@@ -25,10 +25,10 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthorByline } from "@/components/blog/author-avatar";
 import { AuthorCard } from "@/components/blog/author-card";
-import { BlogCard } from "@/components/blog/blog-card";
 import { BlogCover } from "@/components/blog/blog-cover";
 import { PostReferences } from "@/components/blog/post-references";
 import { PostShareActions } from "@/components/blog/post-share-actions";
+import { RelatedArticles } from "@/components/blog/related-articles";
 import { SeriesBanner } from "@/components/blog/series-banner";
 import { TableOfContents } from "@/components/blog/table-of-contents";
 
@@ -379,30 +379,7 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
       </div>
 
       {/* Related Articles */}
-      {relatedPosts.length > 0 ? (
-        <section
-          aria-label="Related articles"
-          className="mt-16 space-y-6 border-t border-border/70 pt-12"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-              Related Articles
-            </h2>
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
-            >
-              <span>View all</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {relatedPosts.map((related) => (
-              <BlogCard key={related.slug} post={related} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <RelatedArticles posts={relatedPosts} currentTags={post.tags} />
     </div>
   );
 }

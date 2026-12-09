@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { DEFAULT_AUTHOR_ID, getAuthorById } from "@/data/authors";
 import type { BlogAuthor } from "@/types/blog";
@@ -16,39 +16,32 @@ export function AuthorCard({ author = getAuthorById() }: AuthorCardProps) {
   const isDefaultAuthor = author.id === DEFAULT_AUTHOR_ID;
 
   return (
-    <div className="rounded-2xl border border-border/80 p-5 glass-panel sm:p-6">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-4">
+    <div className="rounded-2xl border border-border/80 p-4 glass-panel sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3.5 sm:gap-4">
           <Image
             src={author.avatarUrl}
             alt={author.name}
-            width={64}
-            height={64}
-            className="size-14 shrink-0 rounded-2xl border border-primary/35 object-cover shadow-sm sm:size-16"
+            width={56}
+            height={56}
+            className="size-12 shrink-0 rounded-full border border-border/80 object-cover sm:size-14"
           />
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-heading text-base font-bold text-foreground sm:text-lg">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <p className="font-heading text-base font-bold text-foreground">
                 {author.name}
               </p>
-              <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-primary dark:text-accent-foreground">
+              <span className="font-mono text-xs text-muted-foreground">
                 {author.role}
               </span>
             </div>
             <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
               {author.bio}
             </p>
-            {author.location ? (
-              <p className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-                <MapPin className="size-3.5 text-primary" />
-                {author.location}
-                {author.availability ? ` · ${author.availability}` : null}
-              </p>
-            ) : null}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
           {author.socials?.map((social) => (
             <a
               key={social.key}
@@ -57,8 +50,8 @@ export function AuthorCard({ author = getAuthorById() }: AuthorCardProps) {
               rel="noreferrer noopener"
               aria-label={social.label}
               className={cn(
-                buttonVariants({ variant: "outline", size: "icon-sm" }),
-                "rounded-xl",
+                buttonVariants({ variant: "ghost", size: "icon-sm" }),
+                "rounded-xl text-muted-foreground hover:text-foreground",
               )}
             >
               <SocialPlatformIcon platform={social.key} className="size-4" />
@@ -69,7 +62,7 @@ export function AuthorCard({ author = getAuthorById() }: AuthorCardProps) {
               href="/#contact"
               className={cn(
                 buttonVariants({ variant: "default", size: "sm" }),
-                "gap-1.5 rounded-xl font-semibold",
+                "ml-1 gap-1.5 rounded-xl font-semibold",
               )}
             >
               <span>Work with me</span>
@@ -82,7 +75,7 @@ export function AuthorCard({ author = getAuthorById() }: AuthorCardProps) {
               rel="noreferrer noopener"
               className={cn(
                 buttonVariants({ variant: "default", size: "sm" }),
-                "gap-1.5 rounded-xl font-semibold",
+                "ml-1 gap-1.5 rounded-xl font-semibold",
               )}
             >
               <span>Author profile</span>

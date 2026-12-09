@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Calendar, Clock, FileText, Layers, Sparkles } from "lucide-react";
+import { ArrowUpRight, Calendar, Clock, Layers, Sparkles } from "lucide-react";
 
 import { formatPostDate } from "@/lib/blog-format";
 import { cn } from "@/lib/utils";
@@ -102,17 +102,6 @@ export function BlogCard({
                 <Clock className="size-3.5 text-cyber-cyan" />
                 {post.readingTime}
               </span>
-              {isFeatured ? (
-                <>
-                  <span aria-hidden="true" className="hidden sm:inline">
-                    ·
-                  </span>
-                  <span className="hidden items-center gap-1 sm:inline-flex">
-                    <FileText className="size-3.5 text-cyber-aurora" />
-                    {post.wordCount.toLocaleString("en-US")} words
-                  </span>
-                </>
-              ) : null}
             </div>
 
             <h3
