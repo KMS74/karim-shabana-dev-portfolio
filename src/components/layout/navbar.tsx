@@ -59,10 +59,10 @@ function DesktopRouteLink({
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-medium whitespace-nowrap transition-all lg:px-3",
+        "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium whitespace-nowrap transition-all xl:px-2.5 xl:text-sm",
         isActive
-          ? "bg-primary/12 text-primary shadow-xs dark:text-accent-foreground"
-          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+          ? "bg-primary/14 text-primary shadow-xs dark:text-accent-foreground"
+          : "text-muted-foreground hover:bg-muted/65 hover:text-foreground",
       )}
     >
       {icon}
@@ -164,7 +164,7 @@ export function Navbar() {
             <span className="text-sm font-bold tracking-tight text-foreground sm:text-[15px]">
               Karim <span className="text-gradient-cyber">Shabana</span>
             </span>
-            <span className="hidden font-mono text-[10px] font-medium text-muted-foreground lg:inline-block">
+            <span className="hidden font-mono text-[10px] font-medium text-muted-foreground xl:inline-block">
               Frontend &amp; Full-Stack
             </span>
           </span>
@@ -172,7 +172,7 @@ export function Navbar() {
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-1 rounded-xl border border-border/60 bg-background/40 p-1 md:flex"
+          className="hidden shrink-0 items-center gap-0.5 rounded-xl border border-border/70 bg-background/60 p-1 backdrop-blur-md lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
@@ -181,10 +181,10 @@ export function Navbar() {
                 key={item.id}
                 href={`/#${item.id}`}
                 className={cn(
-                  "rounded-lg px-3 py-1 text-sm font-medium transition-all",
+                  "rounded-lg px-2 py-1 text-[13px] font-medium whitespace-nowrap transition-all xl:px-2.5 xl:text-sm",
                   isActive
-                    ? "bg-primary/12 text-primary shadow-xs dark:text-accent-foreground"
-                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                    ? "bg-primary/14 text-primary shadow-xs dark:text-accent-foreground"
+                    : "text-muted-foreground hover:bg-muted/65 hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -195,7 +195,7 @@ export function Navbar() {
             fallback={
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-all hover:bg-muted/60 hover:text-foreground lg:px-3"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all hover:bg-muted/65 hover:text-foreground xl:px-2.5 xl:text-sm"
               >
                 <BookOpen className="size-3.5 text-primary" />
                 <span>Blog</span>
@@ -214,7 +214,7 @@ export function Navbar() {
             fallback={
               <Link
                 href="/resume"
-                className="inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium text-muted-foreground transition-all hover:bg-muted/60 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all hover:bg-muted/65 hover:text-foreground xl:px-2.5 xl:text-sm"
               >
                 <FileText className="size-3.5 text-primary" />
                 <span>Resume</span>
@@ -229,18 +229,18 @@ export function Navbar() {
           </React.Suspense>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setOpen(true)}
-            className="h-8 gap-2 rounded-xl border-border/75 bg-background/45 px-2.5 font-mono text-xs text-muted-foreground backdrop-blur-md hover:border-primary/45 hover:text-foreground"
+            className="h-8 gap-1.5 rounded-xl border-border/75 bg-background/60 px-2.5 font-mono text-xs text-muted-foreground backdrop-blur-md hover:border-primary/45 hover:text-foreground"
             aria-label="Open command palette"
           >
             <Search className="size-3.5 text-primary" />
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden rounded-md border border-border bg-muted/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:inline">
+            <kbd className="hidden rounded-md border border-border bg-muted/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground xl:inline">
               Ctrl K
             </kbd>
           </Button>
@@ -272,7 +272,7 @@ export function Navbar() {
             variant="ghost"
             size="icon-sm"
             onClick={() => setMobileOpen(true)}
-            className="rounded-xl border border-border/70 bg-background/45 md:hidden"
+            className="rounded-xl border border-border/70 bg-background/60 lg:hidden"
             aria-label="Open navigation menu"
           >
             <Menu className="size-4" />
