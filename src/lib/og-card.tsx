@@ -125,9 +125,14 @@ export function createSocialPreviewImage({
           </div>
           <div
             style={{
-              fontSize: "66px",
+              fontSize:
+                headline.length > 48
+                  ? "44px"
+                  : headline.length > 26
+                    ? "54px"
+                    : "66px",
               fontWeight: 800,
-              lineHeight: 1.04,
+              lineHeight: 1.08,
               letterSpacing: "-0.03em",
               color: "#ffffff",
             }}

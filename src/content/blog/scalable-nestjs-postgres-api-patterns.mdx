@@ -1,0 +1,208 @@
+---
+title: "Scalable NestJS & PostgreSQL API Patterns for Production Teams"
+description: "Simple, proven patterns for keeping NestJS and PostgreSQL backends clean as they grow: clear module boundaries, Zod validation, atomic transactions, and predictable error responses."
+publishedAt: "2026-11-18"
+updatedAt: "2026-12-08"
+category: "Backend"
+tags: ["NestJS", "PostgreSQL", "Architecture", "TypeScript", "Backend"]
+featured: false
+draft: false
+coverGradient: "cyan"
+coverImage: "/blog/covers/scalable-nestjs-postgres-api-patterns.jpg"
+coverAlt: "Modular isometric server blocks connected by glowing pipelines to a PostgreSQL database"
+---
+
+When a backend grows from 10 endpoints to 150, most production bugs are not caused by complex SQL. They happen because of four everyday mistakes:
+
+- Bad input slips past the controller into business logic.
+- Two database writes run separately instead of inside one transaction.
+- Modules reach directly into each other's database tables.
+- Raw database errors leak straight to frontend clients.
+
+Here is the clean, practical structure I use in NestJS + PostgreSQL projects to prevent all four.
+
+<Figure
+  src="/blog/diagrams/nestjs-modular-architecture.svg"
+  alt="Modular NestJS and PostgreSQL Layered Architecture"
+  caption="Each request flows through four focused layers: HTTP validation, a transaction-owning service, module-owned repositories, and PostgreSQL constraints."
+/>
+
+## 1. Keep Each Feature Module Self-Contained
+
+Treat every NestJS module (`orders`, `inventory`, `billing`) like a small internal service. A module owns its database tables, validation schemas, and domain errors.
+
+Other modules should talk to it **only through its exported service**—never by importing its repository directly.
+
+```text title="Clean Feature Module Layout"
+src/modules/orders/
+├── orders.module.ts          # Exports OrdersService only (never OrdersRepository)
+├── orders.controller.ts      # Thin HTTP layer: validate, check auth, call service
+├── orders.service.ts         # Business rules + database transaction owner
+├── orders.repository.ts      # Parameterized SQL / Drizzle / Prisma queries
+├── dto/
+│   ├── create-order.dto.ts   # Zod schema + inferred TypeScript type
+│   └── list-orders.dto.ts    # Cursor pagination + max page size
+└── errors/
+    └── order.errors.ts       # Domain exceptions (e.g. InsufficientStockError)
+```
+
+
+## 2. Validate Everything at the HTTP Boundary
+
+Check every request body, query string, and route param **before** it touches your service layer. Using **Zod** gives you runtime validation and TypeScript types from a single schema, so they never drift out of sync.
+
+```ts title="src/modules/orders/dto/create-order.dto.ts" showLineNumbers {3-18}
+import { z } from "zod";
+
+export const createOrderSchema = z.object({
+  customerId: z.string().uuid(),
+  currency: z.enum(["USD", "EUR", "EGP", "AED", "SAR"]),
+  items: z
+    .array(
+      z.object({
+        sku: z.string().trim().min(2).max(64),
+        quantity: z.number().int().positive().max(100),
+      }),
+    )
+    .min(1)
+    .max(50),
+  notes: z.string().trim().max(500).optional(),
+});
+
+export type CreateOrderDto = z.infer<typeof createOrderSchema>;
+```
+
+## 3. Run Multi-Step Writes Inside One Explicit Transaction
+
+Imagine two customers click **Buy** on the last item in stock at the exact same millisecond. Without a transaction and a database guard, both requests read `available_qty = 1`, both succeed, and your stock drops to `-1`.
+
+The fix combines three simple habits:
+
+1. **Pass `tx` explicitly** from the service into each repository method so the transaction boundary is obvious.
+2. **Sort item SKUs first** so two concurrent orders always lock rows in the same order (preventing deadlocks).
+3. **Enforce rules in PostgreSQL too** with `CHECK (available_qty >= 0)` and a `UNIQUE` idempotency key.
+
+<MdxTabs items={["Order Service (Unit of Work)", "PostgreSQL Constraints & Update"]} defaultValue="Order Service (Unit of Work)">
+  <MdxTab value="Order Service (Unit of Work)">
+    Everything inside `this.db.transaction(...)` either commits together or rolls back cleanly—no half-finished orders:
+
+    ```ts title="src/modules/orders/orders.service.ts" showLineNumbers {6-24}
+    async createOrder(dto: CreateOrderDto, idempotencyKey: string) {
+      // Lock SKUs in a predictable order so concurrent carts never deadlock
+      const sortedItems = [...dto.items].sort((a, b) =>
+        a.sku.localeCompare(b.sku),
+      );
+
+      return this.db.transaction(async (tx) => {
+        const existing = await this.ordersRepo.findByIdempotencyKey(
+          tx,
+          idempotencyKey,
+        );
+        if (existing) return existing;
+
+        for (const item of sortedItems) {
+          const reserved = await this.inventoryRepo.decrementIfAvailable(
+            tx,
+            item.sku,
+            item.quantity,
+          );
+          if (!reserved) {
+            throw new InsufficientStockError(item.sku, item.quantity);
+          }
+        }
+
+        const order = await this.ordersRepo.insert(tx, dto, idempotencyKey);
+        await this.outboxRepo.append(tx, "order.created", order.id, order);
+        return order;
+      });
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="PostgreSQL Constraints & Update">
+    A conditional `UPDATE ... WHERE available_qty >= $2` reserves stock atomically in one query—zero race window:
+
+    ```sql title="migrations/002_inventory_and_idempotency.sql" showLineNumbers {1-5,8-13}
+    ALTER TABLE inventory
+      ADD CONSTRAINT inventory_available_non_negative CHECK (available_qty >= 0);
+
+    ALTER TABLE orders
+      ADD CONSTRAINT orders_idempotency_key_uq UNIQUE (idempotency_key);
+
+    -- Returns 0 rows if another request took the last item first
+    UPDATE inventory
+    SET available_qty = available_qty - $2,
+        updated_at = NOW()
+    WHERE sku = $1
+      AND available_qty >= $2
+    RETURNING sku, available_qty;
+    ```
+  </MdxTab>
+</MdxTabs>
+
+## 4. Return Consistent, Friendly Error Responses
+
+Frontend apps should never have to parse raw PostgreSQL messages like `duplicate key value violates unique constraint`. Map known database error codes in one global NestJS `ExceptionFilter` so every error follows the same JSON shape:
+
+| PostgreSQL Code | What Happened | HTTP Status | Client Error Code |
+| --- | --- | --- | --- |
+| `23505` | Duplicate unique value | `409 Conflict` | `RESOURCE_ALREADY_EXISTS` |
+| `23503` | Referenced row doesn't exist | `400 Bad Request` | `INVALID_REFERENCE` |
+| `23514` | `CHECK` constraint failed | `422 Unprocessable Entity` | `DOMAIN_INVARIANT_VIOLATION` |
+| `57014` | Query hit `statement_timeout` | `504 Gateway Timeout` | `QUERY_TIMEOUT` |
+
+```ts title="src/common/filters/problem-details.filter.ts" showLineNumbers {10-27}
+@Catch()
+export class ProblemDetailsFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost) {
+    const ctx = host.switchToHttp();
+    const res = ctx.getResponse<Response>();
+    const req = ctx.getRequest<Request & { id?: string }>();
+
+    const pgCode = (exception as { code?: string })?.code;
+    if (pgCode === "23505") {
+      return res.status(HttpStatus.CONFLICT).json({
+        type: "https://api.example.com/errors/conflict",
+        title: "Resource already exists",
+        status: 409,
+        code: "RESOURCE_ALREADY_EXISTS",
+        requestId: req.id,
+      });
+    }
+
+    if (exception instanceof HttpException) {
+      const status = exception.getStatus();
+      return res.status(status).json({
+        status,
+        detail: exception.message,
+        requestId: req.id,
+      });
+    }
+
+    return res.status(500).json({
+      status: 500,
+      title: "Internal Server Error",
+      requestId: req.id,
+    });
+  }
+}
+```
+
+## Quick Production Checklist
+
+<Steps>
+  <Step title="Put a ceiling on query time and pool size">
+    Set `statement_timeout = '5s'` and an explicit connection pool `max` per pod so one slow query never locks up the entire API.
+  </Step>
+  <Step title="Check slow queries with EXPLAIN (ANALYZE, BUFFERS)">
+    Test new list filters against realistic row counts before shipping so missing indexes are caught in staging, not production.
+  </Step>
+  <Step title="Cap page sizes on every list endpoint">
+    Clamp `limit` to a safe maximum (such as `100`) and use cursor pagination on fast-growing tables so deep pages stay fast.
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/blog/transactional-outbox-postgres-bullmq"
+  title="Next: Reliable Event-Driven Backends with Transactional Outbox"
+  description="Learn how the outbox row written in step 3 delivers background jobs to BullMQ with zero lost events."
+/>

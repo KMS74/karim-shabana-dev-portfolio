@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="580" fill="url(#bg)"/>
+  <text x="56" y="60" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">BACKEND ARCHITECTURE · TRANSACTIONAL OUTBOX PATTERN</text>
+  <text x="56" y="94" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Eliminating Dual-Write Drift with PostgreSQL + BullMQ</text>
+
+  <!-- Single ACID TX Box -->
+  <rect x="56" y="138" width="320" height="230" rx="20" fill="#13162b" stroke="#6366f1" stroke-width="2"/>
+  <text x="78" y="170" fill="#818cf8" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">1. SINGLE POSTGRESQL TX</text>
+  <text x="78" y="192" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12.5">Both rows commit or roll back atomically</text>
+
+  <rect x="78" y="210" width="276" height="62" rx="12" fill="#1a1f3d" stroke="#334155"/>
+  <text x="96" y="236" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">INSERT INTO orders (...)</text>
+  <text x="96" y="256" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Business state persisted</text>
+
+  <rect x="78" y="286" width="276" height="64" rx="12" fill="#1a1f3d" stroke="#22d3ee" stroke-opacity="0.7"/>
+  <text x="96" y="312" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">INSERT INTO outbox_events</text>
+  <text x="96" y="332" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">event_id, type="order.paid", payload</text>
+
+  <!-- Relay Worker -->
+  <rect x="438" y="176" width="224" height="154" rx="18" fill="#151933" stroke="#22d3ee" stroke-width="1.8"/>
+  <text x="458" y="208" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="12" font-weight="700">2. OUTBOX RELAY</text>
+  <text x="458" y="236" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Skip-Locked Batch</text>
+  <text x="458" y="262" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">FOR UPDATE SKIP LOCKED</text>
+  <text x="458" y="282" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">LIMIT 100 → enqueue</text>
+  <text x="458" y="302" fill="#34d399" font-family="ui-monospace, monospace" font-size="11">Mark published_at</text>
+
+  <!-- BullMQ Queue -->
+  <rect x="722" y="176" width="184" height="154" rx="18" fill="#18122b" stroke="#c084fc" stroke-width="1.8"/>
+  <text x="742" y="208" fill="#c084fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">3. BULLMQ / REDIS</text>
+  <text x="742" y="236" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Durable Queue</text>
+  <text x="742" y="262" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">jobId = event.id</text>
+  <text x="742" y="282" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">Exponential backoff</text>
+  <text x="742" y="302" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">At-least-once delivery</text>
+
+  <!-- Consumers -->
+  <rect x="966" y="138" width="178" height="68" rx="12" fill="#064e3b" fill-opacity="0.45" stroke="#34d399" stroke-width="1.6"/>
+  <text x="984" y="166" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">Email Worker</text>
+  <text x="984" y="188" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11">Idempotent by eventId</text>
+
+  <rect x="966" y="220" width="178" height="68" rx="12" fill="#064e3b" fill-opacity="0.45" stroke="#34d399" stroke-width="1.6"/>
+  <text x="984" y="248" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">Invoice Worker</text>
+  <text x="984" y="270" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11">processed_events PK</text>
+
+  <rect x="966" y="302" width="178" height="66" rx="12" fill="#451a03" fill-opacity="0.55" stroke="#fbbf24" stroke-width="1.6"/>
+  <text x="984" y="330" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="12" font-weight="700">Dead-Letter Queue</text>
+  <text x="984" y="352" fill="#fde68a" font-family="ui-monospace, monospace" font-size="11">Alert + replay after 5x</text>
+
+  <!-- Arrows -->
+  <path d="M 378 253 L 432 253" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 664 253 L 716 253" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 908 214 L 960 176" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <path d="M 908 253 L 960 253" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <path d="M 908 292 L 960 332" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrowAmber)"/>
+
+  <!-- Guarantee Footer -->
+  <rect x="56" y="418" width="1088" height="114" rx="18" fill="#121528" stroke="#334155" stroke-width="1.5"/>
+  <text x="82" y="452" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="13" font-weight="700">WHY THIS BEATS CALLING QUEUE.ADD() INSIDE THE REQUEST HANDLER</text>
+  <text x="82" y="482" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13.5">If Redis is briefly unreachable or the Node.js process crashes right after COMMIT, the event is never lost—it stays</text>
+  <text x="82" y="504" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13.5">safely in PostgreSQL until the relay publishes it, and consumers deduplicate retries via a unique event_id table.</text>
+</svg>

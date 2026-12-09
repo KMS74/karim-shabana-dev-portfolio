@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import {
+  BookOpen,
   Briefcase,
   Code2,
   Compass,
@@ -24,6 +25,7 @@ import {
 
 import { PROFILE } from "@/data/profile";
 import { CURATED_PROJECTS } from "@/data/projects";
+import type { BlogCommandItem } from "@/types/blog";
 import { useCommandPalette } from "@/components/providers/app-providers";
 import {
   Command,
@@ -48,7 +50,11 @@ const NAV_DESTINATIONS = [
   { id: "contact", label: "Contact", icon: Mail, shortcut: "G C" },
 ];
 
-export function CommandPalette() {
+interface CommandPaletteProps {
+  posts?: BlogCommandItem[];
+}
+
+export function CommandPalette({ posts = [] }: CommandPaletteProps) {
   const router = useRouter();
   const { open, setOpen } = useCommandPalette();
   const { resolvedTheme, setTheme } = useTheme();
@@ -75,10 +81,12 @@ export function CommandPalette() {
     }
   };
 
-  const openResume = () => {
+  const openRoute = (href: string) => {
     setOpen(false);
-    router.push("/resume");
+    router.push(href);
   };
+
+  const openResume = () => openRoute("/resume");
 
   const openExternal = (url: string) => {
     setOpen(false);
@@ -154,7 +162,39 @@ export function CommandPalette() {
                 </CommandItem>
               );
             })}
+            <CommandItem
+              value="navigate blog engineering articles writing"
+              onSelect={() => openRoute("/blog")}
+            >
+              <BookOpen className="text-primary" />
+              <span>Blog &amp; Engineering Articles</span>
+              <CommandShortcut>G B</CommandShortcut>
+            </CommandItem>
           </CommandGroup>
+
+          {posts.length > 0 ? (
+            <>
+              <CommandSeparator />
+
+              <CommandGroup heading="Blog Articles">
+                {posts.map((post) => (
+                  <CommandItem
+                    key={post.slug}
+                    value={`blog ${post.title} ${post.category} ${post.tags.join(" ")}`}
+                    onSelect={() => openRoute(`/blog/${post.slug}`)}
+                  >
+                    <BookOpen className="text-cyber-cyan" />
+                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                      <span className="truncate font-medium">{post.title}</span>
+                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                        {post.readingTime}
+                      </span>
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          ) : null}
 
           <CommandSeparator />
 
@@ -184,7 +224,39 @@ export function CommandPalette() {
                 </CommandItem>
               );
             })}
+            <CommandItem
+              value="navigate blog engineering articles writing"
+              onSelect={() => openRoute("/blog")}
+            >
+              <BookOpen className="text-primary" />
+              <span>Blog &amp; Engineering Articles</span>
+              <CommandShortcut>G B</CommandShortcut>
+            </CommandItem>
           </CommandGroup>
+
+          {posts.length > 0 ? (
+            <>
+              <CommandSeparator />
+
+              <CommandGroup heading="Blog Articles">
+                {posts.map((post) => (
+                  <CommandItem
+                    key={post.slug}
+                    value={`blog ${post.title} ${post.category} ${post.tags.join(" ")}`}
+                    onSelect={() => openRoute(`/blog/${post.slug}`)}
+                  >
+                    <BookOpen className="text-cyber-cyan" />
+                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                      <span className="truncate font-medium">{post.title}</span>
+                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                        {post.readingTime}
+                      </span>
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          ) : null}
 
           <CommandSeparator />
 

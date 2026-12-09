@@ -1,0 +1,227 @@
+---
+title: "Reliable Event-Driven Backends: Transactional Outbox with PostgreSQL & BullMQ"
+description: "A simple, practical guide to the Transactional Outbox Pattern—preventing lost background jobs between PostgreSQL and BullMQ with SKIP LOCKED relays and idempotent workers."
+publishedAt: "2026-11-26"
+updatedAt: "2026-12-08"
+category: "Architecture"
+tags: ["PostgreSQL", "NestJS", "Backend", "Architecture", "TypeScript"]
+featured: false
+draft: false
+coverGradient: "emerald"
+coverImage: "/blog/covers/transactional-outbox-postgres-bullmq.jpg"
+coverAlt: "Cylindrical PostgreSQL database with a glowing outbox tray feeding message envelopes into a BullMQ queue and worker nodes"
+series:
+  name: "Backend Systems in Production"
+  order: 2
+---
+
+Almost every backend eventually does two things in a row: save a paid order in PostgreSQL, then call `queue.add("order.paid")` to send a receipt email and create an invoice.
+
+That works 99.9% of the time—until Redis briefly drops or your container restarts **right after the database commits**. Now the customer was charged, PostgreSQL says `PAID`, and the invoice job disappeared forever.
+
+This is called the **dual-write problem**, and the simplest, most reliable fix is the **Transactional Outbox Pattern**.
+
+<Figure
+  src="/blog/diagrams/transactional-outbox-pipeline.svg"
+  alt="Transactional Outbox Architecture with PostgreSQL and BullMQ"
+  caption="Your app saves the order and an outbox event in one database transaction. A relay worker publishes it to BullMQ, and consumers ignore duplicates."
+/>
+
+## 1. How the Outbox Pattern Compares
+
+| Approach | Can Events Be Lost on Crash? | Setup Complexity | Good Up To |
+| --- | --- | --- | --- |
+| Direct `COMMIT` then `queue.add()` | Yes (silently lost) | Very low | High |
+| Outbox Table + Polling Relay | Never (at-least-once) | Low (1 table + 1 worker) | ~2k–10k events/sec |
+| WAL CDC (Debezium + Kafka) | Never (at-least-once) | High (extra infra) | 100k+ events/sec |
+
+For most PostgreSQL + NestJS + BullMQ apps, an **outbox table with a polling relay** gives you rock-solid reliability without adding Kafka or Debezium to your stack.
+
+## 2. Create the Outbox Table
+
+Put `outbox_events` inside the **exact same PostgreSQL database** as your `orders` table. The partial index (`WHERE published_at IS NULL`) ensures PostgreSQL only indexes pending rows—so polling stays fast even with millions of old rows.
+
+```sql title="migrations/004_create_outbox_events.sql" showLineNumbers {1-16}
+CREATE TABLE outbox_events (
+  id             UUID PRIMARY KEY,
+  aggregate_type TEXT NOT NULL,
+  aggregate_id   TEXT NOT NULL,
+  event_type     TEXT NOT NULL,
+  payload        JSONB NOT NULL,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  published_at   TIMESTAMPTZ,
+  attempts       INT NOT NULL DEFAULT 0,
+  last_error     TEXT
+);
+
+-- Only unpublished rows live in this index, keeping relay queries instant
+CREATE INDEX idx_outbox_unpublished
+  ON outbox_events (created_at ASC)
+  WHERE published_at IS NULL;
+```
+
+## 3. Save the Order and Outbox Row Together
+
+Inside your service, update the order and insert the outbox event in **one single transaction**. Either both succeed, or both roll back—never half-done.
+
+```ts title="src/modules/orders/orders.service.ts" showLineNumbers {6-21}
+import { randomUUID } from "node:crypto";
+
+export async function markOrderPaid(tx: DbTransaction, orderId: string) {
+  const order = await tx.orders.update({
+    where: { id: orderId },
+    data: { status: "PAID", paidAt: new Date() },
+  });
+
+  await tx.outboxEvents.insert({
+    id: randomUUID(),
+    aggregateType: "Order",
+    aggregateId: order.id,
+    eventType: "order.paid",
+    payload: {
+      eventVersion: 1,
+      orderId: order.id,
+      customerId: order.customerId,
+      totalCents: order.totalCents,
+    },
+  });
+
+  return order;
+}
+```
+
+## 4. Relay Events to BullMQ Safely (`SKIP LOCKED`)
+
+A small background relay checks `outbox_events` every second, pushes unpublished rows into BullMQ, and stamps `published_at`.
+
+Two smart tricks make this safe across multiple pods:
+- **`FOR UPDATE SKIP LOCKED`** lets multiple relay pods run side by side without grabbing the same rows.
+- **`jobId: row.id`** tells BullMQ to ignore duplicates if a pod crashes right after pushing to Redis.
+
+<MdxTabs items={["NestJS Relay Worker", "SQL Claim & Cleanup"]} defaultValue="NestJS Relay Worker">
+  <MdxTab value="NestJS Relay Worker">
+    Implementing `OnApplicationShutdown` ensures the current batch finishes cleanly when a container scales down:
+
+    ```ts title="src/outbox/outbox-relay.service.ts" showLineNumbers {10-39}
+    @Injectable()
+    export class OutboxRelayService implements OnApplicationShutdown {
+      private shuttingDown = false;
+
+      constructor(
+        private readonly db: DatabaseService,
+        @InjectQueue("domain-events") private readonly eventsQueue: Queue,
+      ) {}
+
+      async flushBatch(batchSize = 100): Promise<number> {
+        if (this.shuttingDown) return 0;
+
+        return this.db.transaction(async (tx) => {
+          const rows = await tx.query<OutboxRow>(
+            `SELECT id, event_type, payload
+             FROM outbox_events
+             WHERE published_at IS NULL
+             ORDER BY created_at ASC
+             LIMIT $1
+             FOR UPDATE SKIP LOCKED`,
+            [batchSize],
+          );
+
+          if (rows.length === 0) return 0;
+
+          await this.eventsQueue.addBulk(
+            rows.map((row) => ({
+              name: row.event_type,
+              data: { eventId: row.id, ...row.payload },
+              opts: {
+                jobId: row.id,
+                attempts: 5,
+                backoff: { type: "exponential", delay: 2_000 },
+                removeOnComplete: { age: 3_600, count: 1_000 },
+                removeOnFail: false, // Keep failed jobs visible for replay
+              },
+            })),
+          );
+
+          await tx.query(
+            `UPDATE outbox_events
+             SET published_at = NOW(), attempts = attempts + 1
+             WHERE id = ANY($1::uuid[])`,
+            [rows.map((row) => row.id)],
+          );
+
+          return rows.length;
+        });
+      }
+
+      onApplicationShutdown() {
+        this.shuttingDown = true;
+      }
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="SQL Claim & Cleanup">
+    Keep each relay batch small (`LIMIT 100`) and clear out week-old published rows nightly so the table stays lean:
+
+    ```sql title="src/outbox/claim-and-cleanup.sql" showLineNumbers {2-7,10-12}
+    -- Claim a batch without blocking other relay workers
+    SELECT id, event_type, payload
+    FROM outbox_events
+    WHERE published_at IS NULL
+    ORDER BY created_at ASC
+    LIMIT 100
+    FOR UPDATE SKIP LOCKED;
+
+    -- Nightly cleanup keeps autovacuum happy
+    DELETE FROM outbox_events
+    WHERE published_at IS NOT NULL
+      AND published_at < NOW() - INTERVAL '7 days';
+    ```
+  </MdxTab>
+</MdxTabs>
+
+## 5. Make Workers Safe to Run Twice (Idempotency)
+
+Because every reliable queue uses **at-least-once delivery**, a worker might occasionally receive the same event twice. Keep a tiny `processed_events` table so duplicate jobs exit safely without sending two emails or generating two invoices:
+
+```ts title="src/workers/invoice.processor.ts" showLineNumbers {4-15}
+async handleOrderPaid(eventId: string, payload: OrderPaidPayload) {
+  await this.db.transaction(async (tx) => {
+    const inserted = await tx.query(
+      `INSERT INTO processed_events (event_id, consumer)
+       VALUES ($1, 'invoice-worker')
+       ON CONFLICT (event_id, consumer) DO NOTHING
+       RETURNING event_id`,
+      [eventId],
+    );
+
+    // Already handled earlier -> safe no-op
+    if (inserted.rowCount === 0) return;
+
+    await this.invoicesRepo.generateForOrder(tx, payload.orderId);
+  });
+}
+```
+
+<Callout type="info" title="One metric to alert on">
+  Watch the age of the oldest unpublished row (`NOW() - MIN(created_at)` where `published_at IS NULL`). If that lag crosses 30 seconds, you know immediately that Redis is slow or your relay worker stopped.
+</Callout>
+
+## Quick Production Checklist
+
+<Steps>
+  <Step title="Add an eventVersion field to every payload">
+    Tagging payloads with `eventVersion: 1` lets you roll out schema updates without breaking in-flight jobs.
+  </Step>
+  <Step title="Never silently delete failed jobs">
+    Keep jobs that exhaust 5 retries in BullMQ's failed set (your Dead-Letter Queue) so you can fix the bug and replay them cleanly.
+  </Step>
+  <Step title="Schedule a nightly outbox cleanup">
+    Delete published rows older than 7 days so the table stays small and fast over years of traffic.
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/blog/scalable-nestjs-postgres-api-patterns"
+  title="Review Core NestJS & PostgreSQL Module Patterns"
+  description="See how clean module boundaries, Zod validation, and explicit Unit-of-Work transactions set the stage for this outbox pipeline."
+/>

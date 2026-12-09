@@ -1,0 +1,218 @@
+---
+title: "Next.js 16 Cache Components: Instant Shells with Partial Prerendering"
+description: "A clear, practical guide to Next.js 16 Cache Components—how 'use cache', cacheLife, and Suspense work together to deliver instant page shells, plus common migration pitfalls."
+publishedAt: "2026-12-01"
+updatedAt: "2026-12-08"
+category: "Frontend"
+tags: ["Next.js", "React", "Performance", "TypeScript"]
+featured: false
+draft: false
+coverGradient: "indigo"
+coverImage: "/blog/covers/nextjs-16-cache-components-architecture.jpg"
+coverAlt: "Layered isometric frosted-glass page shells representing Next.js 16 cached shells and streamed content"
+---
+
+In older versions of Next.js, caching was an all-or-nothing choice for an entire page. If even one small component read `cookies()` or `searchParams`, the **whole route** turned dynamic and lost its instant static speed.
+
+**Next.js 16 Cache Components** fixes this. You keep a fast, pre-built HTML shell for the page, cache the shared data right where you fetch it with `"use cache"`, and let only the truly personal parts stream in inside `<Suspense>`.
+
+<Callout type="tip" title="What you'll learn in this guide">
+  How to turn on `cacheComponents`, replace old route-level flags with `"use cache"`, invalidate data cleanly, and avoid the 3 most common build errors during migration.
+</Callout>
+
+<Figure
+  src="/blog/diagrams/nextjs-cache-components-shell.svg"
+  alt="Next.js 16 Cache Components and Partial Prerendering Architecture"
+  caption="The browser paints the static shell and cached data immediately while dynamic Suspense holes stream in over the same HTTP response."
+/>
+
+## 1. Turn On Cache Components in `next.config.ts`
+
+Start by enabling two flags in `next.config.ts`:
+
+- `cacheComponents: true` turns on `"use cache"` and Partial Prerendering.
+- `partialPrefetching: true` lets Next.js show a fast shell immediately even for brand-new dynamic URLs (like a newly published blog post).
+
+```ts title="next.config.ts" showLineNumbers {4-5}
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+};
+
+export default nextConfig;
+```
+
+<Callout type="info" title="Old route flags are no longer needed">
+  Once `cacheComponents` is on, remove old exports like `export const dynamic = "force-static"`, `export const revalidate = 3600`, `export const dynamicParams = false`, and `export const runtime = "edge"`. Next.js will remind you if any remain.
+</Callout>
+
+## 2. Old Way vs. Next.js 16 Way
+
+Here is a quick cheat sheet mapping familiar App Router patterns to their Next.js 16 equivalents:
+
+| What you want to do | Next.js 14 / 15 | Next.js 16 Cache Components |
+| --- | --- | --- |
+| Cache a DB or API call | `unstable_cache()` or `revalidate` | `"use cache"` + `cacheLife("hours")` |
+| Refresh right after a user edits data | `revalidateTag("posts")` | `updateTag("posts")` in a Server Action |
+| Refresh in the background (webhook) | `revalidateTag("posts")` | `revalidateTag("posts", "max")` |
+| Read live request data (`cookies`) | `export const dynamic = "force-dynamic"` | Wrap that component in `<Suspense>` |
+| Handle unknown slugs | `export const dynamicParams = false` | Check the slug and call `notFound()` |
+
+## 3. Cache Data Right Next to the Query
+
+Add `"use cache"` at the top of any async server function—whether it reads from PostgreSQL, calls GitHub, or reads local MDX files.
+
+Next.js automatically uses the function's arguments (`username` below) as part of the cache key, and `cacheLife("hours")` tells it how long to keep the result fresh.
+
+```ts title="src/lib/github.ts" showLineNumbers {4-6,13-16}
+import { cacheLife, cacheTag } from "next/cache";
+
+export async function getPortfolioStats(username: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("github-stats", `github:${username}`);
+
+  const res = await fetch(`https://api.github.com/users/${username}`, {
+    headers: { Accept: "application/vnd.github+json" },
+    signal: AbortSignal.timeout(5_000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`GitHub API responded with ${res.status}`);
+  }
+
+  return res.json();
+}
+```
+
+### How to Refresh Cached Data
+
+Pick between two helpers depending on who triggered the update:
+
+<MdxTabs items={["User Action (Immediate)", "Webhook (Background)"]} defaultValue="User Action (Immediate)">
+  <MdxTab value="User Action (Immediate)">
+    Use `updateTag()` inside a **Server Action** when the user should see their own change right away (for example, publishing an article):
+
+    ```ts title="src/app/actions/posts.ts" showLineNumbers {1,7}
+    "use server";
+    import { updateTag } from "next/cache";
+
+    export async function publishPost(postId: string) {
+      await db.posts.markPublished(postId);
+      // Expires the tag immediately for the very next render
+      updateTag("blog-posts");
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="Webhook (Background)">
+    Use `revalidateTag(tag, "max")` inside a **Route Handler** or CMS webhook. Visitors keep getting instant cached pages while Next.js refreshes the data in the background:
+
+    ```ts title="src/app/api/revalidate/route.ts" showLineNumbers {5}
+    import { revalidateTag } from "next/cache";
+
+    export async function POST(request: Request) {
+      const { tag } = (await request.json()) as { tag: string };
+      revalidateTag(tag, "max");
+      return Response.json({ revalidated: true, tag });
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+## 4. Three Common Build Errors (and Simple Fixes)
+
+When you run `next build`, Next.js checks that every route can paint a static shell cleanly. Here are the three issues you are most likely to hit first.
+
+### 1. Calling `usePathname()` directly inside your Navbar
+Because `RootLayout` wraps dynamic routes like `/blog/[slug]`, calling `usePathname()` at the top of `<Navbar />` blocks Next.js from prerendering the shared shell.
+
+**The fix**: Move `usePathname()` into a tiny leaf component and wrap it in `<Suspense>`:
+
+```tsx title="src/components/layout/nav-route-link.tsx" showLineNumbers {5-8,21-25}
+"use client";
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+function ActiveRouteLink({ href, label }: { href: string; label: string }) {
+  const pathname = usePathname();
+  const isActive = pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <Link
+      href={href}
+      aria-current={isActive ? "page" : undefined}
+      className={isActive ? "text-primary font-semibold" : "text-muted-foreground"}
+    >
+      {label}
+    </Link>
+  );
+}
+
+export function NavRouteLink(props: { href: string; label: string }) {
+  return (
+    <React.Suspense fallback={<Link href={props.href}>{props.label}</Link>}>
+      <ActiveRouteLink {...props} />
+    </React.Suspense>
+  );
+}
+```
+
+### 2. Calling `new Date()` during server render
+Reading the current time (`new Date()`, `Date.now()`) in a prerendered component fails the build because the output changes every millisecond.
+
+**The fix**: Put current-time reads (like a footer copyright year) inside a tiny `"use cache"` helper, and always parse fixed post dates with an explicit UTC timestamp like `new Date("2026-12-08T00:00:00Z")`.
+
+### 3. Returning an empty array from `generateStaticParams()`
+Under Cache Components, `generateStaticParams()` must return **at least one real slug** so Next.js can verify the static shell at build time. Also, await `params` inside a `<Suspense>` child component so unlisted slugs stream smoothly:
+
+```tsx title="src/app/blog/[slug]/page.tsx" showLineNumbers {4-7,15-21}
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+
+export async function generateStaticParams() {
+  const slugs = await getAllPostSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
+
+async function ArticleBody({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
+  if (!post) notFound();
+  return <Article post={post} />;
+}
+
+export default function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<ArticleSkeleton />}>
+      <ArticleBody params={params} />
+    </Suspense>
+  );
+}
+```
+
+## Quick Pre-Deploy Checklist
+
+<Steps>
+  <Step title="Check the next build output table">
+    Verify that your landing pages and blog routes show `○` (Static) or `◐` (Partial Prerender) instead of unexpectedly falling back to `ƒ` (Dynamic).
+  </Step>
+  <Step title="Cache Route Handler data via a helper function">
+    You cannot put `"use cache"` directly on `export async function GET()`. Extract your query into a separate cached helper function (just like this blog's `/feed.xml`) and call it inside `GET()`.
+  </Step>
+  <Step title="Test Back and Forward navigation">
+    Next.js 16 preserves recent route state using React `<Activity>`, so make sure dropdowns, drawers, and search bars behave cleanly when returning to a previous page.
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/blog/frontend-system-design-news-feed"
+  title="Next: Frontend System Design — Building a 60fps Infinite News Feed"
+  description="Pair fast Next.js shells with normalized client state, cursor pagination, and smooth list virtualization."
+/>

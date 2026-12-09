@@ -3,8 +3,9 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { FileText, Menu, Moon, Search, Sun } from "lucide-react";
+import { BookOpen, FileText, Menu, Moon, Search, Sun } from "lucide-react";
 
 import { PROFILE } from "@/data/profile";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,65 @@ const NAV_ITEMS = [
   { id: "work-with-me", label: "Hire" },
   { id: "contact", label: "Contact" },
 ];
+
+function DesktopRouteLink({
+  href,
+  label,
+  icon,
+}: {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const isActive = pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium transition-all",
+        isActive
+          ? "bg-primary/12 text-primary shadow-xs dark:text-accent-foreground"
+          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+      )}
+    >
+      {icon}
+      <span>{label}</span>
+    </Link>
+  );
+}
+
+function MobileRouteLink({
+  href,
+  label,
+  icon,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  onNavigate: () => void;
+}) {
+  const pathname = usePathname();
+  const isActive = pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className={cn(
+        "inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+        isActive
+          ? "bg-primary/12 text-primary dark:text-accent-foreground"
+          : "text-primary hover:bg-primary/10",
+      )}
+    >
+      {icon}
+      <span>{label}</span>
+    </Link>
+  );
+}
 
 export function Navbar() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -111,13 +171,40 @@ export function Navbar() {
               </Link>
             );
           })}
-          <Link
-            href="/resume"
-            className="inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium text-muted-foreground transition-all hover:bg-muted/60 hover:text-foreground"
+          <React.Suspense
+            fallback={
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium text-muted-foreground transition-all hover:bg-muted/60 hover:text-foreground"
+              >
+                <BookOpen className="size-3.5 text-primary" />
+                <span>Blog</span>
+              </Link>
+            }
           >
-            <FileText className="size-3.5 text-primary" />
-            <span>Resume</span>
-          </Link>
+            <DesktopRouteLink
+              href="/blog"
+              label="Blog"
+              icon={<BookOpen className="size-3.5 text-primary" />}
+            />
+          </React.Suspense>
+          <React.Suspense
+            fallback={
+              <Link
+                href="/resume"
+                className="inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium text-muted-foreground transition-all hover:bg-muted/60 hover:text-foreground"
+              >
+                <FileText className="size-3.5 text-primary" />
+                <span>Resume</span>
+              </Link>
+            }
+          >
+            <DesktopRouteLink
+              href="/resume"
+              label="Resume"
+              icon={<FileText className="size-3.5 text-primary" />}
+            />
+          </React.Suspense>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -208,14 +295,44 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/resume"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+            <React.Suspense
+              fallback={
+                <Link
+                  href="/blog"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+                >
+                  <BookOpen className="size-4" />
+                  <span>Blog</span>
+                </Link>
+              }
             >
-              <FileText className="size-4" />
-              <span>Resume / CV (PDF)</span>
-            </Link>
+              <MobileRouteLink
+                href="/blog"
+                label="Blog"
+                icon={<BookOpen className="size-4" />}
+                onNavigate={() => setMobileOpen(false)}
+              />
+            </React.Suspense>
+            <React.Suspense
+              fallback={
+                <Link
+                  href="/resume"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+                >
+                  <FileText className="size-4" />
+                  <span>Resume / CV (PDF)</span>
+                </Link>
+              }
+            >
+              <MobileRouteLink
+                href="/resume"
+                label="Resume / CV (PDF)"
+                icon={<FileText className="size-4" />}
+                onNavigate={() => setMobileOpen(false)}
+              />
+            </React.Suspense>
           </div>
 
           <div className="mt-6 border-t border-border/70 pt-5">

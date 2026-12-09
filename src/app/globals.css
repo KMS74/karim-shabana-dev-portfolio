@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -345,4 +346,246 @@
     backdrop-filter: none !important;
     box-shadow: none !important;
   }
+}
+
+/* ==========================================================================
+   MDX Blog Typography & Shiki Dual-Theme Code Highlighting
+   ========================================================================== */
+
+.prose-blog {
+  --tw-prose-body: color-mix(in oklch, var(--foreground) 88%, transparent);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--primary);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--primary);
+  --tw-prose-bullets: var(--primary);
+  --tw-prose-hr: color-mix(in oklch, var(--border) 80%, transparent);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--primary);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-kbd: var(--foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: var(--foreground);
+  --tw-prose-pre-bg: color-mix(in oklch, var(--card) 92%, transparent);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: color-mix(in oklch, var(--border) 65%, transparent);
+}
+
+.prose-blog :where(p) {
+  line-height: 1.82;
+  margin-top: 1.15em;
+  margin-bottom: 1.15em;
+  max-width: 68ch;
+}
+
+.prose-blog :where(ul, ol) {
+  line-height: 1.78;
+  max-width: 68ch;
+}
+
+.prose-blog :where(li) {
+  margin-top: 0.45em;
+  margin-bottom: 0.45em;
+}
+
+.prose-blog :where(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.prose-blog :where(h2) {
+  margin-top: 2.4em;
+  margin-bottom: 0.75em;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent);
+}
+
+.prose-blog :where(h3) {
+  margin-top: 1.75em;
+  margin-bottom: 0.55em;
+}
+
+.prose-blog :where(:not(pre) > code)::before,
+.prose-blog :where(:not(pre) > code)::after {
+  content: none;
+}
+
+.prose-blog :where(:not(pre) > code) {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 500;
+  border-radius: 0.45rem;
+  border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
+  background: color-mix(in oklch, var(--muted) 75%, transparent);
+  padding: 0.14rem 0.4rem;
+}
+
+.prose-blog :where(blockquote) {
+  border-radius: 0 0.85rem 0.85rem 0;
+  background: color-mix(in oklch, var(--primary) 6%, transparent);
+  padding: 0.75rem 1.25rem;
+  font-style: normal;
+}
+
+.prose-blog :where(blockquote p:first-of-type)::before,
+.prose-blog :where(blockquote p:last-of-type)::after {
+  content: none;
+}
+
+.prose-blog :where(table) {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+.prose-blog :where(thead th) {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+/* rehype-pretty-code (Shiki dual themes) */
+/* Block code figures only — never match inline <span data-rehype-pretty-code-figure> */
+figure[data-rehype-pretty-code-figure] {
+  margin: 1.5rem 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  box-shadow: 0 12px 30px -22px oklch(0 0 0 / 35%);
+}
+
+/* Inline code highlighted by rehype-pretty-code */
+span[data-rehype-pretty-code-figure] {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+span[data-rehype-pretty-code-figure] > code {
+  display: inline;
+  border-radius: 0.42rem;
+  border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
+  background: color-mix(in oklch, var(--muted) 78%, transparent);
+  padding: 0.14rem 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+span[data-rehype-pretty-code-figure] [data-line] {
+  display: inline;
+  padding: 0;
+  border: 0;
+}
+
+[data-rehype-pretty-code-title] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+  background: color-mix(in oklch, var(--muted) 65%, transparent);
+  padding: 0.55rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+[data-rehype-pretty-code-caption] {
+  border-top: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+figure[data-rehype-pretty-code-figure] pre {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 1rem 0 !important;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+figure[data-rehype-pretty-code-figure] code {
+  display: grid;
+  min-width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-size: inherit;
+}
+
+code[data-theme*=" "] span {
+  color: var(--shiki-light);
+}
+
+.dark code[data-theme*=" "] span {
+  color: var(--shiki-dark);
+}
+
+figure[data-rehype-pretty-code-figure] [data-line] {
+  padding-inline: 1.15rem;
+  border-left: 2.5px solid transparent;
+  transition: background-color 0.14s ease;
+}
+
+figure[data-rehype-pretty-code-figure] [data-line]:hover {
+  background: color-mix(in oklch, var(--foreground) 4.5%, transparent);
+}
+
+figure[data-rehype-pretty-code-figure][data-word-wrap="true"] [data-line] {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+figure[data-rehype-pretty-code-figure] [data-highlighted-line] {
+  background: color-mix(in oklch, var(--cyber-primary) 13%, transparent);
+  border-left-color: var(--cyber-primary);
+}
+
+figure[data-rehype-pretty-code-figure] [data-highlighted-line]:hover {
+  background: color-mix(in oklch, var(--cyber-primary) 17%, transparent);
+}
+
+figure[data-rehype-pretty-code-figure] [data-highlighted-chars] {
+  border-radius: 0.35rem;
+  background: color-mix(in oklch, var(--cyber-cyan) 18%, transparent);
+  padding: 0.1rem 0.25rem;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--cyber-cyan) 35%, transparent);
+}
+
+code[data-line-numbers] {
+  counter-reset: line;
+}
+
+code[data-line-numbers] > [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.65rem;
+  margin-right: 1.25rem;
+  text-align: right;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklch, var(--muted-foreground) 48%, transparent);
+  user-select: none;
+}
+
+code[data-line-numbers] > [data-highlighted-line]::before {
+  color: var(--cyber-primary);
+  font-weight: 600;
 }

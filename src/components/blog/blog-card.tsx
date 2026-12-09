@@ -1,0 +1,130 @@
+import Link from "next/link";
+import { ArrowUpRight, Calendar, Clock, Sparkles } from "lucide-react";
+
+import { formatPostDate } from "@/lib/blog-format";
+import { cn } from "@/lib/utils";
+import type { BlogPostSummary } from "@/types/blog";
+import { Badge } from "@/components/ui/badge";
+import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
+import { BlogCover } from "@/components/blog/blog-cover";
+
+interface BlogCardProps {
+  post: BlogPostSummary;
+  variant?: "default" | "featured";
+  className?: string;
+}
+
+export function BlogCard({
+  post,
+  variant = "default",
+  className,
+}: BlogCardProps) {
+  const isFeatured = variant === "featured";
+
+  return (
+    <Link
+      href={`/blog/${post.slug}`}
+      className={cn("group block h-full focus-visible:outline-none", className)}
+    >
+      <SpotlightCard
+        className={cn(
+          "flex h-full flex-col justify-between p-5 transition-colors group-focus-visible:border-primary group-focus-visible:ring-2 group-focus-visible:ring-ring sm:p-6",
+          isFeatured && "md:grid md:grid-cols-12 md:items-center md:gap-6",
+        )}
+      >
+        <div
+          className={cn(
+            isFeatured ? "md:col-span-5" : "mb-4",
+          )}
+        >
+          <BlogCover
+            gradient={post.coverGradient}
+            category={post.category}
+            readingTime={post.readingTime}
+            imageSrc={post.coverImage}
+            imageAlt={post.coverAlt ?? post.title}
+            preload={isFeatured}
+            compact={!isFeatured}
+            className={isFeatured ? "h-full min-h-48 sm:min-h-60" : undefined}
+          />
+        </div>
+
+        <div
+          className={cn(
+            "flex flex-1 flex-col justify-between space-y-4",
+            isFeatured && "mt-4 md:col-span-7 md:mt-0",
+          )}
+        >
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
+              {post.featured ? (
+                <Badge
+                  variant="secondary"
+                  className="gap-1 border border-primary/30 bg-primary/10 font-mono text-[11px] text-primary dark:text-accent-foreground"
+                >
+                  <Sparkles className="size-3" />
+                  Featured
+                </Badge>
+              ) : null}
+              {post.draft ? (
+                <Badge
+                  variant="destructive"
+                  className="font-mono text-[11px] uppercase"
+                >
+                  Draft
+                </Badge>
+              ) : null}
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="size-3.5 text-primary" />
+                <time dateTime={post.publishedAt}>
+                  {formatPostDate(post.publishedAt)}
+                </time>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-3.5 text-cyber-cyan" />
+                {post.readingTime}
+              </span>
+            </div>
+
+            <h3
+              className={cn(
+                "font-heading font-bold tracking-tight text-foreground transition-colors group-hover:text-primary",
+                isFeatured ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl",
+              )}
+            >
+              {post.title}
+            </h3>
+
+            <p
+              className={cn(
+                "text-sm leading-relaxed text-muted-foreground",
+                isFeatured ? "line-clamp-3 sm:text-base" : "line-clamp-2",
+              )}
+            >
+              {post.description}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3.5">
+            <div className="flex flex-wrap gap-1.5">
+              {post.tags.slice(0, isFeatured ? 4 : 3).map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-md border border-border/75 bg-background/60 px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+
+            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-primary">
+              <span>Read</span>
+              <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
+          </div>
+        </div>
+      </SpotlightCard>
+    </Link>
+  );
+}
