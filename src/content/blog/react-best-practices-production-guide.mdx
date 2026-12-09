@@ -9,6 +9,19 @@ draft: false
 coverGradient: "indigo"
 coverImage: "/blog/covers/react-best-practices-production-guide.jpg"
 coverAlt: "Isometric floating glass React component hierarchy connected by parallel glowing light beams"
+references:
+  - title: "React Docs — You Might Not Need an Effect"
+    url: "https://react.dev/learn/you-might-not-need-an-effect"
+    source: "react.dev"
+    description: "Deriving state during render and avoiding redundant useEffect chains."
+  - title: "Next.js — Package Bundling & optimizePackageImports"
+    url: "https://nextjs.org/docs/app/api-reference/config/next-config-js/optimizePackageImports"
+    source: "nextjs.org"
+    description: "Preventing barrel-file bloat when importing icons and UI libraries."
+  - title: "web.dev — Interaction to Next Paint (INP)"
+    url: "https://web.dev/articles/inp"
+    source: "web.dev"
+    description: "Measuring and improving main-thread responsiveness in interactive React apps."
 ---
 
 Most developers reach for `useMemo` and `React.memo` first when a React app feels slow. Yet in real production apps, wrapping buttons in `React.memo` rarely moves the needle—because **a single accidental network waterfall or a bloated icon barrel import costs 100× more time than a fast re-render**.

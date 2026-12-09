@@ -40,7 +40,7 @@ async function buildRssFeedXml(): Promise<string> {
       <guid isPermaLink="true">${escapeXml(postUrl)}</guid>
       <description>${escapeXml(post.description)}</description>
       <pubDate>${pubDate}</pubDate>
-      <author>${escapeXml(PROFILE.email)} (${escapeXml(PROFILE.name)})</author>
+      <author>${escapeXml(PROFILE.email)} (${escapeXml(post.author.name)})</author>
       ${categoriesXml}${mediaXml}
     </item>`;
     })

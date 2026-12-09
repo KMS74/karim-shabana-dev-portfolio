@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { BlogPostSummary } from "@/types/blog";
 import { Badge } from "@/components/ui/badge";
 import { SpotlightCard } from "@/components/ui-custom/spotlight-card";
+import { AuthorByline } from "@/components/blog/author-avatar";
 import { BlogCover } from "@/components/blog/blog-cover";
 
 interface BlogCardProps {
@@ -133,6 +134,10 @@ export function BlogCard({
             >
               {post.description}
             </p>
+
+            <div className="pt-1">
+              <AuthorByline author={post.author} variant="compact" />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/65 pt-4">

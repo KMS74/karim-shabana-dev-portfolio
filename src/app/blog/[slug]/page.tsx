@@ -23,9 +23,11 @@ import { formatPostDate, tagToSlug } from "@/lib/blog-format";
 import { SITE_URL } from "@/lib/site-url";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AuthorByline } from "@/components/blog/author-avatar";
 import { AuthorCard } from "@/components/blog/author-card";
 import { BlogCard } from "@/components/blog/blog-card";
 import { BlogCover } from "@/components/blog/blog-cover";
+import { PostReferences } from "@/components/blog/post-references";
 import { PostShareActions } from "@/components/blog/post-share-actions";
 import { SeriesBanner } from "@/components/blog/series-banner";
 import { TableOfContents } from "@/components/blog/table-of-contents";
@@ -57,7 +59,7 @@ export async function generateMetadata({
     title: post.title,
     description: post.description,
     keywords: post.tags,
-    authors: [{ name: PROFILE.name, url: SITE_URL }],
+    authors: [{ name: post.author.name, url: post.author.url ?? SITE_URL }],
     alternates: {
       canonical: post.canonicalUrl ?? postUrl,
     },
@@ -68,7 +70,7 @@ export async function generateMetadata({
       url: postUrl,
       publishedTime: `${post.publishedAt}T00:00:00Z`,
       modifiedTime: `${post.updatedAt ?? post.publishedAt}T00:00:00Z`,
-      authors: [PROFILE.name],
+      authors: [post.author.name],
       tags: post.tags,
       images: [
         {
@@ -143,8 +145,8 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
         dateModified: `${post.updatedAt ?? post.publishedAt}T00:00:00Z`,
         author: {
           "@type": "Person",
-          name: PROFILE.name,
-          url: SITE_URL,
+          name: post.author.name,
+          url: post.author.url ?? SITE_URL,
         },
         publisher: {
           "@type": "Person",
@@ -256,7 +258,9 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
           {post.description}
         </p>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-xs text-muted-foreground">
+          <AuthorByline author={post.author} variant="header" />
+          <span aria-hidden="true" className="hidden h-5 w-px bg-border/80 sm:inline-block" />
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="size-3.5 text-primary" />
             <span>
@@ -324,11 +328,15 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
         </article>
       </div>
 
-      {/* Share, Author & Post Navigation */}
+      {/* References, Share, Future Engagement (Reactions/Comments), Author & Post Navigation */}
       <div className="mt-14 space-y-6 border-t border-border/70 pt-10">
+        {post.references && post.references.length > 0 ? (
+          <PostReferences references={post.references} />
+        ) : null}
+
         <PostShareActions title={post.title} url={canonicalUrl} />
 
-        <AuthorCard />
+        <AuthorCard author={post.author} />
 
         {(prev || next) && (
           <nav

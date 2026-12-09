@@ -10,6 +10,19 @@ draft: false
 coverGradient: "cyan"
 coverImage: "/blog/covers/scalable-nestjs-postgres-api-patterns.jpg"
 coverAlt: "Modular isometric server blocks connected by glowing pipelines to a PostgreSQL database"
+references:
+  - title: "NestJS — Modules & Dependency Injection"
+    url: "https://docs.nestjs.com/modules"
+    source: "docs.nestjs.com"
+    description: "Structuring domain boundaries and encapsulated service exports."
+  - title: "RFC 9457 — Problem Details for HTTP APIs"
+    url: "https://www.rfc-editor.org/rfc/rfc9457.html"
+    source: "IETF RFC 9457"
+    description: "Standardized JSON error response format for predictable API clients."
+  - title: "PostgreSQL — Transaction Isolation & ACID Guarantees"
+    url: "https://www.postgresql.org/docs/current/transaction-iso.html"
+    source: "postgresql.org"
+    description: "Keeping multi-table writes atomic and consistent under concurrency."
 ---
 
 When a backend grows from 10 endpoints to 150, most production bugs are not caused by complex SQL. They happen because of four everyday mistakes:

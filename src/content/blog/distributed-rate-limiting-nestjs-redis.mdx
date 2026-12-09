@@ -13,6 +13,19 @@ coverAlt: "Glowing request particles flowing through a frosted-glass rate-limiti
 series:
   name: "Backend Systems in Production"
   order: 1
+references:
+  - title: "Redis — Lua Scripting & Atomicity"
+    url: "https://redis.io/docs/latest/develop/programmability/eval-intro/"
+    source: "redis.io"
+    description: "Running atomic rate-limit check-and-decrement scripts inside Redis."
+  - title: "IETF Draft — RateLimit Header Fields for HTTP"
+    url: "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/"
+    source: "IETF"
+    description: "Standardized RateLimit-Limit, Remaining, and Reset response headers."
+  - title: "NestJS — Guards Documentation"
+    url: "https://docs.nestjs.com/guards"
+    source: "docs.nestjs.com"
+    description: "Implementing request-level rate-limit enforcement with NestJS ExecutionContext."
 ---
 
 An in-memory rate limiter works fine when your NestJS app runs on one server. The moment you scale to 6 pods behind a load balancer, each pod keeps its own separate counter—so one client can suddenly send **6× more requests** than you allowed.

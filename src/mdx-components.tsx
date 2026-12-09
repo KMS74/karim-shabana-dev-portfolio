@@ -8,6 +8,7 @@ import { CodeFigure } from "@/components/blog/mdx/code-block";
 import { Figure } from "@/components/blog/mdx/figure";
 import { Kbd } from "@/components/blog/mdx/kbd";
 import { LinkCard } from "@/components/blog/mdx/link-card";
+import { PostReferences } from "@/components/blog/post-references";
 import { MdxHeading } from "@/components/blog/mdx/mdx-heading";
 import { MdxTab, MdxTabs } from "@/components/blog/mdx/mdx-tabs";
 import {
@@ -88,6 +89,7 @@ const components: MDXComponents = {
   Steps,
   Step,
   LinkCard,
+  PostReferences,
   Kbd,
 };
 

@@ -13,6 +13,19 @@ coverAlt: "Cylindrical PostgreSQL database with a glowing outbox tray feeding me
 series:
   name: "Backend Systems in Production"
   order: 2
+references:
+  - title: "Microservices.io — Transactional Outbox Pattern"
+    url: "https://microservices.io/patterns/data/transactional-outbox.html"
+    source: "microservices.io"
+    description: "Core architectural pattern for atomic database writes and reliable event publishing."
+  - title: "PostgreSQL — SELECT ... FOR UPDATE SKIP LOCKED"
+    url: "https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE"
+    source: "postgresql.org"
+    description: "Row-level locking for concurrent outbox relay workers without contention."
+  - title: "BullMQ — Idempotent Jobs & Deduplication"
+    url: "https://docs.bullmq.io/guide/jobs/job-ids"
+    source: "docs.bullmq.io"
+    description: "Using deterministic job IDs to prevent duplicate side effects on retries."
 ---
 
 Almost every backend eventually does two things in a row: save a paid order in PostgreSQL, then call `queue.add("order.paid")` to send a receipt email and create an invoice.

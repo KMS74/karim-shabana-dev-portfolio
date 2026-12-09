@@ -10,6 +10,19 @@ draft: false
 coverGradient: "indigo"
 coverImage: "/blog/covers/nextjs-16-cache-components-architecture.jpg"
 coverAlt: "Layered isometric frosted-glass page shells representing Next.js 16 cached shells and streamed content"
+references:
+  - title: "Next.js — Cache Components & Partial Prerendering"
+    url: "https://nextjs.org/docs/app/getting-started/cache-components"
+    source: "nextjs.org"
+    description: "Official guide to cacheComponents, 'use cache', and streaming dynamic Suspense boundaries."
+  - title: "Next.js — 'use cache' Directive Reference"
+    url: "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+    source: "nextjs.org"
+    description: "API reference for component- and function-level caching with cacheLife and cacheTag."
+  - title: "React — <Suspense> Reference"
+    url: "https://react.dev/reference/react/Suspense"
+    source: "react.dev"
+    description: "Streaming fallback boundaries for uncached, request-time UI."
 ---
 
 In older versions of Next.js, caching was an all-or-nothing choice for an entire page. If even one small component read `cookies()` or `searchParams`, the **whole route** turned dynamic and lost its instant static speed.

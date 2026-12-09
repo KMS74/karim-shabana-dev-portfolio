@@ -6,6 +6,7 @@ import GithubSlugger from "github-slugger";
 import readingTime from "reading-time";
 import { z } from "zod";
 
+import { AUTHORS, DEFAULT_AUTHOR_ID, getAuthorById } from "@/data/authors";
 import {
   BLOG_CATEGORIES,
   type BlogCategoryCount,
@@ -21,6 +22,13 @@ import { tagToSlug } from "@/lib/blog-format";
 const BLOG_CONTENT_DIR = path.join(process.cwd(), "src", "content", "blog");
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const blogReferenceSchema = z.object({
+  title: z.string().trim().min(2, "Reference title is required"),
+  url: z.string().trim().url("Reference url must be a valid URL"),
+  source: z.string().trim().min(1).optional(),
+  description: z.string().trim().min(3).optional(),
+});
 
 const blogFrontmatterSchema = z.object({
   title: z.string().trim().min(3, "Title must be at least 3 characters"),
@@ -60,6 +68,15 @@ const blogFrontmatterSchema = z.object({
     })
     .optional(),
   canonicalUrl: z.string().url().optional(),
+  author: z
+    .string()
+    .trim()
+    .min(1)
+    .default(DEFAULT_AUTHOR_ID)
+    .refine((id) => Boolean(AUTHORS[id]), {
+      message: "Unknown author ID in frontmatter",
+    }),
+  references: z.array(blogReferenceSchema).optional(),
 });
 
 interface ParsedBlogFile {
@@ -147,6 +164,7 @@ async function readAndParsePostFile(fileName: string): Promise<ParsedBlogFile> {
     summary: {
       slug,
       ...parsed.data,
+      author: getAuthorById(parsed.data.author),
       readingTime: `${readingMinutes} min read`,
       readingMinutes,
       wordCount: stats.words,

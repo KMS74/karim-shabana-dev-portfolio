@@ -21,6 +21,34 @@ export interface BlogSeries {
   order: number;
 }
 
+export interface BlogReference {
+  title: string;
+  url: string;
+  /** Optional short domain or publisher label, e.g. "react.dev", "MDN", "RFC 9457" */
+  source?: string;
+  /** Optional one-line context explaining why the link is relevant */
+  description?: string;
+}
+
+export interface BlogAuthorSocial {
+  key: "github" | "linkedin" | "devto";
+  label: string;
+  href: string;
+}
+
+export interface BlogAuthor {
+  id: string;
+  name: string;
+  monogram: string;
+  role: string;
+  bio: string;
+  avatarUrl: string;
+  location?: string;
+  availability?: string;
+  url?: string;
+  socials?: BlogAuthorSocial[];
+}
+
 export interface BlogPostFrontmatter {
   title: string;
   description: string;
@@ -37,10 +65,15 @@ export interface BlogPostFrontmatter {
   coverAlt?: string;
   series?: BlogSeries;
   canonicalUrl?: string;
+  /** Optional author ID from src/data/authors.ts (defaults to "karim") */
+  author?: string;
+  /** Optional external references / further reading links */
+  references?: BlogReference[];
 }
 
-export interface BlogPostSummary extends BlogPostFrontmatter {
+export interface BlogPostSummary extends Omit<BlogPostFrontmatter, "author"> {
   slug: string;
+  author: BlogAuthor;
   readingTime: string;
   readingMinutes: number;
   wordCount: number;
