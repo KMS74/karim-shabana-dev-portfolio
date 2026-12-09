@@ -10,6 +10,7 @@ import {
   ChevronRight,
   RotateCcw,
   Search,
+  Sparkles,
   Tag,
   X,
 } from "lucide-react";
@@ -110,9 +111,15 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
     selectedTag.length > 0 ||
     sort !== "newest";
 
-  const featuredPost = React.useMemo(
-    () => posts.find((post) => post.featured) ?? posts[0],
-    [posts],
+  const featuredPosts = React.useMemo(() => {
+    const flagged = posts.filter((post) => post.featured);
+    if (flagged.length > 0) return flagged;
+    return posts.length > 0 ? [posts[0]] : [];
+  }, [posts]);
+
+  const featuredSlugs = React.useMemo(
+    () => new Set(featuredPosts.map((post) => post.slug)),
+    [featuredPosts],
   );
 
   const filteredPosts = React.useMemo(() => {
@@ -146,11 +153,17 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
   }, [posts, query, category, selectedTag, sort]);
 
   const showFeaturedSpotlight =
-    !hasActiveFilters && page === 1 && Boolean(featuredPost) && posts.length > 1;
+    !hasActiveFilters &&
+    page === 1 &&
+    featuredPosts.length > 0 &&
+    posts.length > 1;
 
   const gridSource = showFeaturedSpotlight
-    ? filteredPosts.filter((post) => post.slug !== featuredPost?.slug)
+    ? filteredPosts.filter((post) => !featuredSlugs.has(post.slug))
     : filteredPosts;
+
+  const leadFeatured = featuredPosts[0];
+  const secondaryFeatured = featuredPosts.slice(1);
 
   const totalPages = Math.max(1, Math.ceil(gridSource.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -270,17 +283,48 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
         ) : null}
       </div>
 
-      {/* Featured Spotlight */}
-      {showFeaturedSpotlight && featuredPost ? (
-        <section aria-label="Featured article" className="space-y-3">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            Featured Article
-          </p>
-          <BlogCard post={featuredPost} variant="featured" />
+      {/* Featured Articles Spotlight */}
+      {showFeaturedSpotlight && leadFeatured ? (
+        <section
+          aria-label="Featured articles"
+          className="space-y-5 rounded-3xl border border-primary/20 bg-primary/[0.025] p-4 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-8 items-center justify-center rounded-xl border border-primary/35 bg-primary/12 text-primary">
+                <Sparkles className="size-4" />
+              </span>
+              <div>
+                <h2 className="font-heading text-lg font-bold tracking-tight text-foreground sm:text-xl">
+                  Featured Articles
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Flagship architecture guides &amp; production deep dives
+                </p>
+              </div>
+            </div>
+
+            <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-[11px] font-semibold text-primary dark:text-accent-foreground">
+              {featuredPosts.length}{" "}
+              {featuredPosts.length === 1 ? "spotlight" : "spotlights"}
+            </span>
+          </div>
+
+          <BlogCard post={leadFeatured} variant="featured" />
+
+          {secondaryFeatured.length === 1 ? (
+            <BlogCard post={secondaryFeatured[0]} variant="featured" />
+          ) : secondaryFeatured.length > 1 ? (
+            <div className="grid gap-6 md:grid-cols-2">
+              {secondaryFeatured.map((post) => (
+                <BlogCard key={post.slug} post={post} />
+              ))}
+            </div>
+          ) : null}
         </section>
       ) : null}
 
-      {/* Result Count when filtered */}
+      {/* Result Count / Section Heading */}
       {hasActiveFilters ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs text-muted-foreground">
@@ -302,6 +346,16 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
               <ArrowRight className="size-3.5" />
             </Link>
           ) : null}
+        </div>
+      ) : showFeaturedSpotlight && gridSource.length > 0 ? (
+        <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3">
+          <h2 className="font-heading text-lg font-bold tracking-tight text-foreground sm:text-xl">
+            All Articles
+          </h2>
+          <span className="font-mono text-xs text-muted-foreground">
+            {gridSource.length} more{" "}
+            {gridSource.length === 1 ? "article" : "articles"}
+          </span>
         </div>
       ) : null}
 

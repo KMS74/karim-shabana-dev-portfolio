@@ -15,7 +15,13 @@ export default async function HomePage() {
     getAllPosts(),
   ]);
 
-  const latestPosts = allPosts.slice(0, 3);
+  const leadFeatured = allPosts.find((post) => post.featured) ?? allPosts[0];
+  const latestPosts = leadFeatured
+    ? [
+        leadFeatured,
+        ...allPosts.filter((p) => p.slug !== leadFeatured.slug).slice(0, 3),
+      ]
+    : [];
 
   return (
     <>
@@ -24,7 +30,7 @@ export default async function HomePage() {
       <ProjectsSection projects={projects} recentRepos={recentRepos} />
       <ExperienceSection />
       <SkillsSection />
-      <LatestPostsSection posts={latestPosts} />
+      <LatestPostsSection posts={latestPosts} totalCount={allPosts.length} />
       <EngagementSection />
       <ContactSection />
     </>

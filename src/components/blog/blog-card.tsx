@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Calendar, Clock, Sparkles } from "lucide-react";
+import { ArrowUpRight, Calendar, Clock, FileText, Layers, Sparkles } from "lucide-react";
 
 import { formatPostDate } from "@/lib/blog-format";
 import { cn } from "@/lib/utils";
@@ -29,12 +29,13 @@ export function BlogCard({
       <SpotlightCard
         className={cn(
           "flex h-full flex-col justify-between p-5 transition-colors group-focus-visible:border-primary group-focus-visible:ring-2 group-focus-visible:ring-ring sm:p-6",
-          isFeatured && "md:grid md:grid-cols-12 md:items-center md:gap-6",
+          isFeatured &&
+            "border-primary/25 p-5 sm:p-6 md:grid md:grid-cols-12 md:items-stretch md:gap-7",
         )}
       >
         <div
           className={cn(
-            isFeatured ? "md:col-span-5" : "mb-4",
+            isFeatured ? "md:col-span-6" : "mb-4",
           )}
         >
           <BlogCover
@@ -45,14 +46,18 @@ export function BlogCard({
             imageAlt={post.coverAlt ?? post.title}
             preload={isFeatured}
             compact={!isFeatured}
-            className={isFeatured ? "h-full min-h-48 sm:min-h-60" : undefined}
+            className={
+              isFeatured
+                ? "h-full min-h-52 sm:min-h-64 md:min-h-[270px]"
+                : undefined
+            }
           />
         </div>
 
         <div
           className={cn(
-            "flex flex-1 flex-col justify-between space-y-4",
-            isFeatured && "mt-4 md:col-span-7 md:mt-0",
+            "flex flex-1 flex-col justify-between space-y-5",
+            isFeatured && "mt-5 md:col-span-6 md:mt-0 md:py-1",
           )}
         >
           <div className="space-y-3">
@@ -60,10 +65,21 @@ export function BlogCard({
               {post.featured ? (
                 <Badge
                   variant="secondary"
-                  className="gap-1 border border-primary/30 bg-primary/10 font-mono text-[11px] text-primary dark:text-accent-foreground"
+                  className="gap-1 border border-primary/35 bg-primary/12 font-mono text-[11px] font-semibold text-primary dark:text-accent-foreground"
                 >
                   <Sparkles className="size-3" />
                   Featured
+                </Badge>
+              ) : null}
+              {post.series ? (
+                <Badge
+                  variant="outline"
+                  className="gap-1 border-cyber-cyan/35 bg-cyber-cyan/8 font-mono text-[11px] text-cyber-cyan"
+                >
+                  <Layers className="size-3" />
+                  {isFeatured
+                    ? `${post.series.name} · Pt ${post.series.order}`
+                    : `Part ${post.series.order}`}
                 </Badge>
               ) : null}
               {post.draft ? (
@@ -85,12 +101,25 @@ export function BlogCard({
                 <Clock className="size-3.5 text-cyber-cyan" />
                 {post.readingTime}
               </span>
+              {isFeatured ? (
+                <>
+                  <span aria-hidden="true" className="hidden sm:inline">
+                    ·
+                  </span>
+                  <span className="hidden items-center gap-1 sm:inline-flex">
+                    <FileText className="size-3.5 text-cyber-aurora" />
+                    {post.wordCount.toLocaleString("en-US")} words
+                  </span>
+                </>
+              ) : null}
             </div>
 
             <h3
               className={cn(
                 "font-heading font-bold tracking-tight text-foreground transition-colors group-hover:text-primary",
-                isFeatured ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl",
+                isFeatured
+                  ? "text-2xl leading-tight sm:text-[28px]"
+                  : "text-lg sm:text-xl",
               )}
             >
               {post.title}
@@ -99,14 +128,14 @@ export function BlogCard({
             <p
               className={cn(
                 "text-sm leading-relaxed text-muted-foreground",
-                isFeatured ? "line-clamp-3 sm:text-base" : "line-clamp-2",
+                isFeatured ? "line-clamp-3 sm:text-[15.5px]" : "line-clamp-2",
               )}
             >
               {post.description}
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/65 pt-4">
             <div className="flex flex-wrap gap-1.5">
               {post.tags.slice(0, isFeatured ? 4 : 3).map((tag) => (
                 <span
@@ -118,10 +147,17 @@ export function BlogCard({
               ))}
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-primary">
-              <span>Read</span>
-              <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </span>
+            {isFeatured ? (
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-primary/35 bg-primary/10 px-3 py-1.5 font-mono text-xs font-semibold text-primary transition-colors group-hover:border-primary/60 group-hover:bg-primary/16 dark:text-accent-foreground">
+                <span>Read article</span>
+                <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            ) : (
+              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-primary">
+                <span>Read</span>
+                <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            )}
           </div>
         </div>
       </SpotlightCard>
