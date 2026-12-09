@@ -20,7 +20,14 @@ import {
 } from "@/components/ui/sheet";
 import { SocialPlatformIcon } from "@/components/ui-custom/social-icons";
 
-const NAV_ITEMS = [
+const DESKTOP_NAV_ITEMS = [
+  { id: "about", label: "About" },
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+];
+
+const MOBILE_NAV_ITEMS = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
@@ -59,10 +66,10 @@ function DesktopRouteLink({
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium whitespace-nowrap transition-all xl:px-2.5 xl:text-sm",
+        "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
         isActive
-          ? "bg-primary/14 text-primary shadow-xs dark:text-accent-foreground"
-          : "text-muted-foreground hover:bg-muted/65 hover:text-foreground",
+          ? "bg-primary/14 text-primary dark:text-accent-foreground"
+          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
       )}
     >
       {icon}
@@ -115,9 +122,9 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   React.useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => Boolean(el),
-    );
+    const sections = MOBILE_NAV_ITEMS.map((item) =>
+      document.getElementById(item.id),
+    ).filter((el): el is HTMLElement => Boolean(el));
     if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
@@ -160,31 +167,26 @@ export function Navbar() {
             priority
             className="size-8.5 shrink-0 rounded-xl border border-primary/35 object-cover shadow-sm shadow-primary/25 transition-transform group-hover:scale-105"
           />
-          <span className="flex shrink-0 flex-col leading-none whitespace-nowrap">
-            <span className="text-sm font-bold tracking-tight text-foreground sm:text-[15px]">
-              Karim <span className="text-gradient-cyber">Shabana</span>
-            </span>
-            <span className="hidden font-mono text-[10px] font-medium text-muted-foreground xl:inline-block">
-              Frontend &amp; Full-Stack
-            </span>
+          <span className="shrink-0 text-sm font-bold tracking-tight whitespace-nowrap text-foreground sm:text-[15px]">
+            Karim <span className="text-gradient-cyber">Shabana</span>
           </span>
         </Link>
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden shrink-0 items-center gap-0.5 rounded-xl border border-border/70 bg-background/60 p-1 backdrop-blur-md lg:flex"
+          className="hidden shrink-0 items-center gap-1 lg:flex"
         >
-          {NAV_ITEMS.map((item) => {
+          {DESKTOP_NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <Link
                 key={item.id}
                 href={`/#${item.id}`}
                 className={cn(
-                  "rounded-lg px-2 py-1 text-[13px] font-medium whitespace-nowrap transition-all xl:px-2.5 xl:text-sm",
+                  "rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
                   isActive
-                    ? "bg-primary/14 text-primary shadow-xs dark:text-accent-foreground"
-                    : "text-muted-foreground hover:bg-muted/65 hover:text-foreground",
+                    ? "bg-primary/14 text-primary dark:text-accent-foreground"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -195,7 +197,7 @@ export function Navbar() {
             fallback={
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all hover:bg-muted/65 hover:text-foreground xl:px-2.5 xl:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
               >
                 <BookOpen className="size-3.5 text-primary" />
                 <span>Blog</span>
@@ -214,7 +216,7 @@ export function Navbar() {
             fallback={
               <Link
                 href="/resume"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all hover:bg-muted/65 hover:text-foreground xl:px-2.5 xl:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
               >
                 <FileText className="size-3.5 text-primary" />
                 <span>Resume</span>
@@ -302,7 +304,7 @@ export function Navbar() {
           </SheetHeader>
 
           <div className="mt-6 flex flex-col gap-1.5">
-            {NAV_ITEMS.map((item) => (
+            {MOBILE_NAV_ITEMS.map((item) => (
               <Link
                 key={item.id}
                 href={`/#${item.id}`}
