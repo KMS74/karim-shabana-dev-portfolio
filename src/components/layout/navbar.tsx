@@ -29,14 +29,28 @@ const NAV_ITEMS = [
   { id: "contact", label: "Contact" },
 ];
 
+function BlogNewBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-cyber-cyan/45 bg-cyber-cyan/12 px-1.5 py-0.5 font-mono text-[9px] leading-none font-bold uppercase tracking-wider text-cyber-cyan dark:bg-cyber-cyan/15">
+      <span
+        aria-hidden="true"
+        className="size-1.5 rounded-full bg-cyber-cyan motion-safe:animate-pulse"
+      />
+      New
+    </span>
+  );
+}
+
 function DesktopRouteLink({
   href,
   label,
   icon,
+  badge,
 }: {
   href: string;
   label: string;
   icon: React.ReactNode;
+  badge?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const isActive = pathname === href || pathname.startsWith(`${href}/`);
@@ -45,7 +59,7 @@ function DesktopRouteLink({
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium transition-all",
+        "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-medium whitespace-nowrap transition-all lg:px-3",
         isActive
           ? "bg-primary/12 text-primary shadow-xs dark:text-accent-foreground"
           : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -53,6 +67,7 @@ function DesktopRouteLink({
     >
       {icon}
       <span>{label}</span>
+      {badge}
     </Link>
   );
 }
@@ -61,11 +76,13 @@ function MobileRouteLink({
   href,
   label,
   icon,
+  badge,
   onNavigate,
 }: {
   href: string;
   label: string;
   icon: React.ReactNode;
+  badge?: React.ReactNode;
   onNavigate: () => void;
 }) {
   const pathname = usePathname();
@@ -76,14 +93,17 @@ function MobileRouteLink({
       href={href}
       onClick={onNavigate}
       className={cn(
-        "inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+        "inline-flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
         isActive
           ? "bg-primary/12 text-primary dark:text-accent-foreground"
           : "text-primary hover:bg-primary/10",
       )}
     >
-      {icon}
-      <span>{label}</span>
+      <span className="inline-flex items-center gap-2">
+        {icon}
+        <span>{label}</span>
+      </span>
+      {badge}
     </Link>
   );
 }
@@ -175,10 +195,11 @@ export function Navbar() {
             fallback={
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-medium text-muted-foreground transition-all hover:bg-muted/60 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-all hover:bg-muted/60 hover:text-foreground lg:px-3"
               >
                 <BookOpen className="size-3.5 text-primary" />
                 <span>Blog</span>
+                <BlogNewBadge />
               </Link>
             }
           >
@@ -186,6 +207,7 @@ export function Navbar() {
               href="/blog"
               label="Blog"
               icon={<BookOpen className="size-3.5 text-primary" />}
+              badge={<BlogNewBadge />}
             />
           </React.Suspense>
           <React.Suspense
@@ -300,10 +322,13 @@ export function Navbar() {
                 <Link
                   href="/blog"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+                  className="inline-flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
                 >
-                  <BookOpen className="size-4" />
-                  <span>Blog</span>
+                  <span className="inline-flex items-center gap-2">
+                    <BookOpen className="size-4" />
+                    <span>Blog</span>
+                  </span>
+                  <BlogNewBadge />
                 </Link>
               }
             >
@@ -311,6 +336,7 @@ export function Navbar() {
                 href="/blog"
                 label="Blog"
                 icon={<BookOpen className="size-4" />}
+                badge={<BlogNewBadge />}
                 onNavigate={() => setMobileOpen(false)}
               />
             </React.Suspense>
