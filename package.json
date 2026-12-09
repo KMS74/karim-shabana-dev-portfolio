@@ -1,7 +1,17 @@
 {
   "name": "my-dev-portfolio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
+  "author": {
+    "name": "Karim Shabana",
+    "email": "karim.shabana.dev@gmail.com"
+  },
+  "contributors": [
+    {
+      "name": "Karim Shabana",
+      "email": "karim.shabana.dev@gmail.com"
+    }
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
