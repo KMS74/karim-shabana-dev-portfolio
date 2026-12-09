@@ -12,7 +12,9 @@ const QUICK_LINKS = [
   { href: "/#experience", label: "Experience" },
   { href: "/#skills", label: "Skills" },
   { href: "/#work-with-me", label: "Work With Me" },
+  { href: "/blog", label: "Blog" },
   { href: "/resume", label: "Resume / CV" },
+  { href: "/feed.xml", label: "RSS Feed" },
 ];
 
 async function getCurrentYear() {
@@ -30,7 +32,7 @@ export async function Footer() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/50 to-transparent"
       />
 
       <div className="mx-auto max-w-6xl px-4 pt-12 pb-24 sm:px-6 sm:pb-12 lg:px-8">
@@ -138,8 +140,10 @@ export async function Footer() {
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border/70 pt-6 sm:flex-row">
           <p className="text-center text-xs text-muted-foreground sm:text-left">
             © {year}{" "}
-            <span className="font-semibold text-foreground">{PROFILE.name}</span>.
-            All rights reserved.
+            <span className="font-semibold text-foreground">
+              {PROFILE.name}
+            </span>
+            . All rights reserved.
           </p>
 
           <a

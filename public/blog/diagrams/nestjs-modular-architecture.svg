@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="560" fill="url(#bg)"/>
+  <text x="56" y="60" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">BACKEND ARCHITECTURE · MODULAR NESTJS + POSTGRESQL</text>
+  <text x="56" y="94" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Boundary Validation, Explicit Unit-of-Work &amp; Domain Error Mapping</text>
+
+  <!-- Layer 1: Controller + Pipe -->
+  <rect x="56" y="146" width="236" height="236" rx="18" fill="#151933" stroke="#6366f1" stroke-width="1.8"/>
+  <text x="76" y="178" fill="#818cf8" font-family="ui-monospace, monospace" font-size="12" font-weight="700">1. HTTP BOUNDARY</text>
+  <text x="76" y="206" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Controller + ZodPipe</text>
+  <text x="76" y="236" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">• Parse body &amp; query</text>
+  <text x="76" y="258" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">• Extract Idempotency-Key</text>
+  <text x="76" y="280" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">• AuthGuard + TenantId</text>
+  <text x="76" y="316" fill="#f87171" font-family="ui-monospace, monospace" font-size="11">Invalid → 400 Problem JSON</text>
+  <text x="76" y="336" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Never touches DB</text>
+
+  <!-- Layer 2: Application Service -->
+  <rect x="348" y="146" width="268" height="236" rx="18" fill="#151933" stroke="#22d3ee" stroke-width="1.8"/>
+  <text x="368" y="178" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="12" font-weight="700">2. APPLICATION SERVICE</text>
+  <text x="368" y="206" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">OrdersService (TX Owner)</text>
+  <text x="368" y="236" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">db.transaction(async (tx) =&gt; {</text>
+  <text x="368" y="258" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">  1. Check idempotency key</text>
+  <text x="368" y="280" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">  2. Reserve stock (LOCK)</text>
+  <text x="368" y="302" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">  3. Insert order + outbox</text>
+  <text x="368" y="324" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">})</text>
+  <text x="368" y="356" fill="#34d399" font-family="ui-monospace, monospace" font-size="11">Explicit tx param (no CLS magic)</text>
+
+  <!-- Layer 3: Repositories -->
+  <rect x="672" y="146" width="220" height="236" rx="18" fill="#151933" stroke="#c084fc" stroke-width="1.8"/>
+  <text x="692" y="178" fill="#c084fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">3. REPOSITORIES</text>
+  <text x="692" y="206" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Module-Owned SQL</text>
+  <rect x="692" y="224" width="180" height="40" rx="8" fill="#1d2240" stroke="#334155"/>
+  <text x="706" y="249" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">OrdersRepository</text>
+  <rect x="692" y="274" width="180" height="40" rx="8" fill="#1d2240" stroke="#334155"/>
+  <text x="706" y="299" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">InventoryRepository</text>
+  <rect x="692" y="324" width="180" height="40" rx="8" fill="#1d2240" stroke="#334155"/>
+  <text x="706" y="349" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">AuditRepository</text>
+
+  <!-- Layer 4: PostgreSQL -->
+  <rect x="948" y="146" width="196" height="236" rx="18" fill="#0d2320" stroke="#34d399" stroke-width="1.8"/>
+  <text x="968" y="178" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">4. POSTGRESQL</text>
+  <text x="968" y="206" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">ACID + Constraints</text>
+  <text x="968" y="238" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• UNIQUE idempotency</text>
+  <text x="968" y="262" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• CHECK stock &gt;= 0</text>
+  <text x="968" y="286" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• Composite indexes</text>
+  <text x="968" y="310" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• statement_timeout</text>
+  <text x="968" y="352" fill="#34d399" font-family="ui-monospace, monospace" font-size="11">DB enforces invariants</text>
+
+  <!-- Arrows -->
+  <path d="M 294 264 L 342 264" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M 618 264 L 666 264" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M 894 264 L 942 264" stroke="#34d399" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+
+  <!-- Exception Filter Strip -->
+  <rect x="56" y="420" width="1088" height="96" rx="16" fill="#121528" stroke="#334155" stroke-width="1.5"/>
+  <text x="82" y="454" fill="#c084fc" font-family="ui-monospace, monospace" font-size="13" font-weight="700">GLOBAL EXCEPTION FILTER (RFC 9457 PROBLEM DETAILS)</text>
+  <text x="82" y="484" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13.5">Maps PG error codes (23505 unique_violation → 409, 23514 check_violation → 422) &amp; domain errors to consistent JSON with requestId.</text>
+</svg>

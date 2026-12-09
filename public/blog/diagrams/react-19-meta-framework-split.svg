@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="580" fill="url(#bg)"/>
+  <text x="56" y="56" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">MODERN FRONTEND ARCHITECTURE · HOW THE PIECES FIT</text>
+  <text x="56" y="90" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">React 19 (UI Engine) + Meta-Frameworks like Next.js (App Runtime)</text>
+
+  <!-- Left Container: React 19 -->
+  <rect x="56" y="128" width="500" height="332" rx="20" fill="#12162d" stroke="#22d3ee" stroke-opacity="0.65" stroke-width="2"/>
+  <rect x="78" y="148" width="136" height="24" rx="6" fill="#22d3ee" fill-opacity="0.18"/>
+  <text x="90" y="164" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">REACT 19 CORE</text>
+  <text x="228" y="165" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">What React Gives You</text>
+
+  <rect x="78" y="190" width="456" height="72" rx="12" fill="#171c38" stroke="#22d3ee" stroke-opacity="0.35"/>
+  <text x="98" y="216" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Server &amp; Client Component Model</text>
+  <text x="98" y="242" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">Run heavy work on the server; add "use client" for interactivity</text>
+
+  <rect x="78" y="276" width="456" height="72" rx="12" fill="#171c38" stroke="#c084fc" stroke-opacity="0.45"/>
+  <text x="98" y="302" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Actions &amp; Async UI Hooks</text>
+  <text x="98" y="328" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">useActionState · useOptimistic · use() · &lt;form action={...}&gt;</text>
+
+  <rect x="78" y="362" width="456" height="72" rx="12" fill="#171c38" stroke="#34d399" stroke-opacity="0.45"/>
+  <text x="98" y="388" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Simpler Ergonomics &amp; Compiler</text>
+  <text x="98" y="414" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">ref as a normal prop · &lt;Context value&gt; · &lt;title&gt; &amp; &lt;meta&gt; hoisting</text>
+
+  <!-- Center Arrows -->
+  <path d="M 564 250 L 634 250" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+  <path d="M 636 330 L 566 330" stroke="#818cf8" stroke-width="2.5" marker-end="url(#arrowIndigo)"/>
+  <text x="571" y="238" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11" font-weight="700">UI TREE</text>
+  <text x="571" y="352" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11" font-weight="700">RUNTIME</text>
+
+  <!-- Right Container: Meta-Framework (Next.js) -->
+  <rect x="644" y="128" width="500" height="332" rx="20" fill="#141633" stroke="#6366f1" stroke-opacity="0.75" stroke-width="2"/>
+  <rect x="666" y="148" width="166" height="24" rx="6" fill="#6366f1" fill-opacity="0.22"/>
+  <text x="678" y="164" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">META-FRAMEWORK</text>
+  <text x="844" y="165" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">What Next.js Adds</text>
+
+  <rect x="666" y="190" width="456" height="72" rx="12" fill="#181b3d" stroke="#6366f1" stroke-opacity="0.45"/>
+  <text x="686" y="216" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">File-System Routing &amp; Nested Layouts</text>
+  <text x="686" y="242" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">app/page.tsx · layout.tsx · loading.tsx · error.tsx</text>
+
+  <rect x="666" y="276" width="456" height="72" rx="12" fill="#181b3d" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="686" y="302" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Bundler, SSR Streaming &amp; Caching</text>
+  <text x="686" y="328" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">RSC compilation · &lt;Suspense&gt; streaming · "use cache" &amp; assets</text>
+
+  <rect x="666" y="362" width="456" height="72" rx="12" fill="#181b3d" stroke="#34d399" stroke-opacity="0.45"/>
+  <text x="686" y="388" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Server Functions &amp; Full-Stack Endpoints</text>
+  <text x="686" y="414" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">"use server" mutations · Route Handlers · Proxy / Middleware</text>
+
+  <!-- Bottom Summary Banner -->
+  <rect x="56" y="484" width="1088" height="62" rx="14" fill="#151934" stroke="#334155" stroke-width="1.5"/>
+  <text x="80" y="510" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">THE MENTAL MODEL</text>
+  <text x="80" y="532" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14.5">React 19 is the component and async-UI specification; meta-frameworks (Next.js, React Router v7, TanStack Start) turn it into a deployable app.</text>
+</svg>

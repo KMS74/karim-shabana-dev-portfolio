@@ -1,0 +1,223 @@
+---
+title: "React Best Practices: High-Impact Patterns for Fast, Clean Apps"
+description: "A practical, priority-ordered guide to modern React best practices—fix network waterfalls and bundle bloat first, simplify state without unnecessary useEffects, and avoid common rendering bugs."
+publishedAt: "2026-12-09"
+category: "Frontend"
+tags: ["React", "Performance", "TypeScript", "Frontend", "Next.js"]
+featured: false
+draft: false
+coverGradient: "indigo"
+coverImage: "/blog/covers/react-best-practices-production-guide.jpg"
+coverAlt: "Isometric floating glass React component hierarchy connected by parallel glowing light beams"
+references:
+  - title: "React Docs — You Might Not Need an Effect"
+    url: "https://react.dev/learn/you-might-not-need-an-effect"
+    source: "react.dev"
+    description: "Deriving state during render and avoiding redundant useEffect chains."
+  - title: "Next.js — Package Bundling & optimizePackageImports"
+    url: "https://nextjs.org/docs/app/api-reference/config/next-config-js/optimizePackageImports"
+    source: "nextjs.org"
+    description: "Preventing barrel-file bloat when importing icons and UI libraries."
+  - title: "web.dev — Interaction to Next Paint (INP)"
+    url: "https://web.dev/articles/inp"
+    source: "web.dev"
+    description: "Measuring and improving main-thread responsiveness in interactive React apps."
+---
+
+Most developers reach for `useMemo` and `React.memo` first when a React app feels slow. Yet in real production apps, wrapping buttons in `React.memo` rarely moves the needle—because **a single accidental network waterfall or a bloated icon barrel import costs 100× more time than a fast re-render**.
+
+Following the priority order used by Vercel's React engineering guidelines, the biggest wins come in a clear sequence: **fix waterfalls first, trim bundles second, simplify state third, and polish rendering last**.
+
+<Figure
+  src="/blog/diagrams/react-performance-priority-pyramid.svg"
+  alt="React Performance Impact Priority Stack"
+  caption="Prioritize network parallelism and bundle size first—saving one 400ms waterfall beats dozens of micro-optimizations."
+/>
+
+## Priority Overview at a Glance
+
+| Priority | Focus Area | Typical Impact | Quick Win |
+| --- | --- | --- | --- |
+| 1 | Eliminating waterfalls | **Critical** (200–1,000ms+) | Run independent awaits with `Promise.all()` |
+| 2 | Bundle size & code splitting | **Critical** (50–300KB+) | Avoid barrel files & lazy-load heavy UI |
+| 3 | Server-to-client boundary | **High** | Pass only the fields a Client Component uses |
+| 4 | State & re-render discipline | **Medium** | Derive values in render, not `useEffect` |
+| 5 | Rendering & JS hygiene | **Polish** | Use ternaries over `&&` and `Set`/`Map` lookups |
+
+---
+
+## 1. Eliminate Waterfalls Before Anything Else
+
+A **waterfall** happens whenever one `await` blocks another independent `await` from starting. If three queries each take 220ms and run one after another, your user waits **660ms** instead of **220ms**.
+
+<MdxTabs items={["Parallelize Independent Calls", "Defer Await Into Branches"]} defaultValue="Parallelize Independent Calls">
+  <MdxTab value="Parallelize Independent Calls">
+    Start independent promises together with `Promise.all()`, and push slower non-critical panels into their own `<Suspense>` boundary so the page header paints immediately:
+
+    ```tsx title="src/app/dashboard/page.tsx" showLineNumbers {1-4,7-11}
+    // Bad: 3 sequential round-trips (user -> posts -> stats)
+    const user = await getUser(id);
+    const posts = await getRecentPosts(id);
+    const stats = await getAccountStats(id);
+
+    // Good: all 3 start at the exact same millisecond
+    const [user, posts, stats] = await Promise.all([
+      getUser(id),
+      getRecentPosts(id),
+      getAccountStats(id),
+    ]);
+    ```
+  </MdxTab>
+  <MdxTab value="Defer Await Into Branches">
+    If a heavy query is only needed when a cheap check passes (like an early `skip` or permission check), move the `await` **inside** the branch that actually uses it:
+
+    ```ts title="src/app/actions/update-profile.ts" showLineNumbers {6-8}
+    export async function handleAction(userId: string, skipAudit: boolean) {
+      if (skipAudit) {
+        return { skipped: true };
+      }
+
+      // Only runs when skipAudit is false
+      const auditConfig = await fetchAuditConfig(userId);
+      return recordAudit(userId, auditConfig);
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+<Callout type="tip" title="Deduplicate shared server reads with React.cache()">
+  When both `generateMetadata()` and your page component call `getPostBySlug(slug)` during the same request, wrap the loader with `React.cache()` (or Next.js `"use cache"`) so the database or filesystem is only read once.
+</Callout>
+
+---
+
+## 2. Keep Your Client Bundle Lean
+
+Every kilobyte of JavaScript sent to the browser must be downloaded, parsed, and executed before the page becomes interactive. Two habits keep bundles small automatically:
+
+1. **Lazy-load heavy client-only features**: Rich text editors, charting libraries, PDF viewers, and complex command dialogs shouldn't block the initial page load. Load them with `next/dynamic` (or `React.lazy`) so users only download them when needed.
+2. **Send lean props across the Server → Client boundary**: In Next.js App Router, anything you pass to a `"use client"` component gets serialized into the HTML payload. Never pass an entire 50-field database record when the component only renders `title` and `slug`.
+
+```tsx title="src/components/analytics/revenue-panel.tsx" showLineNumbers {4-8}
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Heavy charting code stays out of the initial JS bundle
+const RevenueChart = dynamic(() => import("./revenue-chart"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-72 w-full rounded-2xl" />,
+});
+
+export function RevenuePanel({ series }: { series: { day: string; total: number }[] }) {
+  return <RevenueChart data={series} />;
+}
+```
+
+<Callout type="warning" title="Watch out for barrel file re-exports">
+  Importing one helper from an `index.ts` file that re-exports 40 unrelated components or icons can pull unused code into your bundle unless your bundler tree-shakes it cleanly. Prefer direct module imports or configure `optimizePackageImports` in `next.config.ts`.
+</Callout>
+
+---
+
+## 3. Keep State Simple, Derived, and Effect-Free
+
+Most messy React bugs come from putting state synchronization inside `useEffect` when a plain calculation during render would have been simpler, faster, and bug-free.
+
+### Derive Values During Render (No `useEffect` Needed)
+If a value can be computed from existing props or state, **calculate it inline** during render instead of storing a duplicate `useState` and syncing it in `useEffect`. That eliminates extra render passes and keeps your UI impossible to desync.
+
+<MdxTabs items={["Derive Inline (Clean)", "Functional Updates & Lazy Init"]} defaultValue="Derive Inline (Clean)">
+  <MdxTab value="Derive Inline (Clean)">
+    Filtering a list or building a full name never needs `useEffect`:
+
+    ```tsx title="src/components/users/user-directory.tsx" showLineNumbers {2-6}
+    function UserDirectory({ users, query }: { users: User[]; query: string }) {
+      // Computed directly during render — zero extra state, zero stale frames
+      const normalized = query.trim().toLowerCase();
+      const visibleUsers = normalized
+        ? users.filter((u) => u.name.toLowerCase().includes(normalized))
+        : users;
+
+      return <UserList users={visibleUsers} />;
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="Functional Updates & Lazy Init">
+    Use functional `setState((prev) => ...)` so callbacks stay stable without depending on state, and pass a function to `useState(() => ...)` whenever initial setup is expensive (like parsing `localStorage`):
+
+    ```tsx title="src/hooks/use-persisted-filter.ts" showLineNumbers {3-7,9-13}
+    export function useSavedSelection() {
+      // Initializer runs ONCE on mount, not on every re-render
+      const [selectedIds, setSelectedIds] = React.useState<string[]>(() => {
+        if (typeof window === "undefined") return [];
+        const raw = window.localStorage.getItem("selected-ids");
+        return raw ? (JSON.parse(raw) as string[]) : [];
+      });
+
+      const toggleId = React.useCallback((id: string) => {
+        setSelectedIds((prev) =>
+          prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+        );
+      }, []);
+
+      return { selectedIds, toggleId };
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+### Put User Actions in Event Handlers, Keep Inputs Responsive
+- **Event logic belongs in handlers**: Triggering a toast, analytics event, or API `POST` after a button click belongs inside `onClick` / `onSubmit`—not inside a `useEffect` watching a boolean flag.
+- **Keep typing snappy with `useDeferredValue` or `startTransition`**: If a search input filters 5,000 rows or updates a heavy chart, keep the input urgent and defer the expensive list render with `useDeferredValue(query)`.
+- **Never define components inside another component**: Declaring `function Row() { ... }` inside `Table()` creates a brand-new component type on every render, forcing React to unmount and remount the entire subtree (wiping focus and scroll position). Always define child components at module scope.
+
+---
+
+## 4. Clean Rendering & JavaScript Hygiene
+
+A few small habits prevent subtle visual bugs and keep complex UIs smooth:
+
+### Use Explicit Ternaries Instead of `&&`
+In JSX, `{items.length && <List />}` renders a stray `0` on screen whenever `items` is empty! Always convert the condition to a boolean or use a ternary:
+
+```tsx title="src/components/notifications/badge-count.tsx" showLineNumbers {2,5}
+// Risky: renders "0" as text when unreadCount === 0
+{unreadCount && <Badge>{unreadCount}</Badge>}
+
+// Safe: renders nothing when unreadCount === 0
+{unreadCount > 0 ? <Badge>{unreadCount}</Badge> : null}
+```
+
+### Use `Set` and `Map` for Repeated Lookups
+If a list component checks whether each of 500 rows is selected (`selectedIds.includes(row.id)`), that becomes `O(N × M)` work on every render. Convert the selection array to a `new Set(selectedIds)` once so every lookup is `O(1)`.
+
+### Hoist Static JSX and Style Long Lists
+- **Hoist unchanging JSX** (such as static SVG icons or empty-state skeletons) outside the component or let the React compiler handle it—avoid recreating large static object literals inside tight loops.
+- **Keep large off-screen lists cheap**: Combine virtualization (for 500+ interactive rows) or CSS `content-visibility: auto` (for long static sections) so the browser skips layout work for elements far below the fold.
+
+---
+
+## Quick Code-Review Checklist
+
+Before opening a pull request on a React or Next.js feature, run through these four checks:
+
+<Steps>
+  <Step title="Check for sequential awaits">
+    Are any independent `fetch` or database calls running one after another instead of inside `Promise.all()`?
+  </Step>
+  <Step title="Inspect what crosses into Client Components">
+    Are you sending lean props to `"use client"` components and lazy-loading heavy editors, charts, or modals?
+  </Step>
+  <Step title="Question every useEffect">
+    Can this effect be replaced with a simple calculation during render, an event handler, or an inline `useMemo`?
+  </Step>
+  <Step title="Verify conditional rendering and keys">
+    Are list keys stable IDs (never array indexes on reorderable lists), and do JSX conditionals avoid rendering accidental `0`s with `&&`?
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/blog/nextjs-16-cache-components-architecture"
+  title="Pair with Next.js 16 Cache Components"
+  description="See how Next.js 16 extends these React principles with 'use cache', cacheLife profiles, and Suspense-driven static shells."
+/>

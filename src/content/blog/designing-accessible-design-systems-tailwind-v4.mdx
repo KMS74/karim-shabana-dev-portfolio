@@ -1,0 +1,152 @@
+---
+title: "Designing Accessible Glassmorphic Design Systems with Tailwind v4"
+description: "How to build crisp light and dark themes with OKLCH color tokens, CSS-first Tailwind v4 setup, fast 60fps glass surfaces, and accessible contrast."
+publishedAt: "2026-11-02"
+updatedAt: "2026-12-08"
+category: "Engineering"
+tags: ["Tailwind CSS", "Design Systems", "UI/UX", "Accessibility"]
+featured: false
+draft: false
+coverGradient: "aurora"
+coverImage: "/blog/covers/designing-accessible-design-systems-tailwind-v4.jpg"
+coverAlt: "Floating frosted-glass UI cards and OKLCH color swatch tokens arranged in a gradient grid"
+references:
+  - title: "Tailwind CSS v4.0 — Theme Variables & CSS-First Configuration"
+    url: "https://tailwindcss.com/docs/theme"
+    source: "tailwindcss.com"
+    description: "Defining semantic design tokens directly in CSS with @theme inline."
+  - title: "MDN — oklch() Color Function"
+    url: "https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch"
+    source: "MDN"
+    description: "Perceptually uniform lightness and chroma for predictable light/dark contrast."
+  - title: "WCAG 2.2 — Contrast (Minimum) Understanding"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    source: "W3C WCAG"
+    description: "Accessibility contrast ratios for readable text over translucent surfaces."
+---
+
+Glassmorphism and subtle neon accents look great in mockups, but they often cause two real problems in production:
+
+1. **Hard-to-read text** when translucent cards sit over bright gradients.
+2. **Choppy scrolling** on phones when dozens of cards all run heavy `backdrop-filter: blur()` filters at once.
+
+This portfolio's **Frosted Ice (Light)** and **Midnight Obsidian (Dark)** theme solves both problems with three simple rules.
+
+<Figure
+  src="/blog/diagrams/tailwind-v4-design-tokens.svg"
+  alt="Tailwind v4 and OKLCH Design Token Architecture"
+  caption="Semantic OKLCH CSS variables feed directly into Tailwind v4's @theme inline layer and two performance-budgeted surface tiers."
+/>
+
+## 1. Use OKLCH Colors for Predictable Contrast
+
+If you have ever tweaked colors in HSL, you know the surprise: `50%` lightness yellow looks neon-bright, while `50%` lightness blue looks dark. That makes keeping consistent contrast across Light and Dark modes tedious.
+
+**OKLCH** (`oklch(Lightness Chroma Hue)`) matches how human eyes actually perceive brightness. When indigo, cyan, and purple share the same `L` value, they look equally bright and readable on screen.
+
+```css title="src/app/globals.css" showLineNumbers {1-4,8-18}
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
+
+:root {
+  /* Light Mode — Frosted Ice & Royal Indigo */
+  --background: oklch(0.982 0.006 268);
+  --foreground: oklch(0.155 0.02 268);       /* > 15:1 contrast */
+  --muted-foreground: oklch(0.44 0.022 268); /* > 6.5:1 AA+ secondary text */
+  --primary: oklch(0.50 0.22 272);
+  --cyber-cyan: oklch(0.54 0.15 212);
+}
+
+.dark {
+  /* Dark Mode — Midnight Obsidian & Electric Indigo */
+  --background: oklch(0.115 0.015 268);
+  --foreground: oklch(0.97 0.006 268);       /* > 16:1 contrast */
+  --muted-foreground: oklch(0.74 0.02 268);  /* > 8:1 AA+ secondary text */
+  --primary: oklch(0.76 0.145 272);
+  --cyber-cyan: oklch(0.79 0.14 208);
+}
+```
+
+## 2. Register Tokens Directly in CSS with Tailwind v4
+
+With Tailwind v4, you no longer need a JavaScript `tailwind.config.js` file to wire up theme tokens. One `@theme inline` block turns your CSS variables into Tailwind classes (`bg-background`, `text-cyber-cyan`, `border-primary/40`) automatically:
+
+```css title="src/app/globals.css" showLineNumbers {1-10}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-cyber-cyan: var(--cyber-cyan);
+  --color-cyber-aurora: var(--cyber-aurora);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+```
+
+<Callout type="tip" title="Keep theme switching crisp">
+  Configure `next-themes` with `attribute="class"` and `disableTransitionOnChange`. That way, switching between Light and Dark mode happens instantaneously without awkward half-faded borders.
+</Callout>
+
+## 3. Split Surfaces into Two Tiers for 60fps Scrolling
+
+Blurring the background (`backdrop-filter: blur(20px)`) is expensive for mobile GPUs. If you put it on 20 cards in a scrolling grid, frame rates drop fast.
+
+Instead, separate your UI into **two surface classes**:
+
+| Surface Class | Where to use it | How it's styled | GPU Cost |
+| --- | --- | --- | --- |
+| `.glass-surface` | Sticky Navbar, Footer, and Drawers (at most 2 layers) | Translucent fill + `backdrop-filter: blur(20px)` | Low (fixed layers) |
+| `.glass-panel` | Blog cards, Callouts, Code blocks, TOC sidebar | High-opacity subtle gradient (`92% → 80%`), zero blur | Near-zero |
+
+Readers still get the frosted-glass look where the page scrolls underneath the navbar, while every content card stays sharp and scrolls smoothly at 60fps.
+
+```css title="src/app/globals.css" showLineNumbers {1-8,11-19}
+/* Fixed chrome only: true frosted glass */
+.glass-surface {
+  background-color: color-mix(in oklch, var(--card) 64%, transparent);
+  backdrop-filter: blur(20px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklch, white 14%, transparent),
+    0 12px 36px -14px oklch(0 0 0 / 35%);
+}
+
+/* Scrollable cards: crisp readability + cheap compositing */
+.glass-panel {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklch, var(--card) 92%, transparent) 0%,
+    color-mix(in oklch, var(--card) 80%, transparent) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklch, white 8%, transparent),
+    0 10px 30px -22px oklch(0 0 0 / 40%);
+}
+```
+
+## 4. Built-In Accessibility & Print Support
+
+Great design systems work for everyone—keyboard users, people sensitive to motion, and anyone printing a page to PDF.
+
+<Steps>
+  <Step title="Check muted text contrast, not just headings">
+    Make sure secondary labels (`--muted-foreground`) still pass the WCAG AA `4.5:1` ratio in both Light and Dark mode.
+  </Step>
+  <Step title="Include a Skip Link and visible focus rings">
+    Add a `.skip-link` at the top of `RootLayout` so keyboard users can jump straight to `#main-content`, and pair buttons with `focus-visible:ring-2`.
+  </Step>
+  <Step title="Respect reduced-motion preferences">
+    Wrap animations in `<MotionConfig reducedMotion="user">` and turn off smooth-scroll and hover spotlight effects inside `@media (prefers-reduced-motion: reduce)`.
+  </Step>
+  <Step title="Clean up backgrounds for printing">
+    Use `@media print` to hide sticky navbars and switch glass cards to crisp white backgrounds so pages like `/resume` export cleanly to PDF.
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/resume"
+  title="See the Print Stylesheet in Action"
+  description="Open the Resume page and press Print (Ctrl+P) to see how @media print turns the glass UI into a clean single-column PDF."
+/>

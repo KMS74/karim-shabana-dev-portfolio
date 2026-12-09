@@ -1,0 +1,285 @@
+---
+title: "Frontend System Design: Race-Free Typeahead & Autocomplete Search"
+description: "A clear guide to building a fast, dependable autocomplete search bar: TTL LRU caching, AbortController race protection, IME safety, and full keyboard accessibility."
+publishedAt: "2026-12-05"
+updatedAt: "2026-12-08"
+category: "Frontend"
+tags: ["System Design", "Frontend", "React", "Accessibility", "TypeScript"]
+featured: false
+draft: false
+coverGradient: "aurora"
+coverImage: "/blog/covers/frontend-system-design-typeahead-search.jpg"
+coverAlt: "Isometric glowing search bar with cascading translucent suggestion rows connected to a cache cube and server node"
+series:
+  name: "Frontend System Design"
+  order: 2
+references:
+  - title: "WAI-ARIA Authoring Practices — Combobox Pattern"
+    url: "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
+    source: "W3C WAI-ARIA"
+    description: "Official keyboard navigation and screen-reader semantics for autocomplete."
+  - title: "MDN — AbortController"
+    url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    source: "MDN"
+    description: "Canceling in-flight fetch requests to prevent out-of-order stale results."
+  - title: "MDN — Element: compositionstart & compositionend events"
+    url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/compositionstart_event"
+    source: "MDN"
+    description: "Handling IME composition safely for CJK and multi-keystroke input."
+---
+
+A good search bar feels effortless—results appear as you type, backspacing is instant, and arrow keys work without thinking.
+
+Behind the scenes, though, a naive search input runs into three classic bugs:
+1. **Stale results overwrite fresh ones** when an older, slower network request finishes after a newer one.
+2. **Every single keystroke hits the server**, wasting backend capacity.
+3. **Keyboard and screen-reader users get stuck** if the dropdown isn't wired with proper ARIA attributes.
+
+Here is how to design an autocomplete component that handles all three cleanly.
+
+<Figure
+  src="/blog/diagrams/typeahead-request-lifecycle.svg"
+  alt="Typeahead Search Request Lifecycle and Race Condition Protection"
+  caption="Each keystroke is normalized, checked against a small local cache, debounced, and sent with an AbortController so stale responses never win."
+/>
+
+## 1. Cache Recent Queries Locally with an LRU Map
+
+People constantly type a word, press Backspace, and retype the same letters. Keeping the last ~100 queries in a tiny **LRU (Least Recently Used) cache** with a 60-second expiry turns repeat searches into `0ms` instant hits and cuts backend search load roughly in half.
+
+```ts title="src/lib/lru-cache.ts" showLineNumbers {13-36}
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+export class LruTtlCache<T> {
+  private readonly store = new Map<string, CacheEntry<T>>();
+
+  constructor(
+    private readonly maxEntries = 100,
+    private readonly ttlMs = 60_000,
+  ) {}
+
+  get(key: string): T | undefined {
+    const entry = this.store.get(key);
+    if (!entry) return undefined;
+
+    if (Date.now() > entry.expiresAt) {
+      this.store.delete(key);
+      return undefined;
+    }
+
+    // Move this key to the end so it stays fresh
+    this.store.delete(key);
+    this.store.set(key, entry);
+    return entry.value;
+  }
+
+  set(key: string, value: T): void {
+    if (this.store.has(key)) this.store.delete(key);
+    this.store.set(key, { value, expiresAt: Date.now() + this.ttlMs });
+
+    if (this.store.size > this.maxEntries) {
+      const oldestKey = this.store.keys().next().value;
+      if (oldestKey !== undefined) this.store.delete(oldestKey);
+    }
+  }
+}
+```
+
+## 2. Stop Out-of-Order Race Conditions
+
+Picture this: you type `"rea"` (Request #1 takes 420ms), then quickly finish `"react"` (Request #2 takes 110ms). Request #2 arrives first and shows `"react"` results—then 300ms later Request #1 arrives and **replaces them with old `"rea"` results**!
+
+To prevent this completely, combine three simple guards:
+- **Check the cache before debouncing** so cached prefixes show in `0ms`.
+- **Debounce network calls by 150ms** so you only fetch when the user pauses briefly.
+- **Cancel the previous request with `AbortController`** and verify a monotonic `requestSeqRef` before calling `setResults`.
+
+```ts title="src/hooks/use-typeahead.ts" showLineNumbers {19-46}
+import * as React from "react";
+import { LruTtlCache } from "@/lib/lru-cache";
+
+export interface SearchSuggestion {
+  id: string;
+  label: string;
+  category: string;
+  href: string;
+}
+
+const suggestionCache = new LruTtlCache<SearchSuggestion[]>(100, 60_000);
+
+export function normalizeQuery(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export function useTypeahead(rawQuery: string, debounceMs = 150) {
+  const [results, setResults] = React.useState<SearchSuggestion[]>([]);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const requestSeqRef = React.useRef(0);
+
+  React.useEffect(() => {
+    const normalized = normalizeQuery(rawQuery);
+    if (normalized.length < 2) {
+      setResults([]);
+      setIsLoading(false);
+      setError(null);
+      return;
+    }
+
+    // Instant 0ms hit — never debounce what we already have locally
+    const cached = suggestionCache.get(normalized);
+    if (cached) {
+      setResults(cached);
+      setIsLoading(false);
+      setError(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const requestId = ++requestSeqRef.current;
+
+    const timer = window.setTimeout(async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(normalized)}`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) throw new Error(`Search failed (${res.status})`);
+        const data = (await res.json()) as SearchSuggestion[];
+
+        if (requestId !== requestSeqRef.current) return;
+        suggestionCache.set(normalized, data);
+        setResults(data);
+      } catch (err) {
+        if ((err as Error).name === "AbortError") return;
+        if (requestId === requestSeqRef.current) {
+          setError("Search is temporarily unavailable.");
+        }
+      } finally {
+        if (requestId === requestSeqRef.current) {
+          setIsLoading(false);
+        }
+      }
+    }, debounceMs);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [rawQuery, debounceMs]);
+
+  return { results, isLoading, error };
+}
+```
+
+<Callout type="warning" title="Don't break Arabic, Chinese, or Japanese keyboards">
+  Input Method Editors (IMEs) fire intermediate keystrokes while a user composes a character. Checking `event.nativeEvent.isComposing` prevents `Enter` from accidentally submitting a half-typed word.
+</Callout>
+
+## 3. Make Keyboard Navigation Feel Native (WAI-ARIA Combobox)
+
+Keep keyboard focus inside the `<input>` at all times. As the user presses `ArrowDown` or `ArrowUp`, update `activeIndex` and point `aria-activedescendant` to the highlighted option's `id` so screen readers announce it naturally.
+
+```tsx title="src/components/search/typeahead-combobox.tsx" showLineNumbers {15-36,46-54}
+"use client";
+import * as React from "react";
+import { useTypeahead, type SearchSuggestion } from "@/hooks/use-typeahead";
+
+export function TypeaheadCombobox({
+  onSelect,
+}: {
+  onSelect: (item: SearchSuggestion) => void;
+}) {
+  const [query, setQuery] = React.useState("");
+  const [open, setOpen] = React.useState(false);
+  const [activeIndex, setActiveIndex] = React.useState(-1);
+  const { results, isLoading } = useTypeahead(query);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((prev) => (prev + 1) % Math.max(results.length, 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((prev) =>
+        prev <= 0 ? results.length - 1 : prev - 1,
+      );
+    } else if (event.key === "Enter" && activeIndex >= 0 && results[activeIndex]) {
+      event.preventDefault();
+      onSelect(results[activeIndex]);
+      setOpen(false);
+    } else if (event.key === "Escape") {
+      setOpen(false);
+      setActiveIndex(-1);
+    }
+  };
+
+  const activeOptionId =
+    activeIndex >= 0 && results[activeIndex]
+      ? `suggestion-${results[activeIndex].id}`
+      : undefined;
+
+  return (
+    <div className="relative">
+      <input
+        type="search"
+        role="combobox"
+        aria-expanded={open && results.length > 0}
+        aria-controls="typeahead-listbox"
+        aria-autocomplete="list"
+        aria-activedescendant={activeOptionId}
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+          setActiveIndex(-1);
+        }}
+        onKeyDown={handleKeyDown}
+      />
+
+      <span className="sr-only" aria-live="polite">
+        {isLoading
+          ? "Searching..."
+          : `${results.length} suggestions available`}
+      </span>
+    </div>
+  );
+}
+```
+
+## Small Edge Cases That Matter
+
+| Edge Case | Simple Fix |
+| --- | --- |
+| Highlighting matched text safely | Split text and wrap matches in JSX `<mark>` tags—never use `dangerouslySetInnerHTML` |
+| Clicking an item closes the dropdown first | Add `onMouseDown={(e) => e.preventDefault()}` on option rows so the click registers before `onBlur` |
+| Slow server response | Keep showing the previous list with a subtle spinner until the new results arrive |
+| Temporary offline state | Show cached prefix matches from `LruTtlCache` with a gentle retry note |
+
+## Quick Launch Checklist
+
+<Steps>
+  <Step title="Normalize queries before caching">
+    Trim and lowercase queries (`"React  "` → `"react"`) so minor spacing differences still hit the cache.
+  </Step>
+  <Step title="Keep the dropdown concise (6–8 items)">
+    Too many suggestions overwhelm readers. Rank the best matches on the server and show a "View all results" footer link.
+  </Step>
+  <Step title="Rate-limit the search endpoint on the backend">
+    Client debouncing helps polite browsers, but a distributed Redis rate limiter protects your database from automated scripts.
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/blog/distributed-rate-limiting-nestjs-redis"
+  title="Backend Pair: Distributed Rate Limiting in NestJS with Redis & Lua"
+  description="See how to protect your `/api/search` endpoint across multiple servers with an atomic Redis Token Bucket."
+/>
