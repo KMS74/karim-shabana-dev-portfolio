@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 590" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="590" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="590" fill="url(#bg)"/>
+  <text x="56" y="54" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">TEAM VELOCITY · PR SIZE &amp; ACTIONABLE FEEDBACK</text>
+  <text x="56" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Why Small Pull Requests Catch More Bugs &amp; How to Label Feedback</text>
+
+  <!-- Left Panel: PR Size vs Defect Detection -->
+  <rect x="56" y="124" width="532" height="426" rx="20" fill="#12162d" stroke="#22d3ee" stroke-opacity="0.65" stroke-width="2"/>
+  <text x="80" y="158" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">PR SIZE VS. REVIEW QUALITY</text>
+  <text x="80" y="186" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Keep Changes Focused to Avoid "LGTM" Rubber-Stamping</text>
+
+  <!-- Sweet Spot -->
+  <rect x="80" y="208" width="484" height="82" rx="14" fill="#0d2320" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="98" y="236" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">SWEET SPOT: 50 – 300 LINES CHANGED</text>
+  <text x="98" y="260" fill="#ecfdf5" font-family="system-ui, sans-serif" font-size="13.5">Reviewed in ~15 mins · High bug detection · Fast same-day merge</text>
+  <text x="98" y="279" fill="#a7f3d0" font-family="ui-monospace, monospace" font-size="11">Easy to test, understand, and safely roll back</text>
+
+  <!-- Caution -->
+  <rect x="80" y="302" width="484" height="82" rx="14" fill="#1c1c2e" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <text x="98" y="330" fill="#fcd34d" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">CAUTION: 300 – 600 LINES CHANGED</text>
+  <text x="98" y="354" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="13.5">Review fatigue starts · Separate refactors from feature behavior</text>
+  <text x="98" y="373" fill="#fde68a" font-family="ui-monospace, monospace" font-size="11">Consider splitting into 2 stacked or sequential PRs</text>
+
+  <!-- Danger -->
+  <rect x="80" y="396" width="484" height="82" rx="14" fill="#231422" stroke="#f87171" stroke-opacity="0.6"/>
+  <text x="98" y="424" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">DANGER ZONE: 1,000+ LINES ("LGTM" EFFECT)</text>
+  <text x="98" y="448" fill="#fecaca" font-family="system-ui, sans-serif" font-size="13.5">Reviewers skim or delay · Subtle bugs slip through · Merge conflicts</text>
+  <text x="98" y="467" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="11">10-line PRs get 10 comments; 1,500-line PRs get "Looks good!"</text>
+
+  <rect x="80" y="492" width="484" height="40" rx="10" fill="#171c38" stroke="#334155"/>
+  <text x="98" y="516" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">SPLIT STRATEGY: 1. Schema/Types -&gt; 2. Backend API -&gt; 3. Frontend UI</text>
+
+  <!-- Right Panel: Conventional Comments -->
+  <rect x="612" y="124" width="532" height="426" rx="20" fill="#141633" stroke="#c084fc" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="636" y="158" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">CONVENTIONAL COMMENTS FRAMEWORK</text>
+  <text x="636" y="186" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Clarify Intent So Authors Know What Blocks Merge</text>
+
+  <!-- Row 1: issue (blocking) -->
+  <rect x="636" y="208" width="484" height="56" rx="12" fill="#231422" stroke="#f87171" stroke-opacity="0.55"/>
+  <rect x="652" y="223" width="114" height="26" rx="6" fill="#f87171" fill-opacity="0.2"/>
+  <text x="709" y="240" text-anchor="middle" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">issue (block)</text>
+  <text x="780" y="234" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">Must fix before merge</text>
+  <text x="780" y="253" fill="#fecaca" font-family="ui-monospace, monospace" font-size="11">Bugs, security flaws, broken invariants, missing auth</text>
+
+  <!-- Row 2: suggestion -->
+  <rect x="636" y="274" width="484" height="56" rx="12" fill="#121e36" stroke="#22d3ee" stroke-opacity="0.5"/>
+  <rect x="652" y="289" width="114" height="26" rx="6" fill="#22d3ee" fill-opacity="0.2"/>
+  <text x="709" y="306" text-anchor="middle" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">suggestion</text>
+  <text x="780" y="300" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">Concrete improvement idea</text>
+  <text x="780" y="319" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">Include a clean snippet + explain why it helps</text>
+
+  <!-- Row 3: question -->
+  <rect x="636" y="340" width="484" height="56" rx="12" fill="#181b3d" stroke="#818cf8" stroke-opacity="0.5"/>
+  <rect x="652" y="355" width="114" height="26" rx="6" fill="#818cf8" fill-opacity="0.2"/>
+  <text x="709" y="372" text-anchor="middle" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">question</text>
+  <text x="780" y="366" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">Seek context without accusing</text>
+  <text x="780" y="385" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">"What happens if two users submit at the same time?"</text>
+
+  <!-- Row 4: nitpick -->
+  <rect x="636" y="406" width="484" height="56" rx="12" fill="#16192b" stroke="#475569"/>
+  <rect x="652" y="421" width="114" height="26" rx="6" fill="#64748b" fill-opacity="0.25"/>
+  <text x="709" y="438" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">nitpick (non)</text>
+  <text x="780" y="432" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">Optional minor polish</text>
+  <text x="780" y="451" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Non-blocking — author decides; approve PR anyway</text>
+
+  <!-- Row 5: praise -->
+  <rect x="636" y="472" width="484" height="56" rx="12" fill="#0d2320" stroke="#34d399" stroke-opacity="0.55"/>
+  <rect x="652" y="487" width="114" height="26" rx="6" fill="#34d399" fill-opacity="0.2"/>
+  <text x="709" y="504" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">praise</text>
+  <text x="780" y="498" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">Reinforce great engineering</text>
+  <text x="780" y="517" fill="#a7f3d0" font-family="ui-monospace, monospace" font-size="11">Highlight clean tests, clear names, or simplified logic</text>
+</svg>

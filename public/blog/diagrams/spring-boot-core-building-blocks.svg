@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 626" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="626" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="626" fill="url(#bg)"/>
+  <text x="56" y="54" fill="#34d399" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">SPRING ARCHITECTURE · CORE + BOOT BUILDING BLOCKS</text>
+  <text x="56" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">How Spring Core Foundations Power Spring Boot Applications</text>
+
+  <!-- Top Layer: Spring Boot -->
+  <rect x="56" y="122" width="1088" height="178" rx="20" fill="#0d201d" fill-opacity="0.72" stroke="#34d399" stroke-opacity="0.65" stroke-width="2"/>
+  <rect x="76" y="140" width="168" height="24" rx="6" fill="#34d399" fill-opacity="0.18"/>
+  <text x="88" y="156" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">SPRING BOOT LAYER</text>
+  <text x="260" y="157" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Convention, Automation &amp; Production Runtime</text>
+
+  <!-- Boot Card 1 -->
+  <rect x="76" y="180" width="246" height="102" rx="12" fill="#132925" stroke="#34d399" stroke-opacity="0.4"/>
+  <text x="94" y="207" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Starters</text>
+  <text x="94" y="233" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Curated dependency packs</text>
+  <text x="94" y="255" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5">spring-boot-starter-web</text>
+
+  <!-- Boot Card 2 -->
+  <rect x="342" y="180" width="246" height="102" rx="12" fill="#132925" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="360" y="207" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Auto-Configuration</text>
+  <text x="360" y="233" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Smart default beans via</text>
+  <text x="360" y="255" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5">@ConditionalOnClass</text>
+
+  <!-- Boot Card 3 -->
+  <rect x="608" y="180" width="246" height="102" rx="12" fill="#132925" stroke="#818cf8" stroke-opacity="0.45"/>
+  <text x="626" y="207" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Config &amp; Profiles</text>
+  <text x="626" y="233" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Type-safe YAML &amp; env vars</text>
+  <text x="626" y="255" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5">@ConfigurationProperties</text>
+
+  <!-- Boot Card 4 -->
+  <rect x="874" y="180" width="250" height="102" rx="12" fill="#132925" stroke="#c084fc" stroke-opacity="0.45"/>
+  <text x="892" y="207" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Server &amp; Actuator</text>
+  <text x="892" y="233" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Embedded Tomcat / Netty</text>
+  <text x="892" y="255" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="11.5">/actuator/health &amp; metrics</text>
+
+  <!-- Connectors between Boot and Core -->
+  <path d="M 240 302 L 240 342" stroke="#34d399" stroke-width="2.4" marker-end="url(#arrowEmerald)"/>
+  <path d="M 960 302 L 960 342" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
+  <rect x="415" y="310" width="370" height="26" rx="13" fill="#151934" stroke="#334155"/>
+  <text x="600" y="327" text-anchor="middle" fill="#a7f3d0" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">BOOT CONFIGURES &amp; BOOTS CORE AT STARTUP</text>
+
+  <!-- Bottom Layer: Spring Core & Framework -->
+  <rect x="56" y="346" width="1088" height="178" rx="20" fill="#12162d" stroke="#22d3ee" stroke-opacity="0.65" stroke-width="2"/>
+  <rect x="76" y="364" width="188" height="24" rx="6" fill="#22d3ee" fill-opacity="0.18"/>
+  <text x="88" y="380" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">SPRING CORE ENGINE</text>
+  <text x="280" y="381" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">IoC Container, Dependency Injection, Proxies &amp; Web</text>
+
+  <!-- Core Card 1 -->
+  <rect x="76" y="404" width="246" height="102" rx="12" fill="#171c38" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="94" y="431" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">IoC Container</text>
+  <text x="94" y="457" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">ApplicationContext creates</text>
+  <text x="94" y="479" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5">&amp; manages bean lifecycles</text>
+
+  <!-- Core Card 2 -->
+  <rect x="342" y="404" width="246" height="102" rx="12" fill="#171c38" stroke="#34d399" stroke-opacity="0.4"/>
+  <text x="360" y="431" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Beans &amp; DI</text>
+  <text x="360" y="457" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Constructor wiring for</text>
+  <text x="360" y="479" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5">@Service, @Repository, @Bean</text>
+
+  <!-- Core Card 3 -->
+  <rect x="608" y="404" width="246" height="102" rx="12" fill="#171c38" stroke="#c084fc" stroke-opacity="0.45"/>
+  <text x="626" y="431" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">AOP &amp; Proxies</text>
+  <text x="626" y="457" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Wraps method calls for</text>
+  <text x="626" y="479" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="11.5">@Transactional &amp; @Cacheable</text>
+
+  <!-- Core Card 4 -->
+  <rect x="874" y="404" width="250" height="102" rx="12" fill="#171c38" stroke="#818cf8" stroke-opacity="0.45"/>
+  <text x="892" y="431" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Spring Web MVC</text>
+  <text x="892" y="457" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">DispatcherServlet routes</text>
+  <text x="892" y="479" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5">HTTP to @RestController</text>
+
+  <!-- Bottom Mental Model Banner -->
+  <rect x="56" y="544" width="1088" height="62" rx="14" fill="#151934" stroke="#334155" stroke-width="1.5"/>
+  <text x="80" y="570" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">THE MENTAL MODEL</text>
+  <text x="80" y="592" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13.5">Spring Core supplies the IoC container, DI, and AOP engine; Spring Boot adds Starters, Auto-Configuration, Tomcat, and Actuator.</text>
+</svg>

@@ -1,0 +1,608 @@
+---
+title: "Spring Boot & Spring Core Building Blocks: From IoC to Production APIs"
+description: "Understand Spring Boot and Spring Core in plain English—learn how the IoC container, Beans, Dependency Injection, AOP proxies, Starters, Auto-Configuration, Profiles, and Actuator work together with clear Java code examples."
+publishedAt: "2026-12-12"
+category: "Backend"
+tags: ["Spring Boot", "Java", "Backend", "Architecture", "System Design"]
+featured: true
+draft: false
+coverGradient: "emerald"
+coverImage: "/blog/covers/spring-boot-core-building-blocks-guide.jpg"
+coverAlt: "Isometric frosted-glass modular blocks connected by glowing emerald and cyan pipelines to a central Spring Core container cube"
+references:
+  - title: "Spring Framework Reference — The IoC Container"
+    url: "https://docs.spring.io/spring-framework/reference/core/beans.html"
+    source: "docs.spring.io"
+    description: "Official guide to ApplicationContext, beans, dependency injection, scopes, and lifecycle callbacks."
+  - title: "Spring Framework Reference — Aspect-Oriented Programming (AOP)"
+    url: "https://docs.spring.io/spring-framework/reference/core/aop.html"
+    source: "docs.spring.io"
+    description: "How Spring creates runtime proxies for cross-cutting concerns like @Transactional and logging."
+  - title: "Spring Boot Reference — Auto-configuration & Starters"
+    url: "https://docs.spring.io/spring-boot/reference/using/auto-configuration.html"
+    source: "docs.spring.io"
+    description: "How @SpringBootApplication inspects the classpath and configures default beans non-invasively."
+  - title: "Spring Boot Reference — Production-Ready Actuator"
+    url: "https://docs.spring.io/spring-boot/reference/actuator/index.html"
+    source: "docs.spring.io"
+    description: "Built-in health probes, metrics, and operational endpoints for production services."
+---
+
+When developers first open a **Spring Boot** project, it can feel like pure magic. You write a single `main()` method, add a few `@RestController` or `@Service` annotations, and within seconds you have a live HTTP server, JSON parsing, database connection pooling, and health checks—without writing a single line of server setup code.
+
+That "magic" is actually a clean, logical stack built from two parts:
+
+1. **Spring Core (inside Spring Framework)**: The underlying engine that creates your objects, connects them together, and wraps them with extra powers like database transactions.
+2. **Spring Boot**: The smart layer on top that picks compatible libraries, wires sensible defaults automatically, bundles an embedded web server, and makes your app ready for production.
+
+Once you understand the building blocks behind both layers, Spring stops feeling mysterious—and debugging, testing, and designing clean Java backends becomes straightforward.
+
+<Figure
+  src="/blog/diagrams/spring-boot-core-building-blocks.svg"
+  alt="Spring Core and Spring Boot Building Blocks Architecture"
+  caption="Spring Core supplies the IoC Container, Beans, Dependency Injection, and AOP proxies; Spring Boot sits on top with Starters, Auto-Configuration, externalized config, an embedded server, and Actuator."
+/>
+
+---
+
+## 1. Spring Framework vs. Spring Boot (In Plain English)
+
+Before writing code, it helps to separate **Spring Framework** from **Spring Boot**.
+
+Think of **Spring Framework (Spring Core)** as a box of **high-grade car parts**: a strong engine (the IoC container), fuel lines (dependency injection), safety sensors (AOP), and steering (Spring Web MVC). You can build an amazing car with it, but historically you had to bolt every piece together yourself—choosing compatible library versions, configuring Tomcat separately, and wiring dozens of setup beans manually.
+
+**Spring Boot** is the **fully assembled car** built from those exact parts. You still use Spring Core's engine under the hood, but Spring Boot installs the dashboard, connects the wiring harness, includes the tires, and gives you a push-to-start button.
+
+| Question | Spring Core / Framework | Spring Boot |
+| --- | --- | --- |
+| Main job | Create objects, inject dependencies, run AOP proxies & MVC | Auto-configure Spring & third-party libraries with minimal setup |
+| Library versions | You pick and align compatible versions manually | **Starters** bundle tested, version-matched dependencies |
+| Server setup | Typically packaged as a `.war` deployed to an external server | **Embedded Tomcat / Netty / Jetty** runs inside a single `.jar` |
+| Configuration | Explicit `@Bean` Java config or XML setup | **Auto-configuration** + `application.yml` defaults |
+| Production ops | You wire health checks and metrics yourself | **Actuator** exposes `/actuator/health` and metrics out of the box |
+
+<Callout type="info" title="One ecosystem, not two competing tools">
+  Spring Boot does not replace Spring Framework—it runs **on top of** Spring Framework. Every `@Service`, `@Repository`, `@RestController`, and `@Transactional` annotation you use in Spring Boot comes directly from Spring Framework and Spring Core.
+</Callout>
+
+---
+
+## 2. Spring Core Building Blocks: The Foundation Engine
+
+Almost everything in Spring Boot rests on four Spring Core concepts: **Inversion of Control (IoC)**, **Dependency Injection (DI)**, **Beans & the `ApplicationContext`**, and **Aspect-Oriented Programming (AOP)**.
+
+### 2.1 Inversion of Control (IoC) & Dependency Injection (DI)
+
+In plain Java without a framework, when `OrderService` needs a `PaymentClient` and an `OrderRepository`, it creates them itself using `new`:
+
+```java title="Without Spring: Tightly Coupled Objects" showLineNumbers {4-6}
+public class OrderService {
+    // OrderService creates and owns its concrete dependencies directly
+    private final PaymentClient paymentClient = new StripePaymentClient("sk_live_...");
+    private final OrderRepository orderRepository = new PostgresOrderRepository();
+
+    public void checkout(String orderId) {
+        // Hard to swap Stripe for a mock during unit tests!
+    }
+}
+```
+
+This creates two headaches as an app grows:
+
+- **Hard to test**: You cannot swap `StripePaymentClient` for a fast fake in unit tests without rewriting `OrderService`.
+- **Messy wiring**: If `PostgresOrderRepository` needs a `DataSource`, and `DataSource` needs database credentials, `OrderService` ends up responsible for knowing how to construct half the application.
+
+**Inversion of Control (IoC)** flips that responsibility around. Instead of your class hunting down and building its own dependencies, **you hand control to the Spring container**. Spring creates the objects, wires them together, and passes them into your class.
+
+**Dependency Injection (DI)** is the technique Spring uses to hand those dependencies over—usually right through your class **constructor**.
+
+<MdxTabs items={["Constructor Injection (Recommended)", "Swapping Implementations with Interfaces"]} defaultValue="Constructor Injection (Recommended)">
+  <MdxTab value="Constructor Injection (Recommended)">
+    Ask for what you need in the constructor and mark fields `final`. In modern Spring (4.3+), if a class has a single constructor, you do not even need `@Autowired`:
+
+    ```java title="src/main/java/com/example/orders/OrderService.java" showLineNumbers {6-13}
+    package com.example.orders;
+
+    import org.springframework.stereotype.Service;
+
+    @Service
+    public class OrderService {
+        private final PaymentGateway paymentGateway;
+        private final OrderRepository orderRepository;
+
+        // Spring sees this single constructor and automatically injects both beans
+        public OrderService(PaymentGateway paymentGateway, OrderRepository orderRepository) {
+            this.paymentGateway = paymentGateway;
+            this.orderRepository = orderRepository;
+        }
+
+        public Receipt placeOrder(String customerId, long amountCents) {
+            String chargeId = paymentGateway.charge(customerId, amountCents);
+            return orderRepository.savePaidOrder(customerId, amountCents, chargeId);
+        }
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="Swapping Implementations with Interfaces">
+    Because `OrderService` depends on the `PaymentGateway` **interface** (not a concrete class), you can swap providers or pick one with `@Primary` / `@Qualifier` without touching `OrderService`:
+
+    ```java title="src/main/java/com/example/orders/PaymentGateway.java" showLineNumbers {3-5,7-17}
+    package com.example.orders;
+
+    public interface PaymentGateway {
+        String charge(String customerId, long amountCents);
+    }
+
+    @org.springframework.stereotype.Component
+    @org.springframework.context.annotation.Primary
+    class StripePaymentGateway implements PaymentGateway {
+        @Override
+        public String charge(String customerId, long amountCents) {
+            return "ch_stripe_" + customerId;
+        }
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+Why is **constructor injection** always preferred over putting `@Autowired` directly on private fields?
+
+1. **Immutability**: Fields can be `final`, so dependencies cannot vanish or change mid-flight.
+2. **No hidden `NullPointerException`**: You cannot construct `OrderService` in a plain JUnit test without passing its required dependencies.
+3. **Clear design signals**: If a constructor grows to 9 parameters, Spring is quietly warning you that the class is doing too much and should be split up.
+
+<Callout type="tip" title="Watch out for Circular Dependencies">
+  If `ServiceA` requires `ServiceB` in its constructor and `ServiceB` requires `ServiceA`, Spring cannot create either one first and fails loudly at startup (`BeanCurrentlyInCreationException`). With constructor injection, circular design bugs get caught immediately instead of hiding in production.
+</Callout>
+
+---
+
+### 2.2 Beans & the `ApplicationContext` (The IoC Container)
+
+You will hear the word **Bean** constantly in Spring. Do not overthink it:
+
+> **A Spring Bean is simply a regular Java object that Spring creates, configures, wires, and manages inside its container.**
+
+That container is represented by two core interfaces:
+
+- **`BeanFactory`**: The basic root container that instantiates and wires beans lazily on demand.
+- **`ApplicationContext`**: Built on top of `BeanFactory`, this is the full enterprise container every Spring Boot app uses. On top of managing beans, it handles component scanning, environment properties, event publishing (`ApplicationEventPublisher`), internationalization messages, and AOP proxy wiring—all eagerly verified at startup.
+
+There are **two main ways** to register a bean inside `ApplicationContext`:
+
+<MdxTabs items={["1. Stereotype Annotations (Your Classes)", "2. @Configuration + @Bean (Third-Party / Custom)"]} defaultValue="1. Stereotype Annotations (Your Classes)">
+  <MdxTab value="1. Stereotype Annotations (Your Classes)">
+    Spring scans your packages and automatically registers classes annotated with `@Component` or one of its three descriptive aliases:
+
+    - `@RestController` / `@Controller`: Web/HTTP boundary layer
+    - `@Service`: Business logic layer
+    - `@Repository`: Data-access layer (also translates low-level SQL exceptions into Spring's unified `DataAccessException`)
+
+    ```java title="src/main/java/com/example/orders/OrderRepository.java" showLineNumbers {5-12}
+    package com.example.orders;
+
+    import org.springframework.stereotype.Repository;
+
+    @Repository
+    public class OrderRepository {
+        public Receipt savePaidOrder(String customerId, long amountCents, String chargeId) {
+            // Persist to database and return confirmation
+            return new Receipt("ord_101", customerId, amountCents, chargeId);
+        }
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="2. @Configuration + @Bean (Third-Party / Custom)">
+    You cannot open a third-party JAR (like Java's `RestClient` or `Clock`) and slap `@Component` on top of it. Instead, write a `@Configuration` class with `@Bean` factory methods:
+
+    ```java title="src/main/java/com/example/config/AppClientsConfig.java" showLineNumbers {8-23}
+    package com.example.config;
+
+    import java.time.Clock;
+    import org.springframework.context.annotation.Bean;
+    import org.springframework.context.annotation.Configuration;
+    import org.springframework.web.client.RestClient;
+
+    @Configuration
+    public class AppClientsConfig {
+
+        @Bean
+        public Clock systemClock() {
+            // Makes time deterministic and easy to mock in tests
+            return Clock.systemUTC();
+        }
+
+        @Bean
+        public RestClient paymentRestClient(RestClient.Builder builder) {
+            return builder
+                .baseUrl("https://api.payments.example.com")
+                .build();
+        }
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+---
+
+### 2.3 Bean Scopes & Lifecycle
+
+By default, every Spring bean is a **Singleton**—meaning Spring creates **one shared instance per `ApplicationContext`** and injects that same instance wherever it is needed.
+
+| Scope | How Many Instances? | Common Use Case |
+| --- | --- | --- |
+| `singleton` *(default)* | One shared instance per Spring container | Stateless `@Service`, `@Repository`, `@RestController`, HTTP clients |
+| `prototype` | A fresh instance every time the bean is requested | Stateful builders or non-thread-safe helper objects |
+| `request` *(web)* | One instance per incoming HTTP request | Request-scoped trace metadata or shopping-cart context |
+| `session` *(web)* | One instance per user HTTP session | Legacy server-side session state |
+
+<Callout type="warning" title="Keep Singleton Beans Stateless">
+  Because hundreds of HTTP request threads share the **same** `@Service` and `@RestController` singleton instance at the exact same time, never store per-user data (like `private User currentUser;`) in a service field. Keep per-request data in local method variables, parameters, or DTOs.
+</Callout>
+
+Spring also lets you hook cleanly into the moment a bean is **ready** (`@PostConstruct`) and the moment the app **shuts down** (`@PreDestroy`), or run startup tasks right after the entire `ApplicationContext` is booted (`ApplicationRunner`):
+
+```java title="src/main/java/com/example/cache/CacheWarmupBean.java" showLineNumbers {9-20}
+package com.example.cache;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import org.springframework.stereotype.Component;
+
+@Component
+public class CacheWarmupBean {
+
+    @PostConstruct
+    public void onReady() {
+        // Runs once after Spring injects all dependencies into this bean
+        System.out.println("CacheWarmupBean initialized and ready.");
+    }
+
+    @PreDestroy
+    public void onShutdown() {
+        // Runs gracefully when the Spring Boot process receives SIGTERM
+        System.out.println("Flushing local cache buffers before exit.");
+    }
+}
+```
+
+---
+
+### 2.4 Aspect-Oriented Programming (AOP) & Proxies
+
+Imagine you need **database transactions**, **execution-time logging**, **caching**, or **role checks** across 40 different service methods. Copy-pasting `try { beginTx(); ... commit(); } catch { rollback(); }` into every method turns business logic into unreadable noise.
+
+**Aspect-Oriented Programming (AOP)** solves this by separating **cross-cutting concerns** (infrastructure behavior shared across layers) from **business logic**.
+
+Here is the secret of how Spring AOP works under the hood:
+
+1. When you put `@Transactional`, `@Cacheable`, or a custom `@Aspect` on a bean, **Spring does not hand callers your raw object**.
+2. Instead, Spring wraps your bean inside a **runtime Proxy** (using CGLIB subclassing or JDK dynamic proxies).
+3. When a controller calls `orderService.placeOrder(...)`, the **proxy intercepts the call first**, opens the transaction (or checks the cache), calls your real method, and commits or rolls back before returning.
+
+```java title="src/main/java/com/example/orders/AuditAspect.java" showLineNumbers {11-26}
+package com.example.orders;
+
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+@Aspect
+@Component
+public class AuditAspect {
+    private static final Logger log = LoggerFactory.getLogger(AuditAspect.class);
+
+    // Intercepts every public method inside @Service classes in com.example.orders
+    @Around("within(@org.springframework.stereotype.Service com.example.orders..*)")
+    public Object measureExecution(ProceedingJoinPoint joinPoint) throws Throwable {
+        long startNs = System.nanoTime();
+        try {
+            return joinPoint.proceed(); // Run the real target method
+        } finally {
+            long tookMs = (System.nanoTime() - startNs) / 1_000_000;
+            log.info("{} completed in {} ms", joinPoint.getSignature().toShortString(), tookMs);
+        }
+    }
+}
+```
+
+<Callout type="danger" title="The #1 Spring AOP Trap: Self-Invocation (this.method())">
+  Because AOP behavior lives on the **outer proxy**, calling another method inside the **same class** using `this.saveInvoice()` bypasses the proxy completely! If `saveInvoice()` is marked `@Transactional`, `@Async`, or `@Cacheable`, that annotation will silently do nothing during a `this.` call. Always place `@Transactional` / `@Async` methods on a separate injected bean so calls pass through Spring's proxy.
+</Callout>
+
+---
+
+## 3. Spring Boot Building Blocks: Automation & Production Readiness
+
+Now that you understand the Spring Core engine, let's inspect the five building blocks **Spring Boot** adds on top so you can go from zero to a production-ready service in minutes.
+
+### 3.1 `@SpringBootApplication` & Package Layout
+
+Every Spring Boot app starts with a single main class:
+
+```java title="src/main/java/com/example/Application.java" showLineNumbers {6-11}
+package com.example;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}
+```
+
+That single `@SpringBootApplication` annotation is actually a shortcut combining **three** key annotations:
+
+| Included Annotation | What It Tells Spring Boot |
+| --- | --- |
+| `@SpringBootConfiguration` | Marks this class as the app's primary `@Configuration` source |
+| `@EnableAutoConfiguration` | Tells Spring Boot to guess and wire default beans based on your classpath JARs |
+| `@ComponentScan` | Scans this package **and all sub-packages** for `@Component`, `@Service`, `@Repository`, `@RestController` |
+
+Notice that third rule: `@ComponentScan` only scans **from the main class's package downward**. Put `Application.java` in a top-level root package like `com.example`—and put features inside `com.example.orders`, `com.example.payments`, and `com.example.config`—so nothing gets missed at startup.
+
+---
+
+### 3.2 Spring Boot Starters (`spring-boot-starter-*`)
+
+Before Spring Boot, adding web + JSON + validation + logging to a Java project meant hunting down a dozen Maven dependencies and hoping their versions didn't clash at runtime.
+
+**Starters** solve this with curated, single-line **dependency packs**. When you add `spring-boot-starter-web`, Spring Boot automatically pulls in Spring Web MVC, Jackson (JSON serialization), Hibernate Validator wiring, SLF4J + Logback logging, and an embedded Tomcat server—all tested together against one Boot version.
+
+```xml title="pom.xml (Essential Spring Boot Starters)" showLineNumbers {1-21}
+<dependencies>
+    <!-- REST APIs, Jackson JSON, and embedded Tomcat -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- Bean Validation (@Valid, @NotBlank, @Positive) -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- Health checks, readiness probes, and Micrometer metrics -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+    <!-- JUnit 5, Mockito, AssertJ, and Spring TestContext -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
+```
+
+---
+
+### 3.3 Auto-Configuration & Conditional Beans
+
+**Auto-configuration** is the cleverest part of Spring Boot. Instead of hardcoding setup, Spring Boot inspects what libraries are on your classpath and registers default beans **only when conditions match**.
+
+For example, when `spring-boot-starter-web` is present:
+- `@ConditionalOnClass` sees Tomcat and `DispatcherServlet` on the classpath, so Boot starts an embedded HTTP server on port `8080`.
+- `@ConditionalOnClass` sees Jackson's `ObjectMapper`, so Boot configures JSON request/response conversion automatically.
+- `@ConditionalOnMissingBean` checks whether **you** already wrote your own custom `ObjectMapper` (or `DataSource`). If you did, **Spring Boot politely steps aside** and uses yours instead.
+
+You can even write your own `@AutoConfiguration` modules for internal company libraries using the exact same conditional annotations:
+
+```java title="src/main/java/com/example/telemetry/RequestTimerAutoConfiguration.java" showLineNumbers {8-18}
+package com.example.telemetry;
+
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+
+@AutoConfiguration
+@ConditionalOnProperty(prefix = "app.telemetry", name = "enabled", havingValue = "true", matchIfMissing = true)
+public class RequestTimerAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean // Backs off automatically if the app defines its own RequestTimer
+    public RequestTimer defaultRequestTimer() {
+        return new RequestTimer();
+    }
+}
+```
+
+<Callout type="tip" title="Inspect Every Auto-Configuration Decision with --debug">
+  Wondering why a default bean did or didn't load? Run your app with `--debug` (or set `debug=true` in `application.properties`). Spring Boot prints the **Conditions Evaluation Report**, listing every positive and negative match in plain text. And if you ever need to disable a specific default (like database setup in a stateless service), use `@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class })`.
+</Callout>
+
+---
+
+### 3.4 Externalized Configuration & Profiles (`@ConfigurationProperties`)
+
+Production apps should never hardcode database URLs, timeouts, or API keys in Java source files. Spring Boot reads configuration cleanly from multiple sources in a strict override order—where **environment variables override `application-{profile}.yml`**, which overrides `application.yml`.
+
+While `@Value("${app.payment.timeout-ms}")` works for a single flag, grouping related settings into a **validated Java `record` with `@ConfigurationProperties`** is cleaner, type-safe, and fails fast on startup if a required variable is missing:
+
+<MdxTabs items={["Type-Safe Config Record", "application.yml & Profile Override"]} defaultValue="Type-Safe Config Record">
+  <MdxTab value="Type-Safe Config Record">
+    With Java `record` + `@Validated` + `@ConfigurationProperties`, your config is immutable, auto-completed by your IDE, and checked before the server accepts a single request:
+
+    ```java title="src/main/java/com/example/config/PaymentProperties.java" showLineNumbers {8-15}
+    package com.example.config;
+
+    import jakarta.validation.constraints.NotBlank;
+    import jakarta.validation.constraints.Positive;
+    import java.time.Duration;
+    import org.springframework.boot.context.properties.ConfigurationProperties;
+    import org.springframework.validation.annotation.Validated;
+
+    @Validated
+    @ConfigurationProperties(prefix = "app.payment")
+    public record PaymentProperties(
+        @NotBlank String baseUrl,
+        @NotBlank String apiKey,
+        Duration timeout,
+        @Positive int maxRetries
+    ) {}
+    ```
+  </MdxTab>
+  <MdxTab value="application.yml & Profile Override">
+    Keep shared defaults in `application.yml`, sensitive credentials in environment variables, and environment-specific settings in `application-prod.yml` (activated via `SPRING_PROFILES_ACTIVE=prod`):
+
+    ```yaml title="src/main/resources/application.yml" showLineNumbers {1-14}
+    spring:
+      application:
+        name: orders-api
+
+    app:
+      payment:
+        base-url: https://sandbox.payments.example.com
+        api-key: ${PAYMENT_API_KEY:dev-local-key}
+        timeout: 3s
+        max-retries: 2
+
+    management:
+      endpoints:
+        web:
+          exposure:
+            include: health,info,metrics
+    ```
+  </MdxTab>
+</MdxTabs>
+
+And register `@ConfigurationPropertiesScan` on your main `Application` class (or `@EnableConfigurationProperties(PaymentProperties.class)`) so Spring Boot binds the record as a bean you can inject via constructor anywhere.
+
+---
+
+### 3.5 Embedded Web Server, MVC Request Flow & RFC 9457 Errors
+
+When an HTTP `POST /api/orders` request hits a Spring Boot web app, it follows a clean, predictable pipeline inside the embedded Tomcat server:
+
+1. **Servlet Filters / Security**: Inspect headers, CORS, auth tokens, and attach request/trace IDs.
+2. **`DispatcherServlet`** (Spring Web MVC's front controller): Looks up which controller method matches `POST /api/orders`.
+3. **Jackson + Bean Validation (`@Valid`)**: Converts JSON into an immutable Java `record` DTO and enforces constraints (`@NotBlank`, `@Positive`) *before* your controller code even runs.
+4. **Controller -> `@Service` (AOP Proxy)**: The controller stays thin and delegates to the service, where Spring's proxy manages transactions (`@Transactional`).
+5. **`@RestControllerAdvice`**: If validation fails or a business rule breaks, one global handler turns the exception into a consistent JSON response using **RFC 9457 `ProblemDetail`** (built straight into Spring Framework 6 / Spring Boot 3+).
+
+<MdxTabs items={["DTO & @RestController", "Global ProblemDetail Handler"]} defaultValue="DTO & @RestController">
+  <MdxTab value="DTO & @RestController">
+    Keep the controller focused strictly on HTTP boundaries—input validation, status codes, and delegating to `OrderService`:
+
+    ```java title="src/main/java/com/example/orders/OrderController.java" showLineNumbers {13-33}
+    package com.example.orders;
+
+    import jakarta.validation.Valid;
+    import jakarta.validation.constraints.NotBlank;
+    import jakarta.validation.constraints.Positive;
+    import org.springframework.http.HttpStatus;
+    import org.springframework.web.bind.annotation.*;
+
+    record CreateOrderRequest(
+        @NotBlank(message = "customerId is required") String customerId,
+        @Positive(message = "amountCents must be greater than zero") long amountCents
+    ) {}
+
+    @RestController
+    @RequestMapping("/api/orders")
+    public class OrderController {
+        private final OrderService orderService;
+
+        public OrderController(OrderService orderService) {
+            this.orderService = orderService;
+        }
+
+        @PostMapping
+        @ResponseStatus(HttpStatus.CREATED)
+        public Receipt createOrder(@Valid @RequestBody CreateOrderRequest request) {
+            return orderService.placeOrder(request.customerId(), request.amountCents());
+        }
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="Global ProblemDetail Handler">
+    Convert domain exceptions into standardized, client-friendly `application/problem+json` errors in one central place:
+
+    ```java title="src/main/java/com/example/errors/GlobalExceptionHandler.java" showLineNumbers {9-24}
+    package com.example.errors;
+
+    import java.net.URI;
+    import org.springframework.http.HttpStatus;
+    import org.springframework.http.ProblemDetail;
+    import org.springframework.web.bind.annotation.ExceptionHandler;
+    import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+    @RestControllerAdvice
+    public class GlobalExceptionHandler {
+
+        @ExceptionHandler(OrderNotFoundException.class)
+        public ProblemDetail handleOrderNotFound(OrderNotFoundException ex) {
+            ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage()
+            );
+            problem.setTitle("Order Not Found");
+            problem.setType(URI.create("https://api.example.com/errors/order-not-found"));
+            return problem;
+        }
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+---
+
+### 3.6 Spring Boot Actuator: Built-In Observability
+
+Running an API in production means answering questions like *"Is the app healthy?"*, *"Can it still reach PostgreSQL?"*, and *"How slow is `POST /api/orders` right now?"*
+
+Adding `spring-boot-starter-actuator` gives you production endpoints immediately:
+
+- **`GET /actuator/health`**: Combines disk, database, and custom health indicators—and integrates with Kubernetes `/actuator/health/liveness` and `/actuator/health/readiness` probes (`management.endpoint.health.probes.enabled=true`).
+- **`GET /actuator/metrics`**: Exposes JVM memory, Tomcat thread pool usage, database connection pool stats (HikariCP), and HTTP request timings powered by **Micrometer** (ready to export to Prometheus, Datadog, or OpenTelemetry).
+- **`GET /actuator/info`**: Publishes build version and Git commit SHA so you always know which release is deployed.
+
+<Callout type="warning" title="Expose Only What You Need in Production">
+  By default, Spring Boot keeps sensitive Actuator endpoints (`/env`, `/beans`, `/heapdump`) hidden over HTTP because they can expose environment metadata or memory contents. Stick to `health,info,metrics` (or `prometheus`), or isolate Actuator onto an internal port (`management.server.port=8081`) behind authentication.
+</Callout>
+
+---
+
+## 4. Putting Every Building Block Together: A Mental Checklist
+
+When designing a new Spring Boot service—or reviewing an existing codebase—walk through these five habits:
+
+<Steps>
+  <Step title="Organize packages under one root @SpringBootApplication">
+    Place your main class at the top package (`com.example`) and structure features cleanly underneath (`orders`, `payments`, `config`) so `@ComponentScan` discovers every bean predictably.
+  </Step>
+  <Step title="Use constructor injection and immutable beans">
+    Inject interfaces via constructors into `final` fields, keep singleton `@Service` and `@RestController` beans stateless, and use `@Configuration` + `@Bean` for external clients.
+  </Step>
+  <Step title="Respect AOP proxy boundaries">
+    Remember that `@Transactional`, `@Cacheable`, and `@Async` run through Spring proxies—keep those methods on separate beans instead of calling them via `this.method()`.
+  </Step>
+  <Step title="Bind settings with validated @ConfigurationProperties">
+    Group environment variables into typed Java `record` classes with `@Validated` so misconfigured deployments fail immediately at startup instead of mid-request.
+  </Step>
+  <Step title="Keep controllers thin and observability built in">
+    Validate inputs with `@Valid` at the HTTP boundary, map domain errors centrally to RFC 9457 `ProblemDetail`, and enable Actuator health probes and Micrometer metrics before shipping.
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/blog/scalable-nestjs-postgres-api-patterns"
+  title="Scalable Backend API Patterns: Boundaries, Transactions & Problem Details"
+  description="See how the same layered architecture, explicit transaction boundaries, and RFC 9457 error mapping apply in TypeScript/NestJS + PostgreSQL."
+/>
+
+<LinkCard
+  href="/blog/distributed-rate-limiting-nestjs-redis"
+  title="Distributed Rate Limiting with Redis & Atomic Lua Scripts"
+  description="Learn how Token Bucket rate limiting works across multiple backend instances using atomic Redis state."
+/>
