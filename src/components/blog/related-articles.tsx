@@ -58,7 +58,7 @@ export function RelatedArticles({
         </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((related) => {
           const orderedTags = [...related.tags].sort((a, b) => {
             const aMatch = currentTagSet.has(a.toLowerCase()) ? 1 : 0;
@@ -70,7 +70,7 @@ export function RelatedArticles({
             <Link
               key={related.slug}
               href={`/blog/${related.slug}`}
-              className="group flex h-full flex-col justify-between rounded-xl border border-border/75 bg-background/45 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:bg-background/75 hover:shadow-[0_14px_30px_-22px_color-mix(in_oklch,var(--cyber-primary)_45%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
+              className="group flex h-full min-w-0 flex-col justify-between rounded-xl border border-border/75 bg-background/45 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:bg-background/75 hover:shadow-[0_14px_30px_-22px_color-mix(in_oklch,var(--cyber-primary)_45%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4"
             >
               <div>
                 <BlogCover

@@ -315,7 +315,7 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
           {secondaryFeatured.length === 1 ? (
             <BlogCard post={secondaryFeatured[0]} variant="featured" />
           ) : secondaryFeatured.length > 1 ? (
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {secondaryFeatured.map((post) => (
                 <BlogCard key={post.slug} post={post} />
               ))}
@@ -362,7 +362,7 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
       {/* Article Grid */}
       {paginatedPosts.length > 0 ? (
         <div className="space-y-8">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {paginatedPosts.map((post) => (
               <BlogCard key={post.slug} post={post} />
             ))}

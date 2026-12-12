@@ -34,7 +34,7 @@ export async function BlogNotFoundView({
         className="pointer-events-none absolute inset-0 bg-dot-grid opacity-35 mask-[radial-gradient(ellipse_65%_55%_at_50%_40%,black,transparent)]"
       />
 
-      <div className="glass-panel relative w-full max-w-2xl overflow-hidden rounded-2xl border border-border/80 p-8 text-center sm:p-12">
+      <div className="glass-panel relative w-full max-w-2xl overflow-hidden rounded-2xl border border-border/80 px-5 py-8 text-center sm:p-12">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/60 to-transparent"
@@ -96,18 +96,18 @@ export async function BlogNotFoundView({
               </Link>
             </div>
 
-            <div className="mt-3 grid gap-2.5">
+            <div className="mt-3 grid grid-cols-1 gap-2.5">
               {recentPosts.map((post) => (
                 <Link
                   key={post.slug}
                   href={`/blog/${post.slug}`}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/35 px-4 py-3 transition-colors hover:border-primary/40 hover:bg-primary/10"
+                  className="group flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/35 px-4 py-3 transition-colors hover:border-primary/40 hover:bg-primary/10"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
                       {post.title}
                     </p>
-                    <div className="mt-0.5 flex items-center gap-2.5 font-mono text-[11px] text-muted-foreground">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-muted-foreground">
                       <span>{post.category}</span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">

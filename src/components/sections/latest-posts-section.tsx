@@ -60,9 +60,13 @@ export function LatestPostsSection({
 
         {/* Secondary Recent Articles Row */}
         {remainingPosts.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {remainingPosts.map((post, index) => (
-              <Reveal key={post.slug} delay={Math.min((index + 1) * 0.06, 0.24)}>
+              <Reveal
+                key={post.slug}
+                delay={Math.min((index + 1) * 0.06, 0.24)}
+                className="min-w-0"
+              >
                 <BlogCard post={post} />
               </Reveal>
             ))}

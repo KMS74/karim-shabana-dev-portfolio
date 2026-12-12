@@ -47,30 +47,30 @@ export function SeriesBanner({
         {entries.map((entry) => {
           const isCurrent = entry.slug === currentSlug;
           return (
-            <li key={entry.slug}>
+            <li key={entry.slug} className="min-w-0">
               {isCurrent ? (
-                <div className="flex items-center gap-2.5 rounded-xl bg-primary/12 px-3 py-2 text-sm font-semibold text-primary dark:text-accent-foreground">
+                <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-primary/12 px-3 py-2 text-sm font-semibold text-primary dark:text-accent-foreground">
                   <CheckCircle2 className="size-4 shrink-0" />
-                  <span className="font-mono text-xs opacity-75">
+                  <span className="shrink-0 font-mono text-xs opacity-75">
                     Part {entry.order}
                   </span>
-                  <span className="truncate">{entry.title}</span>
+                  <span className="min-w-0 flex-1 truncate">{entry.title}</span>
                 </div>
               ) : (
                 <Link
                   href={`/blog/${entry.slug}`}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors",
+                    "flex min-w-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors",
                     "hover:bg-muted/60 hover:text-foreground",
                   )}
                 >
                   <span className="flex size-4 shrink-0 items-center justify-center rounded-full border border-border/90 font-mono text-[10px]">
                     {entry.order}
                   </span>
-                  <span className="font-mono text-xs opacity-75">
+                  <span className="shrink-0 font-mono text-xs opacity-75">
                     Part {entry.order}
                   </span>
-                  <span className="truncate">{entry.title}</span>
+                  <span className="min-w-0 flex-1 truncate">{entry.title}</span>
                 </Link>
               )}
             </li>

@@ -25,17 +25,18 @@ export function BlogCard({
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className={cn("group block h-full focus-visible:outline-none", className)}
+      className={cn("group block h-full min-w-0 focus-visible:outline-none", className)}
     >
       <SpotlightCard
         className={cn(
-          "flex h-full flex-col justify-between p-5 transition-colors group-focus-visible:border-primary group-focus-visible:ring-2 group-focus-visible:ring-ring sm:p-6",
+          "flex h-full min-w-0 flex-col justify-between p-5 transition-colors group-focus-visible:border-primary group-focus-visible:ring-2 group-focus-visible:ring-ring sm:p-6",
           isFeatured &&
             "border-primary/25 p-5 sm:p-6 md:grid md:grid-cols-12 md:items-stretch md:gap-7",
         )}
       >
         <div
           className={cn(
+            "min-w-0",
             isFeatured ? "md:col-span-6" : "mb-4",
           )}
         >
@@ -57,7 +58,7 @@ export function BlogCard({
 
         <div
           className={cn(
-            "flex flex-1 flex-col justify-between space-y-5",
+            "flex min-w-0 flex-1 flex-col justify-between space-y-5",
             isFeatured && "mt-5 md:col-span-6 md:mt-0 md:py-1",
           )}
         >
@@ -106,7 +107,7 @@ export function BlogCard({
 
             <h3
               className={cn(
-                "font-heading font-bold tracking-tight text-foreground transition-colors group-hover:text-primary",
+                "wrap-break-word font-heading font-bold tracking-tight text-foreground transition-colors group-hover:text-primary",
                 isFeatured
                   ? "text-2xl leading-tight sm:text-[28px]"
                   : "text-lg sm:text-xl",

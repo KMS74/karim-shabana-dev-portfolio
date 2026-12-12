@@ -62,7 +62,7 @@ function TagArchiveSkeleton() {
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <Skeleton className="h-6 w-48 rounded-lg" />
       <Skeleton className="h-24 w-full max-w-2xl rounded-2xl" />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Skeleton className="h-80 rounded-2xl" />
         <Skeleton className="h-80 rounded-2xl" />
       </div>
@@ -146,7 +146,7 @@ async function TagArchiveContent({ params }: TagArchivePageProps) {
         />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {result.posts.map((post) => (
           <BlogCard key={post.slug} post={post} />
         ))}
