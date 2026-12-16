@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="600" fill="url(#bg)"/>
+  <text x="56" y="54" fill="#c084fc" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">ENGINEERING WORKFLOW · CODE REVIEW PRIORITY PYRAMID</text>
+  <text x="56" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">What Reviewers Check First — From High-Risk Bugs to Automated Style</text>
+
+  <!-- Left: 5 Priority Tiers -->
+  <!-- Tier 1 -->
+  <rect x="56" y="124" width="674" height="76" rx="14" fill="#231422" stroke="#f87171" stroke-width="1.8"/>
+  <text x="78" y="152" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="12" font-weight="700">TIER 1 · HIGHEST HUMAN FOCUS</text>
+  <text x="360" y="152" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Correctness, Security &amp; Data Integrity</text>
+  <text x="78" y="180" fill="#fecaca" font-family="ui-monospace, monospace" font-size="12">Auth &amp; IDOR checks · Input validation · Transactions · Concurrency races</text>
+
+  <!-- Tier 2 -->
+  <rect x="56" y="212" width="674" height="76" rx="14" fill="#1a1533" stroke="#c084fc" stroke-width="1.8"/>
+  <text x="78" y="240" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">TIER 2 · DESIGN IMPACT</text>
+  <text x="360" y="240" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Architecture, Boundaries &amp; API Contracts</text>
+  <text x="78" y="268" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">Module coupling · Breaking schema/DTO changes · N+1 queries · Scaling limits</text>
+
+  <!-- Tier 3 -->
+  <rect x="56" y="300" width="674" height="76" rx="14" fill="#121c33" stroke="#22d3ee" stroke-width="1.8"/>
+  <text x="78" y="328" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="12" font-weight="700">TIER 3 · RELIABILITY</text>
+  <text x="360" y="328" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Tests, Edge Cases &amp; Failure Modes</text>
+  <text x="78" y="356" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">Meaningful assertions · Null/empty bounds · Network timeouts · Clear errors</text>
+
+  <!-- Tier 4 -->
+  <rect x="56" y="388" width="674" height="76" rx="14" fill="#0d2320" stroke="#34d399" stroke-width="1.8"/>
+  <text x="78" y="416" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="12" font-weight="700">TIER 4 · MAINTAINABILITY</text>
+  <text x="360" y="416" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Readability, Naming &amp; Complexity</text>
+  <text x="78" y="444" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="12">Shallow nesting · Clear function names · "Why" comments · Dead code removal</text>
+
+  <!-- Tier 5 -->
+  <rect x="56" y="476" width="674" height="76" rx="14" fill="#141726" stroke="#475569" stroke-dasharray="6 4" stroke-width="1.5"/>
+  <text x="78" y="504" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12" font-weight="700">TIER 5 · AUTOMATED IN CI (NOT FOR HUMANS)</text>
+  <text x="78" y="532" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12">Formatting, import sorting, semicolons, lint rules -&gt; Prettier / ESLint / CI</text>
+
+  <!-- Right: Healthy PR Lifecycle -->
+  <rect x="758" y="124" width="386" height="428" rx="20" fill="#12162d" stroke="#6366f1" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="782" y="158" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">HEALTHY PR LIFECYCLE</text>
+  <text x="782" y="184" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Fast Feedback Without Gatekeeping</text>
+
+  <rect x="782" y="204" width="338" height="66" rx="12" fill="#181c3a" stroke="#6366f1" stroke-opacity="0.45"/>
+  <text x="800" y="229" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="12" font-weight="700">1. AUTHOR SELF-REVIEW</text>
+  <text x="800" y="252" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">Keep diff small + explain Why &amp; Testing</text>
+
+  <path d="M 951 272 L 951 288" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <rect x="782" y="292" width="338" height="66" rx="12" fill="#181c3a" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="800" y="317" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="12" font-weight="700">2. AUTOMATED CI CHECKS</text>
+  <text x="800" y="340" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">Lint, types, and unit tests pass first</text>
+
+  <path d="M 951 360 L 951 376" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <rect x="782" y="380" width="338" height="66" rx="12" fill="#181c3a" stroke="#c084fc" stroke-opacity="0.5"/>
+  <text x="800" y="405" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">3. FOCUSED PEER REVIEW</text>
+  <text x="800" y="428" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">Inspect Tiers 1-4; label blockers vs nits</text>
+
+  <path d="M 951 448 L 951 464" stroke="#34d399" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+
+  <rect x="782" y="468" width="338" height="66" rx="12" fill="#0d2320" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="800" y="493" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="12" font-weight="700">4. APPROVE NET-POSITIVE CODE</text>
+  <text x="800" y="516" fill="#d1fae5" font-family="system-ui, sans-serif" font-size="13">Ship when code health improves overall</text>
+</svg>

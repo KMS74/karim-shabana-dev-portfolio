@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="580" fill="url(#bg)"/>
+  <text x="56" y="54" fill="#34d399" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">TIMEZONE-SAFE DATES · UTC STORAGE &amp; HYDRATION-SAFE RENDERING</text>
+  <text x="56" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Store UTC + IANA Timezone Once, Format Safely Everywhere</text>
+
+  <!-- Left: Source of Truth (Database) -->
+  <rect x="56" y="132" width="340" height="328" rx="20" fill="#12162d" stroke="#818cf8" stroke-opacity="0.7" stroke-width="2"/>
+  <rect x="78" y="154" width="168" height="24" rx="6" fill="#6366f1" fill-opacity="0.22"/>
+  <text x="90" y="170" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">DATABASE RECORD</text>
+  <text x="78" y="206" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Single Source of Truth</text>
+
+  <rect x="78" y="226" width="296" height="68" rx="12" fill="#171c38" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="96" y="252" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="12" font-weight="700">startsAtUtc</text>
+  <text x="96" y="276" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12.5">"2026-11-20T17:00:00Z"</text>
+
+  <rect x="78" y="308" width="296" height="68" rx="12" fill="#171c38" stroke="#34d399" stroke-opacity="0.45"/>
+  <text x="96" y="334" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="12" font-weight="700">eventTimeZone (IANA)</text>
+  <text x="96" y="358" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="12.5">"Africa/Cairo"</text>
+
+  <text x="78" y="410" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="11.5">Avoid storing "+02:00" offsets</text>
+  <text x="78" y="432" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12.5">IANA names handle DST rules automatically.</text>
+
+  <!-- Branching Arrows -->
+  <path d="M 400 245 L 456 212" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrowEmerald)"/>
+  <path d="M 400 345 L 456 378" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+  <!-- Right Top: Path A (Venue Timezone - SSR Safe) -->
+  <rect x="462" y="132" width="682" height="154" rx="18" fill="#0d2320" stroke="#34d399" stroke-opacity="0.75" stroke-width="2"/>
+  <rect x="484" y="150" width="244" height="24" rx="6" fill="#34d399" fill-opacity="0.2"/>
+  <text x="496" y="166" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">PATH A · VENUE TIMEZONE (SSR-SAFE)</text>
+  <text x="484" y="198" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Server &amp; Client Pass the Same Explicit timeZone</text>
+  <text x="484" y="224" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="12">Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" })</text>
+  <text x="484" y="252" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="12">Server HTML === Client HTML  -&gt;  "Nov 20, 2026, 7:00 PM (Africa/Cairo)"  ·  0 Hydration Warnings</text>
+
+  <!-- Right Bottom: Path B (Viewer Local Time - Client Upgrade) -->
+  <rect x="462" y="306" width="682" height="154" rx="18" fill="#121c33" stroke="#22d3ee" stroke-opacity="0.7" stroke-width="2"/>
+  <rect x="484" y="324" width="270" height="24" rx="6" fill="#22d3ee" fill-opacity="0.18"/>
+  <text x="496" y="340" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">PATH B · VIEWER LOCAL TIME (CLIENT)</text>
+  <text x="484" y="372" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Render UTC First, Upgrade After Mount in useEffect</text>
+  <text x="484" y="398" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">1. SSR renders deterministic UTC fallback   -&gt;   2. useEffect reads resolvedOptions().timeZone</text>
+  <text x="484" y="426" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="12">Viewer in Berlin sees "6:00 PM" · Viewer in Cairo sees "7:00 PM" · No hydration mismatch</text>
+
+  <!-- Bottom Summary Banner -->
+  <rect x="56" y="484" width="1088" height="64" rx="14" fill="#151934" stroke="#334155" stroke-width="1.5"/>
+  <text x="80" y="510" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">ZERO-DEPENDENCY TIP</text>
+  <text x="80" y="532" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14.5">Native Intl.DateTimeFormat (or next-intl's useFormatter) handles locales, Arabic numerals, and DST with zero extra bundle size.</text>
+</svg>

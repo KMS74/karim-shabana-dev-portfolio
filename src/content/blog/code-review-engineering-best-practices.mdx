@@ -1,0 +1,500 @@
+---
+title: "Code Review Engineering Best Practices: From PR Hygiene to Real-Life Walkthroughs"
+description: "Learn how high-performing teams run fast, kind, high-signal code reviews—covering the review priority pyramid, small PR habits, Conventional Comments, and three real-life pull request walkthroughs."
+publishedAt: "2026-12-12"
+category: "Engineering"
+tags: ["Code Review", "Engineering", "Architecture", "System Design", "TypeScript"]
+featured: false
+draft: false
+coverGradient: "aurora"
+coverImage: "/blog/covers/code-review-engineering-best-practices.jpg"
+coverAlt: "Two frosted-glass pull request diff slabs passing through an isometric prism scanner that resolves a flaw into a verified emerald checkmark before merging"
+references:
+  - title: "Google Engineering Practices — How to Do a Code Review"
+    url: "https://google.github.io/eng-practices/review/reviewer/"
+    source: "google.github.io"
+    description: "Canonical engineering guide on what reviewers should inspect, review speed, and approving net-positive changes."
+  - title: "Google Engineering Practices — The CL Author's Guide"
+    url: "https://google.github.io/eng-practices/review/developer/"
+    source: "google.github.io"
+    description: "Practical habits for keeping pull requests small, writing clear descriptions, and responding cleanly to feedback."
+  - title: "Conventional Comments"
+    url: "https://conventionalcomments.org/"
+    source: "conventionalcomments.org"
+    description: "Lightweight comment labels (issue, suggestion, question, nitpick, praise) that remove ambiguity in peer reviews."
+---
+
+Code review is one of the highest-leverage habits in software engineering—yet many teams treat it like either a **rubber stamp** (*"LGTM!"* after 10 seconds) or a **gatekeeping battle** over personal style preferences.
+
+Great code reviews do three practical things:
+
+1. **Catch expensive bugs before production**: Security holes, race conditions, broken migrations, and missing edge cases.
+2. **Protect long-term design**: Keep module boundaries clean and prevent quick shortcuts from turning into permanent tech debt.
+3. **Spread knowledge across the team**: So no single engineer becomes a bottleneck who is the only person who understands billing or auth.
+
+Here is a practical engineering playbook covering **how to open great pull requests**, **what to check first when reviewing**, **how to write clear feedback**, and **three real-life PR walkthroughs** line by line.
+
+<Figure
+  src="/blog/diagrams/code-review-priority-pyramid.svg"
+  alt="Code Review Priority Pyramid and Healthy PR Lifecycle"
+  caption="Let automated CI catch formatting and lint rules so human reviewers can focus on correctness, security, architecture, tests, and clarity."
+/>
+
+---
+
+## 1. Review by Priority, Not Line Order
+
+A common mistake when opening a pull request is reading line 1 to line 300 like a compiler—commenting on variable names and blank lines before asking *"Wait, does this design even make sense?"*
+
+Instead, inspect every PR from **highest risk down to lowest risk**:
+
+1. **Correctness, Security & Data Integrity**: Are inputs validated? Could user A access user B's records (IDOR)? Can concurrent requests cause double charges or corrupt state?
+2. **Architecture, Boundaries & Contracts**: Does this change introduce tight coupling, N+1 database queries, or breaking API/schema changes?
+3. **Tests & Failure Modes**: Do tests verify real behavior and failure paths (timeouts, empty states, permissions), or just mock everything?
+4. **Clarity & Maintainability**: Is the control flow easy to follow? Are names descriptive? Do comments explain *why*, not *what*?
+5. **Formatting & Syntax (Zero Human Time)**: Let ESLint, Prettier, TypeScript, Spotless, and CI handle indentation, import order, and semicolons automatically.
+
+<Callout type="info" title="Approve net-positive PRs instead of chasing perfection">
+  As Google's engineering practices emphasize, the goal of code review is **continuous improvement, not perfection**. If a PR clearly improves code health, has no correctness or security flaws, and leaves only minor optional polish, approve it with non-blocking notes so your teammate can keep shipping.
+</Callout>
+
+---
+
+## 2. Author Habits: Win Half the Review Before Opening the PR
+
+A slow or painful code review is usually caused *before* the reviewer even opens GitHub. Great PR authors treat the reviewer's attention as a scarce resource.
+
+<Figure
+  src="/blog/diagrams/code-review-pr-size-and-feedback.svg"
+  alt="PR Size vs Review Quality and Conventional Comments Framework"
+  caption="Small, focused PRs (50–300 lines) uncover real bugs quickly, while Conventional Comments clarify whether feedback blocks merging."
+/>
+
+### Keep Pull Requests Small & Single-Purpose
+
+There is a classic engineering truth: **a 10-line PR gets 10 thoughtful comments; a 1,500-line PR gets "Looks good!"** Humans cannot hold 40 changed files in working memory.
+
+- **Target 50–300 lines of meaningful diff** whenever possible (generated lockfiles or snapshots excluded).
+- **Separate refactors from behavior changes**: Rename or reorganize files in PR #1 (easy 5-minute review), then add the new feature logic in PR #2.
+- **Stack PRs for large features**: Split a big ticket into `PR 1: DB migration + types` -> `PR 2: Backend API + tests` -> `PR 3: Frontend UI`.
+
+### Self-Review and Clear CI First
+
+Before tagging a teammate:
+1. Open the **Files changed** tab yourself and read your own diff from top to bottom. Delete leftover `console.log` statements, unused imports, and accidental edits.
+2. Wait for **lint, typecheck, and tests to turn green** in CI. Never ask a human to review a failing build.
+3. Leave **preemptive context comments** on any tricky 10-line block (*"Using a raw SQL tuple comparison here because Prisma doesn't support multi-column keyset pagination natively"*).
+
+<MdxTabs items={["Weak PR Description", "High-Signal PR Description"]} defaultValue="High-Signal PR Description">
+  <MdxTab value="Weak PR Description">
+    This forces reviewers to reverse-engineer your intent from raw code diffs:
+
+    ```markdown title="Pull Request #412 — Avoid This" showLineNumbers {1-4}
+    ## Changes
+    Fixed checkout bug and updated some order types.
+
+    Closes #389
+    ```
+  </MdxTab>
+  <MdxTab value="High-Signal PR Description">
+    A two-minute summary saves reviewers 20 minutes of guesswork:
+
+    ```markdown title="Pull Request #412 — High-Signal Template" showLineNumbers {1-18}
+    ## Why
+    Double-tapping "Cancel Order" triggered two parallel refund calls when requests
+    arrived within the same 50ms window (#389).
+
+    ## What Changed
+    - Added ownership check (`userId`) before cancelling an order.
+    - Converted check-then-update into an atomic `UPDATE ... WHERE status = 'PAID'`
+      inside a single transaction.
+    - Added concurrency test simulating two simultaneous cancel requests.
+
+    ## How Verified
+    - `pnpm test orders.cancel.spec.ts` (all 6 cases passing)
+    - Verified 403 / 409 responses manually against local Postgres
+
+    ## Risk & Rollback
+    No schema migration; single-service deploy, safe to revert directly.
+    ```
+  </MdxTab>
+</MdxTabs>
+
+---
+
+## 3. Giving Actionable, Respectful Feedback (Conventional Comments)
+
+Written code review comments have no facial expression or tone of voice. A rushed *"Why did you write it this way?"* can easily sound hostile when you simply meant *"I'm curious about this tradeoff."*
+
+Three simple habits keep reviews crisp, kind, and unambiguous:
+
+1. **Critique the code, never the person**: Say *"This loop fires one query per item"* instead of *"You created an N+1 bug."*
+2. **Label your intent with Conventional Comments**: Prefix comments with `issue (blocking):`, `suggestion:`, `question:`, `nitpick (non-blocking):`, or `praise:` so the author immediately knows what **must** change vs. what is optional.
+3. **Explain *why* and offer an example**: Don't just say *"This is messy."* Explain the concrete risk (*"Without an abort signal, a slow older search response can overwrite newer typing"*) and paste a 4-line alternative.
+
+| Prefix | Blocks Merge? | Example Comment |
+| --- | --- | --- |
+| `issue (blocking):` | **Yes** | `issue (blocking): This query fetches the order by id without checking userId, allowing any logged-in user to cancel someone else's order.` |
+| `suggestion:` | Usually No | `suggestion: Extracting buildProblemDetail() removes duplication across these three handlers—see snippet below.` |
+| `question:` | Clarify | `question: What should happen if the webhook endpoint times out—should this job retry or dead-letter?` |
+| `nitpick (non-blocking):` | **No** | `nitpick: Rename d to durationMs for readability. Feel free to merge as-is if you prefer!` |
+| `praise:` | **No** | `praise: Really clean keyset cursor helper and great coverage on the boundary timestamps!` |
+
+---
+
+## 4. Real-Life PR Walkthroughs (Spot the Bugs, Read the Comments, See the Fix)
+
+Theory clicks fastest when you inspect real pull request diffs. Below are three realistic PRs across backend security/concurrency, React frontend state/accessibility, and resilience/testing.
+
+### Real-Life PR #1: Order Cancellation Endpoint (Security & Race Condition)
+
+An engineer opens a PR adding `POST /api/orders/:id/cancel` in TypeScript. At first glance, the code looks short and clean—until you review Tier 1 (Security & Concurrency).
+
+<MdxTabs items={["1. PR Diff (Before)", "2. Reviewer Comments", "3. Updated PR (After)"]} defaultValue="1. PR Diff (Before)">
+  <MdxTab value="1. PR Diff (Before)">
+    Spot the four hidden production issues in this 25-line controller/service snippet:
+
+    ```ts title="src/orders/cancel-order.ts (Initial PR)" showLineNumbers {1-24}
+    export async function cancelOrder(req: AuthRequest, res: Response) {
+      try {
+        const order = await db.order.findUnique({
+          where: { id: req.params.id },
+        });
+
+        if (!order) {
+          return res.status(404).json({ error: "Order not found" });
+        }
+
+        if (order.status !== "PAID") {
+          return res.status(400).json({ error: "Only paid orders can be cancelled" });
+        }
+
+        await paymentClient.refund(order.chargeId);
+
+        const updated = await db.order.update({
+          where: { id: order.id },
+          data: { status: "CANCELLED" },
+        });
+
+        return res.json(updated);
+      } catch (err: any) {
+        return res.status(500).json({ error: err.message });
+      }
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="2. Reviewer Comments">
+    Notice how each comment targets a real risk, uses a clear label, and explains *why*:
+
+    1. **`issue (blocking): Missing ownership check (IDOR)`** (Line 3)
+       *"`findUnique` looks up the order solely by `req.params.id` without checking `userId === req.user.id`. Any authenticated customer who guesses another order ID can cancel and refund someone else's order."*
+    2. **`issue (blocking): Race condition on concurrent cancels`** (Lines 11–20)
+       *"If a user double-clicks Cancel, both requests can read `status === "PAID"` at the same millisecond and call `paymentClient.refund()` twice before either updates the DB. Guard this with an atomic conditional update (`WHERE id = ... AND status = 'PAID'`) or a DB transaction + idempotency key before calling Stripe."*
+    3. **`issue (blocking): Raw exception leaked to client`** (Line 24)
+       *"Returning `err.message` on `500` can expose database table names or downstream API keys. Log the full error server-side with `requestId` and return a generic `ProblemDetail` payload."*
+    4. **`suggestion: Return an explicit DTO instead of raw DB row`** (Line 22)
+       *"`updated` exposes internal columns (`chargeId`, `internalNotes`). Map to `{ id, status, cancelledAt }` so new DB columns never leak accidentally."*
+  </MdxTab>
+  <MdxTab value="3. Updated PR (After)">
+    Every blocking flaw fixed cleanly—atomic state transition first, ownership enforced, safe error boundary, explicit DTO:
+
+    ```ts title="src/orders/cancel-order.ts (After Review)" showLineNumbers {5-28}
+    export async function cancelOrder(req: AuthRequest, res: Response) {
+      try {
+        // 1. Atomically claim transition ONLY if owned by caller AND still PAID
+        const claimed = await db.$transaction(async (tx) => {
+          const result = await tx.order.updateMany({
+            where: {
+              id: req.params.id,
+              userId: req.user.id,
+              status: "PAID",
+            },
+            data: { status: "CANCELLING" },
+          });
+
+          if (result.count === 0) return null;
+          return tx.order.findUniqueOrThrow({ where: { id: req.params.id } });
+        });
+
+        if (!claimed) {
+          return res.status(409).json({
+            title: "Cannot cancel order",
+            status: 409,
+            detail: "Order does not exist for this user or is no longer in PAID state.",
+          });
+        }
+
+        // 2. Pass deterministic idempotency key so retries never double-refund
+        await paymentClient.refund(claimed.chargeId, {
+          idempotencyKey: `refund:${claimed.id}`,
+        });
+
+        const finalOrder = await db.order.update({
+          where: { id: claimed.id },
+          data: { status: "CANCELLED", cancelledAt: new Date() },
+        });
+
+        return res.status(200).json({
+          id: finalOrder.id,
+          status: finalOrder.status,
+          cancelledAt: finalOrder.cancelledAt,
+        });
+      } catch (err) {
+        logger.error({ err, requestId: req.id, orderId: req.params.id }, "Order cancel failed");
+        return res.status(500).json({
+          title: "Internal Server Error",
+          status: 500,
+          requestId: req.id,
+        });
+      }
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+---
+
+### Real-Life PR #2: React Search Picker (Async Race Condition & Accessibility)
+
+Now let's review a frontend PR adding a live teammate picker component. Everything compiles cleanly in TypeScript—yet three subtle UX and accessibility bugs hide inside.
+
+<MdxTabs items={["1. PR Diff (Before)", "2. Reviewer Comments", "3. Updated PR (After)"]} defaultValue="1. PR Diff (Before)">
+  <MdxTab value="1. PR Diff (Before)">
+    Look closely at the `useEffect`, state duplication, and clickable element:
+
+    ```tsx title="src/components/UserPicker.tsx (Initial PR)" showLineNumbers {1-32}
+    export function UserPicker({ onSelect }: { onSelect: (id: string) => void }) {
+      const [query, setQuery] = useState("");
+      const [users, setUsers] = useState<{ id: string; name: string }[]>([]);
+      const [count, setCount] = useState(0);
+
+      useEffect(() => {
+        if (!query.trim()) {
+          setUsers([]);
+          return;
+        }
+
+        fetch(`/api/users?q=${query}`)
+          .then((r) => r.json())
+          .then((data) => setUsers(data));
+      }, [query]);
+
+      useEffect(() => {
+        setCount(users.length);
+      }, [users]);
+
+      return (
+        <div>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} />
+          <p>{count} results</p>
+          <ul>
+            {users.map((u) => (
+              <li key={u.id}>
+                <div onClick={() => onSelect(u.id)}>{u.name}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="2. Reviewer Comments">
+    Here is crisp, helpful feedback that teaches patterns instead of just nitpicking:
+
+    1. **`issue (blocking): Stale fetch race condition & unencoded query`** (Lines 12–14)
+       *"If a user types `"ka"` then `"karim"` quickly, and the `"ka"` request resolves slower than `"karim"`, the older response overwrites the newer list. Pass an `AbortController` signal in `useEffect` cleanup and wrap `query` with `encodeURIComponent(query.trim())`."*
+    2. **`issue (blocking): Inaccessible clickable <div>`** (Line 27)
+       *"Keyboard and screen-reader users cannot focus or trigger `<div onClick>`. Swap this for a native `<button type="button">` so `Tab`, `Enter`, and `Space` work automatically."*
+    3. **`suggestion: Remove derived state for count`** (Lines 4, 17–19)
+       *"`count` is derived straight from `users.length`. Computing `const count = users.length;` directly during render removes an extra `useEffect` and double render."*
+    4. **`nitpick (non-blocking): Add an aria-label or <label> to the search input`** (Line 23)
+       *"Screen readers need a clear label on `<input>` (e.g., `aria-label="Search teammates"`)."*
+  </MdxTab>
+  <MdxTab value="3. Updated PR (After)">
+    Race-safe, keyboard-accessible, and half the complexity:
+
+    ```tsx title="src/components/UserPicker.tsx (After Review)" showLineNumbers {5-39}
+    export function UserPicker({ onSelect }: { onSelect: (id: string) => void }) {
+      const [query, setQuery] = useState("");
+      const [users, setUsers] = useState<{ id: string; name: string }[]>([]);
+
+      useEffect(() => {
+        const trimmed = query.trim();
+        if (!trimmed) {
+          setUsers([]);
+          return;
+        }
+
+        const controller = new AbortController();
+
+        fetch(`/api/users?q=${encodeURIComponent(trimmed)}`, {
+          signal: controller.signal,
+        })
+          .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+          .then((data) => setUsers(data))
+          .catch((err) => {
+            if (err?.name !== "AbortError") {
+              setUsers([]);
+            }
+          });
+
+        return () => controller.abort();
+      }, [query]);
+
+      return (
+        <div>
+          <input
+            type="search"
+            aria-label="Search teammates"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <p>{users.length} results</p>
+          <ul>
+            {users.map((u) => (
+              <li key={u.id}>
+                <button type="button" onClick={() => onSelect(u.id)}>
+                  {u.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+---
+
+### Real-Life PR #3: Webhook Delivery & Weak Unit Tests
+
+Sometimes the bug is not in the happy path—it is **silent failure handling** paired with **tests that look green while verifying nothing**.
+
+<MdxTabs items={["1. PR Diff (Before)", "2. Reviewer Comments", "3. Updated PR (After)"]} defaultValue="1. PR Diff (Before)">
+  <MdxTab value="1. PR Diff (Before)">
+    Look at what happens when the partner's server hangs or returns `500`, and look at what the test actually checks:
+
+    ```ts title="src/webhooks/send-webhook.ts & send-webhook.test.ts" showLineNumbers {1-24}
+    // send-webhook.ts
+    export async function sendWebhook(url: string, event: unknown) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(event),
+        });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    // send-webhook.test.ts
+    it("sends webhook", async () => {
+      const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+      vi.stubGlobal("fetch", fetchMock);
+
+      await sendWebhook("https://hooks.example.com/events", { id: "evt_1" });
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    ```
+  </MdxTab>
+  <MdxTab value="2. Reviewer Comments">
+    Reviewing tests carefully saves hours of future outage debugging:
+
+    1. **`issue (blocking): Missing HTTP timeout can hang worker pool`** (Line 3)
+       *"Without `signal: AbortSignal.timeout(5000)`, a hung partner endpoint can hold the socket open for minutes and starve our background workers."*
+    2. **`issue (blocking): Silent catch hides failure reason from retries`** (Lines 9–11)
+       *"Returning `false` for both a `400 Bad Request` (permanent) and a network timeout (retryable) prevents our job queue from deciding whether to retry—and logs zero error details."*
+    3. **`suggestion: Strengthen test assertions & cover failure paths`** (Lines 15–22)
+       *"`expect(fetchMock).toHaveBeenCalled()` passes even if we send an empty body or `GET` instead of `POST`. Assert the method, headers, serialized JSON body, and verify non-2xx / timeout error handling."*
+  </MdxTab>
+  <MdxTab value="3. Updated PR (After)">
+    Clear timeout, typed delivery outcome, structured error context, and meaningful test assertions:
+
+    ```ts title="src/webhooks/send-webhook.ts & send-webhook.test.ts (After Review)" showLineNumbers {1-32}
+    export type WebhookResult =
+      | { ok: true; status: number }
+      | { ok: false; retryable: boolean; reason: string };
+
+    export async function sendWebhook(url: string, event: unknown): Promise<WebhookResult> {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(event),
+          signal: AbortSignal.timeout(5000),
+        });
+
+        if (res.ok) return { ok: true, status: res.status };
+
+        const retryable = res.status === 429 || res.status >= 500;
+        return { ok: false, retryable, reason: `HTTP ${res.status}` };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Network error";
+        return { ok: false, retryable: true, reason: message };
+      }
+    }
+
+    // In send-webhook.test.ts: assert contract + retry classification
+    // 1. Verify POST method, JSON body, and timeout signal passed to fetch
+    // 2. Verify HTTP 503 -> { ok: false, retryable: true }
+    // 3. Verify HTTP 400 -> { ok: false, retryable: false }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+---
+
+## 5. Handling Disagreements & Keeping Reviews Fast
+
+Even on healthy teams, two senior engineers will occasionally disagree on an abstraction or naming choice. Use three simple tie-breakers so PRs never stall for days:
+
+- **Distinguish one-way doors from two-way doors**: Fight carefully over public API routes, database column names, and security invariants (hard to reverse). For internal helper names or minor style choices (easy to change later), **defer to the author**.
+- **Follow the 3-reply rule**: If a PR comment thread reaches 3 back-and-forth replies without resolution, stop typing—hop on a **5-minute call or screen share**, agree on the solution, and summarize the decision in one comment.
+- **Treat PR turnaround as a team SLA**: A PR waiting 48 hours forces context-switching and merge conflicts. Aim to start first reviews within **a few business hours** (or at natural breakpoints like morning standup and after lunch).
+
+---
+
+## 6. Quick Author & Reviewer Checklists
+
+Keep these five habits on your team's radar for every pull request:
+
+<Steps>
+  <Step title="Keep PRs under ~300 lines and self-review first">
+    Split big tasks into stacked PRs, separate pure refactors from feature logic, wait for green CI checks, and audit your own diff before tagging teammates.
+  </Step>
+  <Step title="Write a 3-part PR summary (Why, What, How Tested)">
+    Explain the problem, highlight tricky tradeoffs or security-sensitive areas, and state exactly which unit/integration checks passed.
+  </Step>
+  <Step title="Review from the top of the Priority Pyramid down">
+    Inspect security, auth, concurrency, and data integrity first; architecture and tests second; readability third—and let CI handle formatting.
+  </Step>
+  <Step title="Label feedback clearly with Conventional Comments">
+    Tag comments with `issue (blocking):`, `suggestion:`, `question:`, `nitpick:`, or `praise:`, explain *why*, and provide a short code example.
+  </Step>
+  <Step title="Approve net-positive PRs and unblock peers quickly">
+    Prioritize unblocking open PRs within hours, move stalled debates to a 5-minute pairing call, and approve improvements without demanding perfection.
+  </Step>
+</Steps>
+
+<LinkCard
+  href="/blog/rest-api-design-best-practices-guide"
+  title="REST API Design & Best Practices: A Practical Guide for Production APIs"
+  description="Review API endpoints with confidence—check HTTP status codes, RFC 9457 errors, pagination, and idempotency keys."
+/>
+
+<LinkCard
+  href="/blog/react-best-practices-production-guide"
+  title="React Best Practices: High-Impact Patterns for Fast, Clean Apps"
+  description="Spot React performance waterfalls, derived state bugs, and unnecessary useEffects quickly during frontend PR reviews."
+/>
+
+<LinkCard
+  href="/blog/scalable-nestjs-postgres-api-patterns"
+  title="Scalable NestJS & PostgreSQL API Patterns for Production Teams"
+  description="Catch module boundary leaks, missing DB constraints, and non-atomic writes before they hit production."
+/>

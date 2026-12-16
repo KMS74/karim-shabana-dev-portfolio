@@ -224,39 +224,7 @@ export function CommandPalette({ posts = [] }: CommandPaletteProps) {
                 </CommandItem>
               );
             })}
-            <CommandItem
-              value="navigate blog engineering articles writing"
-              onSelect={() => openRoute("/blog")}
-            >
-              <BookOpen className="text-primary" />
-              <span>Blog &amp; Engineering Articles</span>
-              <CommandShortcut>G B</CommandShortcut>
-            </CommandItem>
           </CommandGroup>
-
-          {posts.length > 0 ? (
-            <>
-              <CommandSeparator />
-
-              <CommandGroup heading="Blog Articles">
-                {posts.map((post) => (
-                  <CommandItem
-                    key={post.slug}
-                    value={`blog ${post.title} ${post.category} ${post.tags.join(" ")}`}
-                    onSelect={() => openRoute(`/blog/${post.slug}`)}
-                  >
-                    <BookOpen className="text-cyber-cyan" />
-                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                      <span className="truncate font-medium">{post.title}</span>
-                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                        {post.readingTime}
-                      </span>
-                    </div>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </>
-          ) : null}
 
           <CommandSeparator />
 

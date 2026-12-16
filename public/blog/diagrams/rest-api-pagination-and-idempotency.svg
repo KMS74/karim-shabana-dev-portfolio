@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="580" fill="url(#bg)"/>
+  <text x="56" y="54" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">PRODUCTION RELIABILITY · PAGINATION &amp; RETRY SAFETY</text>
+  <text x="56" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Cursor Pagination Stability vs. Offset Drift &amp; Idempotent Retries</text>
+
+  <!-- Left Panel: Cursor vs Offset Pagination -->
+  <rect x="56" y="124" width="532" height="416" rx="20" fill="#12162d" stroke="#22d3ee" stroke-opacity="0.65" stroke-width="2"/>
+  <text x="80" y="158" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">PATTERN 1 · CURSOR PAGINATION</text>
+  <text x="80" y="186" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Avoid Duplicate or Skipped Rows on Live Feeds</text>
+
+  <!-- Bad: Offset -->
+  <rect x="80" y="206" width="484" height="140" rx="14" fill="#211420" stroke="#f87171" stroke-opacity="0.55"/>
+  <text x="98" y="232" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="12" font-weight="700">FRAGILE: ?page=2&amp;limit=2 (OFFSET 2)</text>
+  <rect x="98" y="248" width="96" height="32" rx="7" fill="#311a2d" stroke="#f87171" stroke-opacity="0.4"/>
+  <text x="146" y="268" text-anchor="middle" fill="#fecaca" font-family="ui-monospace, monospace" font-size="11.5">+ New #100</text>
+  <rect x="204" y="248" width="84" height="32" rx="7" fill="#1b2038" stroke="#475569"/>
+  <text x="246" y="268" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">#99</text>
+  <rect x="298" y="248" width="84" height="32" rx="7" fill="#3b1d28" stroke="#f87171"/>
+  <text x="340" y="268" text-anchor="middle" fill="#fecaca" font-family="ui-monospace, monospace" font-size="11.5">#98 (Dup!)</text>
+  <rect x="392" y="248" width="84" height="32" rx="7" fill="#1b2038" stroke="#475569"/>
+  <text x="434" y="268" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">#97</text>
+  <text x="98" y="308" fill="#fecaca" font-family="system-ui, sans-serif" font-size="13">New insert shifts rows right; Page 2 repeats #98 &amp; slows at deep pages.</text>
+  <text x="98" y="330" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="11">SQL scans &amp; discards N offset rows on every request</text>
+
+  <!-- Good: Cursor -->
+  <rect x="80" y="364" width="484" height="152" rx="14" fill="#0d2320" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="98" y="390" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="12" font-weight="700">RELIABLE: ?after=ord_98&amp;limit=2 (KEYSET CURSOR)</text>
+  <rect x="98" y="408" width="144" height="34" rx="7" fill="#14352f" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="170" y="429" text-anchor="middle" fill="#a7f3d0" font-family="ui-monospace, monospace" font-size="11.5">Bookmark: #98</text>
+  <path d="M 248 425 L 284 425" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowEmerald)"/>
+  <rect x="292" y="408" width="122" height="34" rx="7" fill="#132b26" stroke="#34d399"/>
+  <text x="353" y="429" text-anchor="middle" fill="#ecfdf5" font-family="ui-monospace, monospace" font-size="11.5">Returns #97</text>
+  <rect x="424" y="408" width="122" height="34" rx="7" fill="#132b26" stroke="#34d399"/>
+  <text x="485" y="429" text-anchor="middle" fill="#ecfdf5" font-family="ui-monospace, monospace" font-size="11.5">Returns #96</text>
+  <text x="98" y="472" fill="#d1fae5" font-family="system-ui, sans-serif" font-size="13">Anchored to (created_at, id); inserts above never duplicate rows.</text>
+  <text x="98" y="496" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11">Uses index seek directly — constant speed at page 1 or 10,000</text>
+
+  <!-- Right Panel: Idempotent Retries -->
+  <rect x="612" y="124" width="532" height="416" rx="20" fill="#141633" stroke="#6366f1" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="636" y="158" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">PATTERN 2 · IDEMPOTENT RETRIES</text>
+  <text x="636" y="186" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Safe Network Retries Without Double Charges</text>
+
+  <!-- Step 1 -->
+  <rect x="636" y="206" width="484" height="58" rx="12" fill="#191d3f" stroke="#6366f1" stroke-opacity="0.45"/>
+  <text x="654" y="230" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="12" font-weight="700">1. FIRST ATTEMPT</text>
+  <text x="654" y="250" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">POST /v1/payments  ·  Idempotency-Key: k_7f2a</text>
+
+  <path d="M 878 266 L 878 282" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Step 2 -->
+  <rect x="636" y="286" width="484" height="58" rx="12" fill="#191d3f" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="654" y="310" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="12" font-weight="700">2. PROCESS ONCE &amp; SAVE RECEIPT</text>
+  <text x="654" y="330" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Charge card once; store (k_7f2a + body hash) -&gt; 201 JSON</text>
+
+  <path d="M 878 346 L 878 362" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <!-- Step 3 -->
+  <rect x="636" y="366" width="484" height="58" rx="12" fill="#0d2320" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="654" y="390" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="12" font-weight="700">3. TIMEOUT RETRY -&gt; SAFE REPLAY</text>
+  <text x="654" y="410" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">Same k_7f2a arrives again -&gt; skip charge, return saved 201</text>
+
+  <!-- Step 4 Warning -->
+  <rect x="636" y="444" width="484" height="72" rx="12" fill="#231c12" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <text x="654" y="470" fill="#fcd34d" font-family="ui-monospace, monospace" font-size="12" font-weight="700">PAYLOAD MISMATCH GUARD</text>
+  <text x="654" y="494" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="13">If the same Idempotency-Key arrives with a different body, return 422.</text>
+</svg>

@@ -318,8 +318,8 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
       ) : null}
 
       {/* Main Content + Table of Contents */}
-      <div className="grid gap-10 lg:grid-cols-12">
-        <div className="lg:order-2 lg:col-span-4">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="min-w-0 lg:order-2 lg:col-span-4">
           <TableOfContents headings={post.headings} />
         </div>
 
@@ -341,18 +341,18 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
         {(prev || next) && (
           <nav
             aria-label="Article navigation"
-            className="grid gap-4 sm:grid-cols-2"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
           >
             {prev ? (
               <Link
                 href={`/blog/${prev.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-border/80 p-5 glass-panel transition-all hover:border-primary/45"
+                className="group flex min-w-0 flex-col justify-between rounded-2xl border border-border/80 p-5 glass-panel transition-all hover:border-primary/45"
               >
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-                  <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+                  <ArrowLeft className="size-3.5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
                   Previous Article
                 </span>
-                <span className="mt-2 font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
+                <span className="mt-2 line-clamp-2 wrap-break-word font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
                   {prev.title}
                 </span>
               </Link>
@@ -363,13 +363,13 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
             {next ? (
               <Link
                 href={`/blog/${next.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-border/80 p-5 text-right glass-panel transition-all hover:border-primary/45"
+                className="group flex min-w-0 flex-col justify-between rounded-2xl border border-border/80 p-5 text-right glass-panel transition-all hover:border-primary/45"
               >
                 <span className="inline-flex items-center justify-end gap-1.5 font-mono text-xs text-muted-foreground">
                   Next Article
-                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
                 </span>
-                <span className="mt-2 font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
+                <span className="mt-2 line-clamp-2 wrap-break-word font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
                   {next.title}
                 </span>
               </Link>

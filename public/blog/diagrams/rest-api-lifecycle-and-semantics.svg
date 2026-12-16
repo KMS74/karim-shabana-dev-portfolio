@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="600" fill="url(#bg)"/>
+  <text x="56" y="54" fill="#818cf8" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">REST API ARCHITECTURE · REQUEST &amp; RESPONSE LIFECYCLE</text>
+  <text x="56" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Anatomy of a Clean REST API Request, Boundary Validation &amp; Response</text>
+
+  <!-- Stage 1: Client Request -->
+  <rect x="56" y="124" width="250" height="256" rx="18" fill="#151933" stroke="#6366f1" stroke-width="1.8"/>
+  <text x="74" y="156" fill="#818cf8" font-family="ui-monospace, monospace" font-size="12" font-weight="700">1. CLIENT REQUEST</text>
+  <text x="74" y="184" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Verb + Resource URI</text>
+  <text x="74" y="218" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5">POST /v1/orders</text>
+  <text x="74" y="244" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Authorization: Bearer ...</text>
+  <text x="74" y="268" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Idempotency-Key: uuid</text>
+  <text x="74" y="292" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Accept: application/json</text>
+  <text x="74" y="316" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">If-None-Match: "v3-etag"</text>
+  <text x="74" y="354" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Nouns in URL, verbs in HTTP</text>
+
+  <!-- Stage 2: API Boundary -->
+  <rect x="338" y="124" width="250" height="256" rx="18" fill="#151933" stroke="#22d3ee" stroke-width="1.8"/>
+  <text x="356" y="156" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="12" font-weight="700">2. API BOUNDARY</text>
+  <text x="356" y="184" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Auth, Limits &amp; Schema</text>
+  <text x="356" y="218" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">• Verify JWT &amp; scopes</text>
+  <text x="356" y="244" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">• Check rate-limit bucket</text>
+  <text x="356" y="270" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">• Validate JSON body (422)</text>
+  <text x="356" y="296" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">• Strip unknown fields</text>
+  <text x="356" y="322" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">• Attach X-Request-Id</text>
+  <text x="356" y="354" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11">Fail fast before service</text>
+
+  <!-- Stage 3: Resource Handler -->
+  <rect x="620" y="124" width="250" height="256" rx="18" fill="#0d2320" stroke="#34d399" stroke-width="1.8"/>
+  <text x="638" y="156" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">3. RESOURCE HANDLER</text>
+  <text x="638" y="184" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Idempotent Domain Logic</text>
+  <text x="638" y="218" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• Check Idempotency-Key</text>
+  <text x="638" y="244" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• Run ACID transaction</text>
+  <text x="638" y="270" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• Enforce domain rules</text>
+  <text x="638" y="296" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• Never expose DB entities</text>
+  <text x="638" y="322" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">• Map entity -&gt; response DTO</text>
+  <text x="638" y="354" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11">Stateless across replicas</text>
+
+  <!-- Stage 4: HTTP Response -->
+  <rect x="902" y="124" width="242" height="256" rx="18" fill="#181736" stroke="#c084fc" stroke-width="1.8"/>
+  <text x="920" y="156" fill="#c084fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">4. HTTP RESPONSE</text>
+  <text x="920" y="184" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Exact Status + Headers</text>
+  <text x="920" y="218" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="11.5">201 Created + Location</text>
+  <text x="920" y="244" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">200 OK + ETag &amp; Cache</text>
+  <text x="920" y="270" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">304 Not Modified</text>
+  <text x="920" y="296" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">429 + Retry-After header</text>
+  <text x="920" y="322" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="11.5">4xx -&gt; ProblemDetail JSON</text>
+  <text x="920" y="354" fill="#d8b4fe" font-family="ui-monospace, monospace" font-size="11">Predictable for all clients</text>
+
+  <!-- Connecting Arrows -->
+  <path d="M 308 252 L 334 252" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
+  <path d="M 590 252 L 616 252" stroke="#34d399" stroke-width="2.4" marker-end="url(#arrowEmerald)"/>
+  <path d="M 872 252 L 898 252" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
+
+  <!-- Bottom Left Card: Safe vs Idempotent -->
+  <rect x="56" y="408" width="532" height="158" rx="16" fill="#121528" stroke="#334155" stroke-width="1.5"/>
+  <text x="78" y="438" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="12" font-weight="700">SAFE &amp; IDEMPOTENT HTTP SEMANTICS (RFC 9110)</text>
+  <text x="78" y="470" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13.5">GET / HEAD: Safe &amp; Idempotent (read-only, cacheable, safe to retry)</text>
+  <text x="78" y="500" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13.5">PUT / DELETE: Idempotent (retries produce identical final state)</text>
+  <text x="78" y="530" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13.5">POST / PATCH: Protect retries explicitly with Idempotency-Key</text>
+
+  <!-- Bottom Right Card: RFC 9457 Problem Details -->
+  <rect x="612" y="408" width="532" height="158" rx="16" fill="#121528" stroke="#334155" stroke-width="1.5"/>
+  <text x="634" y="438" fill="#c084fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">STANDARD ERROR CONTRACT (RFC 9457 PROBLEM DETAILS)</text>
+  <text x="634" y="470" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">Content-Type: application/problem+json</text>
+  <text x="634" y="498" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="12">{ "type": "https://api.example.com/errors/out-of-stock",</text>
+  <text x="634" y="526" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="12">  "title": "Out of stock", "status": 422, "requestId": "req_9a" }</text>
+</svg>

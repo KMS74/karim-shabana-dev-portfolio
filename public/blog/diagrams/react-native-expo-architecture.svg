@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="600" fill="url(#bg)"/>
+  <text x="56" y="54" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">MOBILE ARCHITECTURE · REACT NATIVE NEW ARCHITECTURE + EXPO</text>
+  <text x="56" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">One TypeScript Codebase -&gt; Real Native iOS &amp; Android Views</text>
+
+  <!-- Left: Shared JS/TS + Expo Layer -->
+  <rect x="56" y="128" width="358" height="346" rx="20" fill="#12162d" stroke="#22d3ee" stroke-opacity="0.65" stroke-width="2"/>
+  <rect x="78" y="148" width="186" height="24" rx="6" fill="#22d3ee" fill-opacity="0.18"/>
+  <text x="90" y="164" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">1. YOUR APP (JS / TS)</text>
+
+  <rect x="78" y="188" width="314" height="72" rx="12" fill="#171c38" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="96" y="214" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">React Components &amp; Hooks</text>
+  <text x="96" y="238" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">&lt;View&gt; · &lt;Text&gt; · &lt;Pressable&gt; · &lt;FlatList&gt;</text>
+
+  <rect x="78" y="274" width="314" height="72" rx="12" fill="#171c38" stroke="#818cf8" stroke-opacity="0.45"/>
+  <text x="96" y="300" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Expo Router (File Navigation)</text>
+  <text x="96" y="324" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">app/(tabs)/ · [id].tsx · Deep Links</text>
+
+  <rect x="78" y="360" width="314" height="92" rx="12" fill="#171c38" stroke="#c084fc" stroke-opacity="0.45"/>
+  <text x="96" y="386" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15.5" font-weight="700">Expo SDK &amp; Config Plugins</text>
+  <text x="96" y="410" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Camera · Haptics · SecureStore · Push</text>
+  <text x="96" y="432" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Managed via app.json (CNG Prebuild)</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 418 301 L 464 301" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+  <!-- Center: New Architecture Engine (Hermes + JSI + Fabric) -->
+  <rect x="470" y="128" width="298" height="346" rx="20" fill="#141633" stroke="#818cf8" stroke-opacity="0.75" stroke-width="2"/>
+  <rect x="492" y="148" width="204" height="24" rx="6" fill="#6366f1" fill-opacity="0.22"/>
+  <text x="504" y="164" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">2. NEW ARCHITECTURE</text>
+
+  <rect x="492" y="188" width="254" height="72" rx="12" fill="#181b3d" stroke="#818cf8" stroke-opacity="0.45"/>
+  <text x="510" y="214" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Hermes JS Engine</text>
+  <text x="510" y="238" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Fast startup · Precompiled bytecode</text>
+
+  <rect x="492" y="274" width="254" height="78" rx="12" fill="#181b3d" stroke="#22d3ee" stroke-opacity="0.5"/>
+  <text x="510" y="300" fill="#67e8f9" font-family="system-ui, sans-serif" font-size="15" font-weight="700">JSI (Direct C++ Interface)</text>
+  <text x="510" y="324" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Sync native calls · Zero JSON</text>
+  <text x="510" y="340" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">bridge bottleneck</text>
+
+  <rect x="492" y="366" width="254" height="86" rx="12" fill="#181b3d" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="510" y="392" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Fabric &amp; TurboModules</text>
+  <text x="510" y="416" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">Concurrent UI rendering +</text>
+  <text x="510" y="434" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">lazy-loaded native modules</text>
+
+  <!-- Branching Arrows 2 -> iOS & Android -->
+  <path d="M 772 240 L 824 210" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrowEmerald)"/>
+  <path d="M 772 362 L 824 392" stroke="#818cf8" stroke-width="2.5" marker-end="url(#arrowIndigo)"/>
+
+  <!-- Right Top: Native iOS -->
+  <rect x="830" y="128" width="314" height="162" rx="18" fill="#0d2320" stroke="#34d399" stroke-opacity="0.75" stroke-width="2"/>
+  <rect x="850" y="146" width="136" height="24" rx="6" fill="#34d399" fill-opacity="0.2"/>
+  <text x="862" y="162" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">NATIVE iOS</text>
+  <text x="850" y="196" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Real UIKit Views (Swift/Obj-C)</text>
+  <text x="850" y="222" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">· UIView, UILabel, UIScrollView</text>
+  <text x="850" y="244" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">· Native gestures &amp; 60–120fps</text>
+  <text x="850" y="266" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="11.5">· Keychain &amp; Face ID APIs</text>
+
+  <!-- Right Bottom: Native Android -->
+  <rect x="830" y="312" width="314" height="162" rx="18" fill="#141633" stroke="#818cf8" stroke-opacity="0.75" stroke-width="2"/>
+  <rect x="850" y="330" width="166" height="24" rx="6" fill="#6366f1" fill-opacity="0.22"/>
+  <text x="862" y="346" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">NATIVE ANDROID</text>
+  <text x="850" y="380" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Real Android Views (Kotlin/Java)</text>
+  <text x="850" y="406" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">· ViewGroup, TextView, Recycler</text>
+  <text x="850" y="428" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">· Native back gesture &amp; haptics</text>
+  <text x="850" y="450" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">· Android Keystore &amp; Biometrics</text>
+
+  <!-- Bottom Summary Banner -->
+  <rect x="56" y="502" width="1088" height="64" rx="14" fill="#151934" stroke="#334155" stroke-width="1.5"/>
+  <text x="80" y="528" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="12" font-weight="700">NOT A WEBVIEW</text>
+  <text x="80" y="550" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14.5">React Native renders genuine platform UI controls, while Expo gives you routing, native SDK modules, and cloud builds out of the box.</text>
+</svg>

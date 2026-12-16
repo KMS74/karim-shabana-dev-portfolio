@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a14"/>
+      <stop offset="55%" stop-color="#111428"/>
+      <stop offset="100%" stop-color="#0a0c18"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="580" fill="url(#bg)"/>
+  <text x="56" y="54" fill="#c084fc" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2.4">EXPO DELIVERY LIFECYCLE · FROM LOCAL DEV TO APP STORE</text>
+  <text x="56" y="88" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Develop, Prebuild, Ship &amp; Patch with Expo Application Services (EAS)</text>
+
+  <!-- Stage 1: Local Dev -->
+  <rect x="56" y="132" width="242" height="316" rx="18" fill="#12162d" stroke="#22d3ee" stroke-opacity="0.65" stroke-width="2"/>
+  <rect x="74" y="152" width="128" height="24" rx="6" fill="#22d3ee" fill-opacity="0.18"/>
+  <text x="86" y="168" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">1. LOCAL DEV</text>
+  <text x="74" y="204" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Fast Iteration</text>
+  <rect x="74" y="224" width="206" height="86" rx="10" fill="#171c38" stroke="#22d3ee" stroke-opacity="0.35"/>
+  <text x="86" y="248" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">Expo Go</text>
+  <text x="86" y="270" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12.5">Scan QR code to prototype</text>
+  <text x="86" y="290" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">with built-in Expo SDKs</text>
+  <rect x="74" y="324" width="206" height="102" rx="10" fill="#171c38" stroke="#818cf8" stroke-opacity="0.45"/>
+  <text x="86" y="348" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">Development Build</text>
+  <text x="86" y="370" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12.5">Your own custom native app</text>
+  <text x="86" y="390" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">for Stripe, Maps, Bluetooth,</text>
+  <text x="86" y="408" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">and true prod parity</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 302 290 L 334 290" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrowCyan)"/>
+
+  <!-- Stage 2: CNG Prebuild -->
+  <rect x="340" y="132" width="242" height="316" rx="18" fill="#141633" stroke="#818cf8" stroke-opacity="0.7" stroke-width="2"/>
+  <rect x="358" y="152" width="144" height="24" rx="6" fill="#6366f1" fill-opacity="0.22"/>
+  <text x="370" y="168" fill="#c7d2fe" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">2. CNG PREBUILD</text>
+  <text x="358" y="204" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Generated Native</text>
+  <rect x="358" y="224" width="206" height="94" rx="10" fill="#181b3d" stroke="#818cf8" stroke-opacity="0.4"/>
+  <text x="370" y="248" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">app.json / app.config.ts</text>
+  <text x="370" y="270" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">· Bundle ID &amp; icons</text>
+  <text x="370" y="290" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">· Permissions &amp; splash</text>
+  <text x="370" y="308" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">· Config Plugins</text>
+  <rect x="358" y="332" width="206" height="94" rx="10" fill="#181b3d" stroke="#475569" stroke-dasharray="5 3"/>
+  <text x="370" y="356" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">npx expo prebuild</text>
+  <text x="370" y="378" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12.5">Generates ios/ &amp; android/</text>
+  <text x="370" y="398" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">on demand—no manual</text>
+  <text x="370" y="416" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Xcode/Gradle merge hell</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 586 290 L 618 290" stroke="#c084fc" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+  <!-- Stage 3: EAS Build -->
+  <rect x="624" y="132" width="242" height="316" rx="18" fill="#1a1533" stroke="#c084fc" stroke-opacity="0.75" stroke-width="2"/>
+  <rect x="642" y="152" width="134" height="24" rx="6" fill="#c084fc" fill-opacity="0.2"/>
+  <text x="654" y="168" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">3. EAS BUILD</text>
+  <text x="642" y="204" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Cloud Signing &amp; CI</text>
+  <rect x="642" y="224" width="206" height="94" rx="10" fill="#211a42" stroke="#c084fc" stroke-opacity="0.45"/>
+  <text x="654" y="248" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">eas.json Profiles</text>
+  <text x="654" y="270" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">· development (QA dev)</text>
+  <text x="654" y="290" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">· preview (internal APK)</text>
+  <text x="654" y="308" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">· production (store)</text>
+  <rect x="642" y="332" width="206" height="94" rx="10" fill="#211a42" stroke="#34d399" stroke-opacity="0.4"/>
+  <text x="654" y="356" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">Signed Artifacts</text>
+  <text x="654" y="378" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">· iOS .ipa (even on Windows)</text>
+  <text x="654" y="398" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">· Android .aab</text>
+  <text x="654" y="416" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Managed certs &amp; keystores</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <path d="M 870 290 L 902 290" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrowEmerald)"/>
+
+  <!-- Stage 4: Submit & OTA Updates -->
+  <rect x="908" y="132" width="236" height="316" rx="18" fill="#0d2320" stroke="#34d399" stroke-opacity="0.8" stroke-width="2"/>
+  <rect x="926" y="152" width="150" height="24" rx="6" fill="#34d399" fill-opacity="0.2"/>
+  <text x="938" y="168" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">4. SHIP &amp; PATCH</text>
+  <text x="926" y="204" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Stores + OTA</text>
+  <rect x="926" y="224" width="200" height="94" rx="10" fill="#112e2a" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="938" y="248" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">EAS Submit</text>
+  <text x="938" y="270" fill="#d1fae5" font-family="system-ui, sans-serif" font-size="12.5">One command to upload</text>
+  <text x="938" y="290" fill="#d1fae5" font-family="system-ui, sans-serif" font-size="12.5">to App Store Connect &amp;</text>
+  <text x="938" y="308" fill="#d1fae5" font-family="system-ui, sans-serif" font-size="12.5">Google Play Console</text>
+  <rect x="926" y="332" width="200" height="94" rx="10" fill="#112e2a" stroke="#22d3ee" stroke-opacity="0.5"/>
+  <text x="938" y="356" fill="#67e8f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">EAS Update (OTA)</text>
+  <text x="938" y="378" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12.5">Push JS/UI bug fixes</text>
+  <text x="938" y="398" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12.5">directly to users without</text>
+  <text x="938" y="416" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12.5">waiting for store review</text>
+
+  <!-- Bottom Summary Banner -->
+  <rect x="56" y="478" width="1088" height="68" rx="14" fill="#151934" stroke="#334155" stroke-width="1.5"/>
+  <text x="80" y="506" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">WHEN TO REBUILD vs. OTA UPDATE</text>
+  <text x="80" y="530" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="14.5">Added a new native module or changed app.json permissions? Run EAS Build. Fixed a JS bug or UI tweak? Ship instantly with EAS Update.</text>
+</svg>

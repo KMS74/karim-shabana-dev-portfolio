@@ -1,0 +1,431 @@
+---
+title: "React Native with Expo: A Complete Guide From Setup to App Store"
+description: "A practical, comprehensive guide to building real iOS and Android apps with React Native and Expo—covering the New Architecture, Expo Router, styling, FlatList performance, native APIs, and shipping with EAS."
+publishedAt: "2026-12-16"
+category: "Frontend"
+tags: ["React Native", "Expo", "Mobile", "React", "TypeScript"]
+featured: true
+draft: false
+coverGradient: "indigo"
+coverImage: "/blog/covers/react-native-expo-production-guide.jpg"
+coverAlt: "Isometric frosted-glass iOS and Android smartphone frames connected to a glowing React Native and Expo prism core with cyan and indigo build pipelines"
+references:
+  - title: "Expo Documentation — Get Started"
+    url: "https://docs.expo.dev/get-started/introduction/"
+    source: "docs.expo.dev"
+    description: "Official guide to creating, running, and building cross-platform React Native apps with Expo."
+  - title: "Expo Router — File-Based Navigation"
+    url: "https://docs.expo.dev/router/introduction/"
+    source: "docs.expo.dev"
+    description: "Universal file-system routing with native stacks, tabs, and automatic deep linking."
+  - title: "React Native — New Architecture Overview"
+    url: "https://reactnative.dev/architecture/landing-page"
+    source: "reactnative.dev"
+    description: "How Hermes, JSI, Fabric, and TurboModules deliver fast native rendering."
+  - title: "EAS Build & EAS Update Documentation"
+    url: "https://docs.expo.dev/build/introduction/"
+    source: "docs.expo.dev"
+    description: "Cloud builds, code signing, App Store submission, and over-the-air updates."
+---
+
+If you already know React and TypeScript, you are much closer to shipping real iOS and Android apps than you might think.
+
+**React Native** lets you write components in React that render **genuine native UI controls**—not a slow wrapped website inside a WebView. And **Expo** is the official, React-recommended framework built around React Native. Just as **Next.js** gives React web apps routing, bundling, and production tooling out of the box, **Expo** gives React Native apps file-based navigation, a rich native SDK, and cloud builds without spending days fighting Xcode or Gradle.
+
+In this comprehensive guide, we will walk through how modern **React Native + Expo** works from `create-expo-app` all the way to the App Store and Google Play.
+
+<Figure
+  src="/blog/diagrams/react-native-expo-architecture.svg"
+  alt="React Native New Architecture and Expo Overview"
+  caption="Your TypeScript components and Expo Router run on Hermes, talk directly to native code over JSI/Fabric, and render real UIKit (iOS) and Android views."
+/>
+
+---
+
+## 1. How React Native + Expo Works (In Plain English)
+
+In older React Native versions, JavaScript talked to native code by serializing JSON messages across an asynchronous "Bridge," which could bottleneck fast animations and lists.
+
+Modern React Native runs on the **New Architecture** (enabled by default in Expo):
+- **Hermes:** A lightweight JavaScript engine built for fast mobile startup and low memory usage.
+- **JSI (JavaScript Interface):** Lets JavaScript hold direct C++ references to native objects—no JSON bridge serialization.
+- **Fabric & TurboModules:** Render native UI updates concurrently (supporting React 19 features) and lazy-load native device modules only when needed.
+
+### React Web vs. React Native + Expo
+
+| Concept | React on the Web (Next.js) | React Native + Expo |
+| --- | --- | --- |
+| Layout container | `<div>`, `<section>` | `<View>` (Flexbox defaults to `column`) |
+| Text | `<p>`, `<span>`, `<h1>` | `<Text>` (all text *must* live inside `<Text>`) |
+| Clickable controls | `<button>`, `<a>` | `<Pressable>` (supports press/haptic feedback) |
+| Long lists | `array.map()` or virtualizer | `<FlatList>` or Shopify `<FlashList>` |
+| Routing | `app/` folder (Next.js Router) | `app/` folder (**Expo Router**) |
+| Styling | CSS / Tailwind CSS | `StyleSheet.create` or **NativeWind** |
+
+<Callout type="info" title="Why start with Expo instead of bare React Native CLI?">
+  Even the official React Native docs recommend starting with **Expo**. You can still add **any** custom Swift, Kotlin, or C++ native module using Expo Development Builds and Config Plugins—so you never outgrow Expo or need to "eject."
+</Callout>
+
+---
+
+## 2. Project Setup & File-Based Navigation with Expo Router
+
+Create a fresh TypeScript project with Expo Router preconfigured:
+
+```bash title="Terminal"
+npx create-expo-app@latest my-mobile-app
+cd my-mobile-app
+npx expo start
+```
+
+Every file inside `app/` automatically becomes a native screen—and automatically gets **deep linking** (like `myapp://events/42`) for free.
+
+<MdxTabs items={["1. Root Stack (_layout.tsx)", "2. Bottom Tabs ((tabs)/_layout.tsx)", "3. Dynamic Screen (events/[id].tsx)"]} defaultValue="1. Root Stack (_layout.tsx)">
+  <MdxTab value="1. Root Stack (_layout.tsx)">
+    The root layout defines your top-level native navigation stack and wraps the app in global providers (like `SafeAreaProvider` or TanStack Query):
+
+    ```tsx title="app/_layout.tsx" showLineNumbers {1-2,5-14}
+    import { Stack } from "expo-router";
+    import { StatusBar } from "expo-status-bar";
+
+    export default function RootLayout() {
+      return (
+        <>
+          <StatusBar style="auto" />
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="events/[id]" options={{ title: "Event Details" }} />
+          </Stack>
+        </>
+      );
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="2. Bottom Tabs ((tabs)/_layout.tsx)">
+    Parentheses like `(tabs)` create a route group that renders a native iOS/Android bottom tab bar without adding `/tabs` to the URL:
+
+    ```tsx title="app/(tabs)/_layout.tsx" showLineNumbers {1-2,5-24}
+    import { Tabs } from "expo-router";
+    import { Ionicons } from "@expo/vector-icons";
+
+    export default function TabsLayout() {
+      return (
+        <Tabs screenOptions={{ tabBarActiveTintColor: "#6366f1" }}>
+          <Tabs.Screen
+            name="index"
+            options={{
+              title: "Explore",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons name="compass-outline" size={size} color={color} />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="tickets"
+            options={{
+              title: "My Tickets",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons name="ticket-outline" size={size} color={color} />
+              ),
+            }}
+          />
+        </Tabs>
+      );
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="3. Dynamic Screen (events/[id].tsx)">
+    Read route params with `useLocalSearchParams`, and navigate declaratively with `<Link>` or imperatively with `router.push()`:
+
+    ```tsx title="app/events/[id].tsx" showLineNumbers {1-2,5-17}
+    import { Text, View, Pressable } from "react-native";
+    import { useLocalSearchParams, router } from "expo-router";
+
+    export default function EventDetailScreen() {
+      const { id } = useLocalSearchParams<{ id: string }>();
+
+      return (
+        <View style={{ flex: 1, padding: 20, gap: 12 }}>
+          <Text style={{ fontSize: 22, fontWeight: "700" }}>Event #{id}</Text>
+          <Pressable onPress={() => router.back()}>
+            <Text style={{ color: "#6366f1", fontWeight: "600" }}>
+              Go Back
+            </Text>
+          </Pressable>
+        </View>
+      );
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+---
+
+## 3. Core Layout Rules & Styling (`StyleSheet` vs. NativeWind)
+
+Three quick layout habits prevent 90% of mobile UI surprises:
+1. **Flexbox is `column` by default:** Unlike CSS on the web (`row`), React Native stacks children vertically unless you set `flexDirection: "row"`.
+2. **Always respect notches and home indicators:** Wrap screens in `SafeAreaView` (from `react-native-safe-area-context`) or use Expo Router's native headers.
+3. **Never place raw strings directly inside `<View>`:** Every piece of text must be wrapped in `<Text>`.
+
+You can style components with React Native's built-in `StyleSheet.create` or with **NativeWind** (Tailwind CSS compiled for React Native):
+
+<MdxTabs items={["StyleSheet.create (Built-In)", "NativeWind (Tailwind CSS)"]} defaultValue="StyleSheet.create (Built-In)">
+  <MdxTab value="StyleSheet.create (Built-In)">
+    Zero extra setup, full TypeScript autocomplete, and predictable performance:
+
+    ```tsx title="components/event-card.tsx" showLineNumbers {1-2,9-21,25-39}
+    import { Pressable, StyleSheet, Text, View } from "react-native";
+    import { Link } from "expo-router";
+
+    interface EventCardProps {
+      id: string;
+      title: string;
+      city: string;
+    }
+
+    export function EventCard({ id, title, city }: EventCardProps) {
+      return (
+        <Link href={`/events/${id}`} asChild>
+          <Pressable style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{city}</Text>
+            </View>
+            <Text style={styles.title}>{title}</Text>
+          </Pressable>
+        </Link>
+      );
+    }
+
+    const styles = StyleSheet.create({
+      card: {
+        backgroundColor: "#14182b",
+        borderRadius: 16,
+        padding: 16,
+        gap: 8,
+        borderWidth: 1,
+        borderColor: "rgba(255,255,255,0.1)",
+      },
+      pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+      badge: { alignSelf: "flex-start", backgroundColor: "#1e293b", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+      badgeText: { color: "#67e8f9", fontSize: 12, fontWeight: "600" },
+      title: { color: "#f8fafc", fontSize: 17, fontWeight: "700" },
+    });
+    ```
+  </MdxTab>
+  <MdxTab value="NativeWind (Tailwind CSS)">
+    If your team already uses Tailwind CSS on the web, NativeWind brings the same utility classes directly to React Native primitives:
+
+    ```tsx title="components/event-card.nativewind.tsx" showLineNumbers {10-20}
+    import { Pressable, Text, View } from "react-native";
+    import { Link } from "expo-router";
+
+    interface EventCardProps {
+      id: string;
+      title: string;
+      city: string;
+    }
+
+    export function EventCard({ id, title, city }: EventCardProps) {
+      return (
+        <Link href={`/events/${id}`} asChild>
+          <Pressable className="gap-2 rounded-2xl border border-white/10 bg-slate-900 p-4 active:scale-[0.99] active:opacity-85">
+            <View className="self-start rounded-lg bg-slate-800 px-2.5 py-1">
+              <Text className="text-xs font-semibold text-cyan-300">{city}</Text>
+            </View>
+            <Text className="text-[17px] font-bold text-slate-50">{title}</Text>
+          </Pressable>
+        </Link>
+      );
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+---
+
+## 4. Smooth 60fps Lists with `FlatList` & Pull-to-Refresh
+
+On mobile, rendering 200 items with `.map()` inside a `<ScrollView>` creates every view in memory at once and causes visible frame drops.
+
+Always use **`<FlatList>`** (or Shopify's **`<FlashList>`** for ultra-heavy feeds) so React Native only mounts rows near the visible viewport:
+
+```tsx title="app/(tabs)/index.tsx" showLineNumbers {1-3,12-34}
+import { useState } from "react";
+import { FlatList, RefreshControl, Text, View } from "react-native";
+import { EventCard } from "@/components/event-card";
+
+const INITIAL_EVENTS = [
+  { id: "1", title: "Cairo React Meetup", city: "Cairo" },
+  { id: "2", title: "Expo Production Workshop", city: "Remote" },
+];
+
+export default function ExploreScreen() {
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    // Refetch from your REST API or TanStack Query client
+    await new Promise((r) => setTimeout(r, 600));
+    setRefreshing(false);
+  }
+
+  return (
+    <FlatList
+      data={INITIAL_EVENTS}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={{ padding: 16, gap: 12 }}
+      renderItem={({ item }) => (
+        <EventCard id={item.id} title={item.title} city={item.city} />
+      )}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
+      }
+      ListEmptyComponent={
+        <View style={{ paddingVertical: 40, alignItems: "center" }}>
+          <Text>No upcoming events found.</Text>
+        </View>
+      }
+    />
+  );
+}
+```
+
+---
+
+## 5. Native Device APIs Made Simple (Expo SDK)
+
+One of Expo's biggest superpowers is its curated, well-typed native SDK. Install a package with `npx expo install` (which automatically picks the version compatible with your Expo SDK) and use native hardware right from TypeScript.
+
+Here are two everyday production patterns: **tactile haptics + camera/gallery picker** and **encrypted token storage** via `expo-secure-store`:
+
+<MdxTabs items={["Image Picker + Haptics", "Secure Token Storage"]} defaultValue="Image Picker + Haptics">
+  <MdxTab value="Image Picker + Haptics">
+    Always check OS permissions gracefully and add subtle haptic feedback so taps feel truly native:
+
+    ```tsx title="components/avatar-picker.tsx" showLineNumbers {1-3,8-22}
+    import { Alert, Pressable, Text } from "react-native";
+    import * as ImagePicker from "expo-image-picker";
+    import * as Haptics from "expo-haptics";
+
+    export function AvatarPicker({ onPick }: { onPick: (uri: string) => void }) {
+      async function handleSelectPhoto() {
+        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+          Alert.alert("Permission needed", "Allow photo access in Settings to pick an avatar.");
+          return;
+        }
+
+        const result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ["images"],
+          allowsEditing: true,
+          quality: 0.8,
+        });
+
+        if (!result.canceled && result.assets[0]) {
+          onPick(result.assets[0].uri);
+        }
+      }
+
+      return (
+        <Pressable onPress={handleSelectPhoto}>
+          <Text>Choose Profile Photo</Text>
+        </Pressable>
+      );
+    }
+    ```
+  </MdxTab>
+  <MdxTab value="Secure Token Storage">
+    Never store JWT access/refresh tokens in plain `AsyncStorage`. Use **`expo-secure-store`**, which saves secrets directly in the iOS Keychain and Android Keystore:
+
+    ```ts title="lib/auth-storage.ts" showLineNumbers {1,5-17}
+    import * as SecureStore from "expo-secure-store";
+
+    const TOKEN_KEY = "auth_access_token";
+
+    export async function saveAccessToken(token: string) {
+      await SecureStore.setItemAsync(TOKEN_KEY, token);
+    }
+
+    export async function getAccessToken(): Promise<string | null> {
+      return SecureStore.getItemAsync(TOKEN_KEY);
+    }
+
+    export async function clearAccessToken() {
+      await SecureStore.deleteItemAsync(TOKEN_KEY);
+    }
+    ```
+  </MdxTab>
+</MdxTabs>
+
+<Callout type="warning" title="Always use npx expo install for native packages">
+  Running `npx expo install expo-secure-store` instead of `npm install` ensures the native package version matches your exact Expo SDK version, preventing native build mismatches later.
+</Callout>
+
+---
+
+## 6. From Local Dev to App Store with EAS
+
+Understanding the difference between **Expo Go** and **Development Builds** saves hours of confusion:
+
+- **Expo Go:** A pre-built sandbox app from the App Store / Play Store. Great for day-one prototyping, but it only includes the standard Expo SDK—you cannot add custom native libraries like Stripe or Google Maps.
+- **Development Build (`expo-dev-client`):** Your *own* custom-built app with your exact native modules, permissions, and app icon—still with fast refresh and developer tools.
+
+With **Continuous Native Generation (CNG)** and **Expo Application Services (EAS)**, you configure native settings declaratively in `app.json` and build signed iOS `.ipa` and Android `.aab` binaries in the cloud—even from a Windows machine.
+
+<Figure
+  src="/blog/diagrams/expo-dev-to-store-workflow.svg"
+  alt="Expo Delivery Lifecycle from Local Development to App Store and OTA Updates"
+  caption="Configure native settings in app.json, compile signed iOS and Android binaries in the cloud with EAS Build, submit to stores with EAS Submit, and push urgent JS fixes with EAS Update."
+/>
+
+Here is a clean, production-ready `eas.json` with three standard build profiles:
+
+```json title="eas.json" showLineNumbers {6-18}
+{
+  "cli": { "version": ">= 14.0.0", "appVersionSource": "remote" },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
+```
+
+### Shipping Checklist: Local Dev to Production
+
+<Steps>
+  <Step title="Move from Expo Go to a Development Build early" badge="Dev">
+    As soon as you add push notifications, payments, or custom fonts/native packages, run `eas build --profile development` so your team tests on true production parity.
+  </Step>
+  <Step title="Share QA builds via the preview profile" badge="QA">
+    Run `eas build --profile preview --platform android` to generate an installable APK link for teammates and stakeholders without touching Play Console.
+  </Step>
+  <Step title="Build & submit to both stores from CI" badge="Release">
+    Run `eas build --platform all --profile production --auto-submit` to compile signed `.ipa` and `.aab` artifacts and upload them directly to TestFlight and Google Play.
+  </Step>
+  <Step title="Use EAS Update for urgent JS/UI bug fixes" badge="OTA">
+    If you only changed JavaScript, styles, or images (no new native modules), run `eas update --branch production` to deliver fixes over the air without waiting days for store review.
+  </Step>
+</Steps>
+
+---
+
+## Key Takeaways
+
+- **Expo is the modern default for React Native:** You get Expo Router, the New Architecture, a curated native SDK, and cloud builds without giving up native flexibility.
+- **Think mobile-first:** Use `<FlatList>`/`<FlashList>` for scrolling lists, `SafeAreaView` for screen edges, and `expo-secure-store` for sensitive tokens.
+- **Automate native builds with EAS:** Keep `app.json` as your source of truth, use `development` and `preview` profiles for fast team testing, and reserve `EAS Update` for instant JS-only patches.
