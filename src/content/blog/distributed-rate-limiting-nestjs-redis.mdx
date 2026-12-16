@@ -1,6 +1,8 @@
 ---
 title: "Distributed Rate Limiting in NestJS with Redis & Atomic Lua Scripts"
+seoTitle: "Distributed Rate Limiting in NestJS & Redis"
 description: "Why in-memory rate limiters break when you scale to multiple servers, how Token Bucket works in plain English, and how to build an atomic Redis Lua guard in NestJS."
+seoDescription: "Build a cluster-safe Token Bucket rate limiter in NestJS using Redis and atomic Lua scripts, avoiding race conditions across multiple API instances."
 publishedAt: "2026-12-03"
 updatedAt: "2026-12-08"
 category: "Backend"
@@ -257,3 +259,15 @@ Register the Lua script once at startup using `ioredis`'s `defineCommand` (so Re
     Fire 100 parallel `Promise.all` requests against `capacity = 20` in a Redis Testcontainer and assert that exactly 20 pass and 80 get `429`.
   </Step>
 </Steps>
+
+<LinkCard
+  href="/blog/scalable-nestjs-postgres-api-patterns"
+  title="Scalable NestJS & PostgreSQL API Patterns for Production Teams"
+  description="Pair distributed rate limiting with clean NestJS module boundaries, Zod DTO validation, atomic transactions, and RFC 9457 error handling."
+/>
+
+<LinkCard
+  href="/blog/rest-api-design-best-practices-guide"
+  title="REST API Design & Best Practices: A Practical Guide for Production APIs"
+  description="Master HTTP status codes, RateLimit and Retry-After headers, idempotency keys, cursor pagination, and API versioning."
+/>

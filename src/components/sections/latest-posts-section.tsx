@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Tag } from "lucide-react";
 
-import type { BlogPostSummary } from "@/types/blog";
+import type { BlogPostSummary, BlogTagCount } from "@/types/blog";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "@/components/ui-custom/section-header";
@@ -11,11 +11,13 @@ import { BlogCard } from "@/components/blog/blog-card";
 interface LatestPostsSectionProps {
   posts: BlogPostSummary[];
   totalCount: number;
+  topTags?: BlogTagCount[];
 }
 
 export function LatestPostsSection({
   posts,
   totalCount,
+  topTags = [],
 }: LatestPostsSectionProps) {
   if (posts.length === 0) return null;
 
@@ -69,6 +71,25 @@ export function LatestPostsSection({
               >
                 <BlogCard post={post} />
               </Reveal>
+            ))}
+          </div>
+        ) : null}
+
+        {/* Popular Blog Topic Hubs */}
+        {topTags.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-6">
+            <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Tag className="size-3.5 text-primary" />
+              Popular topics:
+            </span>
+            {topTags.map((entry) => (
+              <Link
+                key={entry.slug}
+                href={`/blog/tags/${entry.slug}`}
+                className="rounded-lg border border-border/75 bg-card/70 px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/45 hover:text-primary"
+              >
+                #{entry.tag} <span className="opacity-65">({entry.count})</span>
+              </Link>
             ))}
           </div>
         ) : null}

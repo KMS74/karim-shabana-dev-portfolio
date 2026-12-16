@@ -51,7 +51,11 @@ export interface BlogAuthor {
 
 export interface BlogPostFrontmatter {
   title: string;
+  /** Optional concise title (<~44 chars before template suffix) for Google SERP `<title>` */
+  seoTitle?: string;
   description: string;
+  /** Optional SERP-sized meta description (130–160 chars) for `<meta name="description">` */
+  seoDescription?: string;
   publishedAt: string;
   updatedAt?: string;
   category: BlogCategory;

@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,10 +6,9 @@ import { ArrowLeft, ChevronRight, Tag } from "lucide-react";
 
 import { PROFILE } from "@/data/profile";
 import { getAllTags, getPostsByTagSlug } from "@/lib/blog";
-import { SITE_URL } from "@/lib/site-url";
+import { buildTagArchiveJsonLd, serializeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { SectionHeader } from "@/components/ui-custom/section-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { BlogCard } from "@/components/blog/blog-card";
 
 interface TagArchivePageProps {
@@ -30,19 +29,25 @@ export async function generateMetadata({
   if (!result) {
     return {
       title: "Topic Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
+  const description = `Explore ${result.posts.length} engineering ${result.posts.length === 1 ? "article" : "articles"} tagged #${result.tag} by ${PROFILE.name}, covering production patterns, architecture, and practical code examples.`;
+
   return {
     title: `#${result.tag} Articles`,
-    description: `All engineering articles tagged #${result.tag} by ${PROFILE.name} (${result.posts.length} ${result.posts.length === 1 ? "post" : "posts"}).`,
+    description,
     alternates: {
       canonical: `/blog/tags/${tagSlug}`,
     },
     openGraph: {
       type: "website",
       title: `#${result.tag} Articles | ${PROFILE.name}`,
-      description: `Engineering articles tagged #${result.tag} by ${PROFILE.name}.`,
+      description,
       url: `/blog/tags/${tagSlug}`,
       images: [
         {
@@ -54,24 +59,26 @@ export async function generateMetadata({
         },
       ],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `#${result.tag} Articles | ${PROFILE.name}`,
+      description,
+      images: [
+        {
+          url: "/blog/twitter-image",
+          width: 1200,
+          height: 630,
+          alt: `#${result.tag} Articles — ${PROFILE.name}`,
+        },
+      ],
+    },
   };
 }
 
-function TagArchiveSkeleton() {
-  return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <Skeleton className="h-6 w-48 rounded-lg" />
-      <Skeleton className="h-24 w-full max-w-2xl rounded-2xl" />
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Skeleton className="h-80 rounded-2xl" />
-        <Skeleton className="h-80 rounded-2xl" />
-      </div>
-    </div>
-  );
-}
+async function TagArchiveView({ tagSlug }: { tagSlug: string }) {
+  "use cache";
+  cacheLife("max");
 
-async function TagArchiveContent({ params }: TagArchivePageProps) {
-  const { tag: tagSlug } = await params;
   const [result, allTags] = await Promise.all([
     getPostsByTagSlug(tagSlug),
     getAllTags(),
@@ -81,36 +88,13 @@ async function TagArchiveContent({ params }: TagArchivePageProps) {
     notFound();
   }
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Blog",
-        item: `${SITE_URL}/blog`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: `#${result.tag}`,
-        item: `${SITE_URL}/blog/tags/${tagSlug}`,
-      },
-    ],
-  };
+  const jsonLd = buildTagArchiveJsonLd(result.tag, tagSlug, result.posts);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
@@ -126,7 +110,9 @@ async function TagArchiveContent({ params }: TagArchivePageProps) {
             Blog
           </Link>
           <ChevronRight className="size-3.5 opacity-60" />
-          <span className="text-foreground">#{result.tag}</span>
+          <span aria-current="page" className="text-foreground">
+            #{result.tag}
+          </span>
         </nav>
 
         <Link
@@ -140,8 +126,9 @@ async function TagArchiveContent({ params }: TagArchivePageProps) {
 
       <div className="mb-10 border-b border-border/70 pb-8">
         <SectionHeader
+          as="h1"
           eyebrow="Topic Archive"
-          title={`#${result.tag}`}
+          title={`#${result.tag} Engineering Articles`}
           description={`${result.posts.length} engineering ${result.posts.length === 1 ? "article" : "articles"} covering ${result.tag}.`}
         />
       </div>
@@ -185,10 +172,7 @@ async function TagArchiveContent({ params }: TagArchivePageProps) {
   );
 }
 
-export default function TagArchivePage({ params }: TagArchivePageProps) {
-  return (
-    <Suspense fallback={<TagArchiveSkeleton />}>
-      <TagArchiveContent params={params} />
-    </Suspense>
-  );
+export default async function TagArchivePage({ params }: TagArchivePageProps) {
+  const { tag: tagSlug } = await params;
+  return <TagArchiveView tagSlug={tagSlug} />;
 }

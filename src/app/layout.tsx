@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { PROFILE } from "@/data/profile";
 import { getBlogCommandItems } from "@/lib/blog";
+import { buildRootJsonLd, HOME_SEO, serializeJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
 import { AppProviders } from "@/components/providers/app-providers";
 import { Navbar } from "@/components/layout/navbar";
@@ -47,17 +48,23 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: `${PROFILE.name} Portfolio`,
   title: {
-    default: `${PROFILE.name} — ${PROFILE.title}`,
+    default: HOME_SEO.title,
     template: `%s | ${PROFILE.name}`,
   },
-  description: PROFILE.bio,
+  description: HOME_SEO.description,
   category: "technology",
   classification: "Software Engineering Portfolio",
   alternates: {
-    canonical: "/",
     types: {
       "application/rss+xml": `${siteUrl}/feed.xml`,
     },
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+    yandex: process.env.YANDEX_SITE_VERIFICATION?.trim() || undefined,
+    other: process.env.BING_SITE_VERIFICATION?.trim()
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION.trim() }
+      : undefined,
   },
   keywords: [
     "Karim Shabana",
@@ -77,7 +84,7 @@ export const metadata: Metadata = {
     "IT-RANKS Technology",
     "ITI Open Source",
   ],
-  authors: [{ name: PROFILE.name, url: PROFILE.links.github }],
+  authors: [{ name: PROFILE.name, url: siteUrl }],
   creator: PROFILE.name,
   publisher: PROFILE.name,
   formatDetection: {
@@ -100,85 +107,18 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    title: `${PROFILE.name} — ${PROFILE.title}`,
-    description: PROFILE.bio,
+    title: HOME_SEO.title,
+    description: HOME_SEO.description,
     siteName: `${PROFILE.name} — Software Engineer`,
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: `${PROFILE.name} — ${PROFILE.title}`,
-        type: "image/png",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${PROFILE.name} — ${PROFILE.title}`,
-    description: PROFILE.bio,
-    images: [
-      {
-        url: "/twitter-image",
-        width: 1200,
-        height: 630,
-        alt: `${PROFILE.name} — ${PROFILE.title}`,
-      },
-    ],
+    title: HOME_SEO.title,
+    description: HOME_SEO.description,
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": `${siteUrl}/#person`,
-      name: PROFILE.name,
-      alternateName: PROFILE.handle,
-      url: siteUrl,
-      image: PROFILE.avatarUrl,
-      jobTitle: PROFILE.title,
-      description: PROFILE.bio,
-      email: `mailto:${PROFILE.email}`,
-      telephone: PROFILE.phone,
-      worksFor: {
-        "@type": "Organization",
-        name: PROFILE.currentCompany,
-      },
-      alumniOf: [
-        {
-          "@type": "EducationalOrganization",
-          name: "Information Technology Institute (ITI)",
-        },
-        {
-          "@type": "EducationalOrganization",
-          name: "Menoufia University",
-        },
-      ],
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Cairo",
-        addressCountry: "EG",
-      },
-      knowsLanguage: ["English", "Arabic"],
-      sameAs: [
-        PROFILE.links.github,
-        PROFILE.links.linkedin,
-        PROFILE.links.devto,
-      ],
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      url: siteUrl,
-      name: `${PROFILE.name} — ${PROFILE.title}`,
-      description: PROFILE.bio,
-      publisher: { "@id": `${siteUrl}/#person` },
-      inLanguage: "en-US",
-    },
-  ],
-};
+const jsonLd = buildRootJsonLd();
 
 export default async function RootLayout({
   children,
@@ -196,7 +136,7 @@ export default async function RootLayout({
       <body className="relative flex min-h-full flex-col overflow-x-clip bg-background text-foreground">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
 
         <a href="#main-content" className="skip-link">

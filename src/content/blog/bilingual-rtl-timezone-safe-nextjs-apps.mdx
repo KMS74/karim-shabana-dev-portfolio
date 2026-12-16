@@ -1,6 +1,8 @@
 ---
 title: "Building Bilingual RTL & Timezone-Safe Apps in Next.js"
+seoTitle: "Bilingual RTL & Timezone-Safe Next.js Apps"
 description: "A practical guide to shipping Arabic/English i18n, RTL interfaces, and timezone-safe dates in Next.js—covering next-intl, CSS logical properties in Tailwind v4, font pairing, and UTC-first scheduling."
+seoDescription: "Build Arabic/English RTL apps in Next.js with next-intl, Tailwind v4 CSS logical properties, clean font pairing, and timezone-safe UTC date formatting."
 publishedAt: "2026-12-16"
 category: "Frontend"
 tags: ["Next.js", "i18n", "next-intl", "RTL", "Tailwind CSS", "Frontend"]
@@ -394,3 +396,15 @@ You have two clean ways to avoid this:
 - **Logical properties save hours of CSS overrides:** Make `ms-*`, `pe-*`, and `text-start` your default habit in Tailwind CSS.
 - **Mirror intentionally:** Flip directional arrows, keep logos/checkmarks untouched, and isolate phone numbers or codes with `dir="ltr"`.
 - **Be explicit about timezones:** Store UTC + IANA timezone names, format with native `Intl.DateTimeFormat` (or `next-intl`'s formatter), and keep SSR hydration clean.
+
+<LinkCard
+  href="/blog/designing-accessible-design-systems-tailwind-v4"
+  title="Designing Accessible Glassmorphic Design Systems with Tailwind v4"
+  description="Pair CSS logical properties with OKLCH design tokens, accessible contrast ratios, and crisp light/dark themes in Tailwind v4."
+/>
+
+<LinkCard
+  href="/blog/nextjs-rendering-patterns-guide"
+  title="Next.js Rendering Patterns Explained: Static, Dynamic, Streaming & Hybrid"
+  description="See how locale routing and timezone formatting interact with Next.js static prerendering, SSR, and streaming."
+/>

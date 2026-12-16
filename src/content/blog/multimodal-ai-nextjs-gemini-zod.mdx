@@ -1,6 +1,8 @@
 ---
 title: "Building Reliable Multimodal AI Apps in Next.js with Gemini & Zod"
+seoTitle: "Multimodal AI Apps in Next.js, Gemini & Zod"
 description: "Learn how to turn messy user uploads—like photos and handwritten notes—into clean, type-safe UI in Next.js using Gemini structured outputs, Zod validation, and defensive guardrails."
+seoDescription: "Build reliable multimodal AI features in Next.js using Gemini structured outputs, Zod schema validation, file guardrails, and type-safe error handling."
 publishedAt: "2026-12-16"
 category: "Full-Stack"
 tags: ["AI", "Gemini AI", "Next.js", "Zod", "TypeScript"]
@@ -324,3 +326,15 @@ Before shipping any multimodal AI feature to real users, walk through these five
 - **Validate both sides of the boundary:** Check file type/size before calling Gemini, and run `safeParse` before trusting the response in React.
 
 When you treat AI outputs with the same rigor as any other production API, multimodal features stop feeling like fragile experiments and start feeling like dependable software.
+
+<LinkCard
+  href="/blog/rest-api-design-best-practices-guide"
+  title="REST API Design & Best Practices: A Practical Guide for Production APIs"
+  description="Apply predictable HTTP status codes, RFC 9457 error responses, and boundary validation to your AI Route Handlers."
+/>
+
+<LinkCard
+  href="/blog/nextjs-16-cache-components-architecture"
+  title="Next.js 16 Cache Components: Instant Shells with Partial Prerendering"
+  description="Combine instant static App Router shells with streaming Suspense boundaries for slow AI and API responses."
+/>

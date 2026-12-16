@@ -23,12 +23,12 @@ import type {
   BlogPostSummary,
   BlogTagCount,
 } from "@/types/blog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BlogCard } from "@/components/blog/blog-card";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 12;
 
 interface BlogExplorerProps {
   posts: BlogPostSummary[];
@@ -38,54 +38,88 @@ interface BlogExplorerProps {
 
 type SortOrder = "newest" | "shortest";
 
+interface BlogFilters {
+  q: string;
+  category: "all" | BlogCategory;
+  tag: string;
+  sort: SortOrder;
+  page: number;
+}
+
+const DEFAULT_FILTERS: BlogFilters = {
+  q: "",
+  category: "all",
+  tag: "",
+  sort: "newest",
+  page: 1,
+};
+
+function buildFilterHref(pathname: string, next: BlogFilters): string {
+  const params = new URLSearchParams();
+  if (next.q.trim()) params.set("q", next.q.trim());
+  if (next.category !== "all") params.set("category", next.category);
+  if (next.tag) params.set("tag", next.tag);
+  if (next.sort !== "newest") params.set("sort", next.sort);
+  if (next.page > 1) params.set("page", String(next.page));
+
+  const qs = params.toString();
+  return qs ? `${pathname}?${qs}` : pathname;
+}
+
+function BlogUrlParamsSync({
+  onSync,
+}: {
+  onSync: (filters: BlogFilters) => void;
+}) {
+  const searchParams = useSearchParams();
+
+  React.useEffect(() => {
+    const q = searchParams.get("q") ?? "";
+    const category = (searchParams.get("category") ?? "all") as
+      | "all"
+      | BlogCategory;
+    const tag = searchParams.get("tag") ?? "";
+    const sort: SortOrder =
+      searchParams.get("sort") === "shortest" ? "shortest" : "newest";
+    const page = Math.max(
+      1,
+      Number.parseInt(searchParams.get("page") ?? "1", 10) || 1,
+    );
+
+    onSync({ q, category, tag, sort, page });
+  }, [searchParams, onSync]);
+
+  return null;
+}
+
 export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [filters, setFilters] = React.useState<BlogFilters>(DEFAULT_FILTERS);
 
-  const query = searchParams.get("q") ?? "";
-  const category = (searchParams.get("category") ?? "all") as
-    | "all"
-    | BlogCategory;
-  const selectedTag = searchParams.get("tag") ?? "";
-  const sort: SortOrder =
-    searchParams.get("sort") === "shortest" ? "shortest" : "newest";
-  const page = Math.max(
-    1,
-    Number.parseInt(searchParams.get("page") ?? "1", 10) || 1,
-  );
+  const { q: query, category, tag: selectedTag, sort, page } = filters;
+
+  const handleUrlSync = React.useCallback((next: BlogFilters) => {
+    setFilters((prev) =>
+      prev.q === next.q &&
+      prev.category === next.category &&
+      prev.tag === next.tag &&
+      prev.sort === next.sort &&
+      prev.page === next.page
+        ? prev
+        : next,
+    );
+  }, []);
 
   const syncUrlParams = React.useCallback(
-    (next: {
-      q: string;
-      category: "all" | BlogCategory;
-      tag: string;
-      sort: SortOrder;
-      page: number;
-    }) => {
-      const params = new URLSearchParams();
-      if (next.q.trim()) params.set("q", next.q.trim());
-      if (next.category !== "all") params.set("category", next.category);
-      if (next.tag) params.set("tag", next.tag);
-      if (next.sort !== "newest") params.set("sort", next.sort);
-      if (next.page > 1) params.set("page", String(next.page));
-
-      const qs = params.toString();
-      const target = qs ? `${pathname}?${qs}` : pathname;
-      router.replace(target, { scroll: false });
+    (next: BlogFilters) => {
+      setFilters(next);
+      router.replace(buildFilterHref(pathname, next), { scroll: false });
     },
     [pathname, router],
   );
 
-  const updateFilters = (
-    patch: Partial<{
-      q: string;
-      category: "all" | BlogCategory;
-      tag: string;
-      sort: SortOrder;
-      page: number;
-    }>,
-  ) => {
+  const updateFilters = (patch: Partial<BlogFilters>) => {
     const isFilterChange =
       patch.q !== undefined ||
       patch.category !== undefined ||
@@ -102,7 +136,7 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
   };
 
   const resetFilters = () => {
-    updateFilters({ q: "", category: "all", tag: "", sort: "newest", page: 1 });
+    syncUrlParams(DEFAULT_FILTERS);
   };
 
   const hasActiveFilters =
@@ -172,6 +206,10 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
 
   return (
     <div className="space-y-10">
+      <React.Suspense fallback={null}>
+        <BlogUrlParamsSync onSync={handleUrlSync} />
+      </React.Suspense>
+
       {/* Controls Bar */}
       <div className="space-y-4 rounded-2xl border border-border/80 p-4 glass-panel sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -310,7 +348,7 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
             </span>
           </div>
 
-          <BlogCard post={leadFeatured} variant="featured" />
+          <BlogCard post={leadFeatured} variant="featured" preloadCover />
 
           {secondaryFeatured.length === 1 ? (
             <BlogCard post={secondaryFeatured[0]} variant="featured" />
@@ -374,17 +412,34 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
               aria-label="Blog pagination"
               className="flex items-center justify-center gap-2 pt-2"
             >
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={safePage <= 1}
-                onClick={() => updateFilters({ page: safePage - 1 })}
-                className="gap-1 rounded-xl font-mono text-xs"
-              >
-                <ChevronLeft className="size-3.5" />
-                <span>Previous</span>
-              </Button>
+              {safePage > 1 ? (
+                <Link
+                  href={buildFilterHref(pathname, {
+                    ...filters,
+                    page: safePage - 1,
+                  })}
+                  scroll={false}
+                  onClick={() => updateFilters({ page: safePage - 1 })}
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "gap-1 rounded-xl font-mono text-xs",
+                  )}
+                >
+                  <ChevronLeft className="size-3.5" />
+                  <span>Previous</span>
+                </Link>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled
+                  className="gap-1 rounded-xl font-mono text-xs"
+                >
+                  <ChevronLeft className="size-3.5" />
+                  <span>Previous</span>
+                </Button>
+              )}
 
               <span className="px-3 font-mono text-xs text-muted-foreground">
                 Page{" "}
@@ -392,17 +447,34 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
                 of {totalPages}
               </span>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={safePage >= totalPages}
-                onClick={() => updateFilters({ page: safePage + 1 })}
-                className="gap-1 rounded-xl font-mono text-xs"
-              >
-                <span>Next</span>
-                <ChevronRight className="size-3.5" />
-              </Button>
+              {safePage < totalPages ? (
+                <Link
+                  href={buildFilterHref(pathname, {
+                    ...filters,
+                    page: safePage + 1,
+                  })}
+                  scroll={false}
+                  onClick={() => updateFilters({ page: safePage + 1 })}
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "gap-1 rounded-xl font-mono text-xs",
+                  )}
+                >
+                  <span>Next</span>
+                  <ChevronRight className="size-3.5" />
+                </Link>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled
+                  className="gap-1 rounded-xl font-mono text-xs"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="size-3.5" />
+                </Button>
+              )}
             </nav>
           ) : null}
         </div>
@@ -425,6 +497,30 @@ export function BlogExplorer({ posts, categories, tags }: BlogExplorerProps) {
             Show all articles
           </Button>
         </div>
+      ) : null}
+
+      {/* Crawlable Topic Archive Links */}
+      {tags.length > 0 ? (
+        <nav
+          aria-label="Blog topic archives"
+          className="rounded-2xl border border-border/80 p-5 glass-panel"
+        >
+          <p className="mb-3 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Tag className="size-3.5 text-primary" />
+            Explore Topic Archives
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {tags.map((entry) => (
+              <Link
+                key={entry.slug}
+                href={`/blog/tags/${entry.slug}`}
+                className="rounded-lg border border-border/75 bg-background/50 px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/45 hover:text-primary"
+              >
+                #{entry.tag} <span className="opacity-65">({entry.count})</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
       ) : null}
     </div>
   );

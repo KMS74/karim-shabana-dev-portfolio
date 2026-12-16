@@ -1,6 +1,8 @@
 ---
 title: "Scalable NestJS & PostgreSQL API Patterns for Production Teams"
+seoTitle: "Scalable NestJS & PostgreSQL API Patterns"
 description: "Simple, proven patterns for keeping NestJS and PostgreSQL backends clean as they grow: clear module boundaries, Zod validation, atomic transactions, and predictable error responses."
+seoDescription: "Keep NestJS and PostgreSQL APIs clean at scale with strict module boundaries, Zod validation, atomic DB transactions, and RFC 9457 error responses."
 publishedAt: "2026-11-18"
 updatedAt: "2026-12-08"
 category: "Backend"
@@ -213,3 +215,15 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     Clamp `limit` to a safe maximum (such as `100`) and use cursor pagination on fast-growing tables so deep pages stay fast.
   </Step>
 </Steps>
+
+<LinkCard
+  href="/blog/distributed-rate-limiting-nestjs-redis"
+  title="Distributed Rate Limiting in NestJS with Redis & Atomic Lua Scripts"
+  description="Protect your NestJS endpoints across multiple replicas with an atomic Redis Token Bucket guard and standard RateLimit headers."
+/>
+
+<LinkCard
+  href="/blog/rest-api-design-best-practices-guide"
+  title="REST API Design & Best Practices: A Practical Guide for Production APIs"
+  description="Review HTTP semantics, RFC 9457 Problem Details, cursor pagination, and idempotent mutations for production APIs."
+/>
