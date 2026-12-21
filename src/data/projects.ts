@@ -2,6 +2,38 @@ import type { ProjectItem } from "@/types/portfolio";
 
 export const CURATED_PROJECTS: ProjectItem[] = [
   {
+    id: "eirady-platform",
+    repoName: "eirady-platform",
+    title: "Eirady",
+    tagline: "Financial-first property management SaaS",
+    summary:
+      "Bilingual Arabic/English SaaS for Egyptian landlords to track rent collection, immutable financial ledgers, and Paymob subscriptions.",
+    category: "fullstack",
+    featured: true,
+    role: "Creator & Full-Stack Engineer",
+    impactMetric: "Bilingual RTL SaaS · Paymob Billing",
+    stack: [
+      "Next.js",
+      "NestJS",
+      "PostgreSQL",
+      "Prisma",
+      "TypeScript",
+      "BullMQ & Redis",
+      "Tailwind CSS",
+      "Docker",
+    ],
+    highlights: [
+      "Built as a pnpm monorepo pairing a NestJS 11 modular monolith API with a Next.js 16 (React 19, Cache Components + PPR) frontend and shared DTO contracts.",
+      "Engineered zero-floating-point financial ledgers (PostgreSQL NUMERIC + Decimal.js), row-level concurrency locking (SELECT FOR UPDATE), FIFO/manual payment allocations, and isolated security deposits.",
+      "Integrated 4-tier EGP subscriptions with 14-day Pro trials, Paymob Unified Checkout (Cards, Wallets, Fawry) with SHA-512 HMAC webhooks, and BullMQ/Redis daily Cairo rent alerts.",
+      "Delivered Arabic-first RTL + English LTR UX with next-intl, custom receipt branding, one-click ZIP data export, and 155+ backend unit & PostgreSQL E2E tests.",
+    ],
+    githubUrl: "https://github.com/KMS74/eirady-platform",
+    liveUrl: "https://eirady.vercel.app",
+    stars: 0,
+    language: "TypeScript",
+  },
+  {
     id: "roshetta-ai",
     repoName: "roshetta-ai",
     title: "Roshetta AI",
@@ -87,7 +119,7 @@ export const CURATED_PROJECTS: ProjectItem[] = [
     summary:
       "Responsive Kanban board with drag-and-drop tasks, custom columns, and optimistic updates.",
     category: "frontend",
-    featured: true,
+    featured: false,
     role: "Frontend Engineer",
     stack: [
       "Next.js",

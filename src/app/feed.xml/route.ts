@@ -13,12 +13,27 @@ function escapeXml(value: string): string {
     .replaceAll("'", "&apos;");
 }
 
+function inferImageMimeType(path: string): string {
+  const lower = path.toLowerCase();
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".webp")) return "image/webp";
+  if (lower.endsWith(".avif")) return "image/avif";
+  if (lower.endsWith(".svg")) return "image/svg+xml";
+  return "image/jpeg";
+}
+
 async function buildRssFeedXml(): Promise<string> {
   "use cache";
   cacheLife("hours");
 
   const posts = await getAllPosts();
-  const latestDate = posts[0]?.publishedAt ?? "2026-12-01";
+  const latestDate = posts.reduce<string>(
+    (latest, post) => {
+      const candidate = post.updatedAt ?? post.publishedAt;
+      return candidate > latest ? candidate : latest;
+    },
+    "2026-12-01",
+  );
   const lastBuildDate = new Date(`${latestDate}T00:00:00Z`).toUTCString();
 
   const itemsXml = posts
@@ -30,7 +45,7 @@ async function buildRssFeedXml(): Promise<string> {
         ...post.tags.map((tag) => `<category>${escapeXml(tag)}</category>`),
       ].join("");
       const mediaXml = post.coverImage
-        ? `\n      <media:content url="${escapeXml(`${SITE_URL}${post.coverImage}`)}" medium="image" />`
+        ? `\n      <media:content url="${escapeXml(`${SITE_URL}${post.coverImage}`)}" medium="image" type="${inferImageMimeType(post.coverImage)}" />`
         : "";
 
       return `

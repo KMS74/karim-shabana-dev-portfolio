@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,7 +11,6 @@ import {
   Layers,
 } from "lucide-react";
 
-import { PROFILE } from "@/data/profile";
 import {
   getAdjacentPosts,
   getAllPostSlugs,
@@ -20,9 +19,9 @@ import {
   getSeriesEntries,
 } from "@/lib/blog";
 import { formatPostDate, tagToSlug } from "@/lib/blog-format";
+import { buildBlogPostJsonLd, serializeJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AuthorByline } from "@/components/blog/author-avatar";
 import { AuthorCard } from "@/components/blog/author-card";
 import { BlogCover } from "@/components/blog/blog-cover";
@@ -50,74 +49,50 @@ export async function generateMetadata({
   if (!post) {
     return {
       title: "Article Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
   const postUrl = `/blog/${post.slug}`;
+  const metaTitle = post.seoTitle ?? post.title;
+  const metaDescription = post.seoDescription ?? post.description;
+  const keywords = Array.from(new Set([post.category, ...post.tags]));
 
   return {
-    title: post.title,
-    description: post.description,
-    keywords: post.tags,
+    title: metaTitle,
+    description: metaDescription,
+    keywords,
     authors: [{ name: post.author.name, url: post.author.url ?? SITE_URL }],
+    robots: post.draft ? { index: false, follow: false } : undefined,
     alternates: {
       canonical: post.canonicalUrl ?? postUrl,
     },
     openGraph: {
       type: "article",
-      title: post.title,
-      description: post.description,
+      title: metaTitle,
+      description: metaDescription,
       url: postUrl,
       publishedTime: `${post.publishedAt}T00:00:00Z`,
       modifiedTime: `${post.updatedAt ?? post.publishedAt}T00:00:00Z`,
+      section: post.category,
       authors: [post.author.name],
       tags: post.tags,
-      images: [
-        {
-          url: `${postUrl}/opengraph-image`,
-          width: 1200,
-          height: 630,
-          alt: post.title,
-          type: "image/png",
-        },
-      ],
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
-      description: post.description,
-      images: [
-        {
-          url: `${postUrl}/twitter-image`,
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-      ],
+      title: metaTitle,
+      description: metaDescription,
     },
   };
 }
 
-function BlogPostSkeleton() {
-  return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <Skeleton className="h-6 w-56 rounded-lg" />
-      <Skeleton className="h-28 w-full max-w-3xl rounded-2xl" />
-      <Skeleton className="h-48 w-full rounded-2xl" />
-      <div className="grid gap-10 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-8">
-          <Skeleton className="h-8 w-3/4 rounded-lg" />
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <Skeleton className="h-40 w-full rounded-2xl" />
-        </div>
-        <Skeleton className="hidden h-72 rounded-2xl lg:col-span-4 lg:block" />
-      </div>
-    </div>
-  );
-}
+async function BlogPostArticle({ slug }: { slug: string }) {
+  "use cache";
+  cacheLife("max");
 
-async function BlogPostContent({ params }: BlogPostPageProps) {
-  const { slug } = await params;
   const post = await getPostBySlug(slug);
 
   if (!post) {
@@ -133,65 +108,13 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
     ]);
 
   const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BlogPosting",
-        headline: post.title,
-        description: post.description,
-        datePublished: `${post.publishedAt}T00:00:00Z`,
-        dateModified: `${post.updatedAt ?? post.publishedAt}T00:00:00Z`,
-        author: {
-          "@type": "Person",
-          name: post.author.name,
-          url: post.author.url ?? SITE_URL,
-        },
-        publisher: {
-          "@type": "Person",
-          name: PROFILE.name,
-          url: SITE_URL,
-        },
-        mainEntityOfPage: canonicalUrl,
-        image: `${canonicalUrl}/opengraph-image`,
-        keywords: post.tags.join(", "),
-        articleSection: post.category,
-        wordCount: post.wordCount,
-        timeRequired: `PT${post.readingMinutes}M`,
-        inLanguage: "en-US",
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Blog",
-            item: `${SITE_URL}/blog`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: post.title,
-            item: canonicalUrl,
-          },
-        ],
-      },
-    ],
-  };
+  const jsonLd = buildBlogPostJsonLd(post);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       {/* Breadcrumbs & Back Link */}
@@ -210,10 +133,17 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
           <ChevronRight className="size-3.5 opacity-60" />
           <Link
             href={`/blog?category=${encodeURIComponent(post.category)}`}
-            className="text-foreground transition-colors hover:text-primary"
+            className="transition-colors hover:text-primary"
           >
             {post.category}
           </Link>
+          <ChevronRight className="size-3.5 opacity-60" />
+          <span
+            aria-current="page"
+            className="max-w-60 truncate text-foreground sm:max-w-sm"
+          >
+            {post.title}
+          </span>
         </nav>
 
         <Link
@@ -384,10 +314,7 @@ async function BlogPostContent({ params }: BlogPostPageProps) {
   );
 }
 
-export default function BlogPostPage({ params }: BlogPostPageProps) {
-  return (
-    <Suspense fallback={<BlogPostSkeleton />}>
-      <BlogPostContent params={params} />
-    </Suspense>
-  );
+export default async function BlogPostPage({ params }: BlogPostPageProps) {
+  const { slug } = await params;
+  return <BlogPostArticle slug={slug} />;
 }

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Briefcase, FileText, GitBranch, MapPin, Star } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, FileText, GitBranch, MapPin, Star } from "lucide-react";
 
 import { PROFILE } from "@/data/profile";
 import type { GitHubStats } from "@/types/portfolio";
@@ -94,6 +94,14 @@ export function HeroSection({ stats }: HeroSectionProps) {
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
             <Link
+              href="/blog"
+              className="inline-flex items-center gap-1.5 font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+              <BookOpen className="size-4 text-primary" />
+              Engineering Blog
+            </Link>
+            <span aria-hidden="true" className="h-4 w-px bg-border" />
+            <Link
               href="/resume"
               className="inline-flex items-center gap-1.5 font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
             >
@@ -134,7 +142,7 @@ export function HeroSection({ stats }: HeroSectionProps) {
                     alt={`${PROFILE.name} profile portrait`}
                     width={176}
                     height={176}
-                    priority
+                    preload
                     sizes="(max-width: 640px) 144px, 176px"
                     className="size-36 rounded-full object-cover sm:size-44"
                   />

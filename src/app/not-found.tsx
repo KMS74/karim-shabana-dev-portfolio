@@ -15,6 +15,10 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "404 — Page Not Found",
   description: `The requested page could not be found on ${PROFILE.name}'s portfolio.`,
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 const QUICK_ROUTES = [

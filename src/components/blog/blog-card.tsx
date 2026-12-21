@@ -12,12 +12,14 @@ import { BlogCover } from "@/components/blog/blog-cover";
 interface BlogCardProps {
   post: BlogPostSummary;
   variant?: "default" | "featured";
+  preloadCover?: boolean;
   className?: string;
 }
 
 export function BlogCard({
   post,
   variant = "default",
+  preloadCover = false,
   className,
 }: BlogCardProps) {
   const isFeatured = variant === "featured";
@@ -46,7 +48,7 @@ export function BlogCard({
             readingTime={post.readingTime}
             imageSrc={post.coverImage}
             imageAlt={post.coverAlt ?? post.title}
-            preload={isFeatured}
+            preload={preloadCover}
             compact={!isFeatured}
             className={
               isFeatured

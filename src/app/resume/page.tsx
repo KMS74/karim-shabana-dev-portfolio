@@ -5,6 +5,7 @@ import { PROFILE } from "@/data/profile";
 import { EDUCATION, EXPERIENCES } from "@/data/experience";
 import { CURATED_PROJECTS } from "@/data/projects";
 import { SKILL_GROUPS } from "@/data/skills";
+import { buildResumeJsonLd, serializeJsonLd } from "@/lib/seo";
 import { ResumeActions } from "@/components/ui-custom/resume-actions";
 
 export const metadata: Metadata = {
@@ -18,36 +19,24 @@ export const metadata: Metadata = {
     title: `${PROFILE.name} — Resume`,
     description: `ATS-friendly Resume for ${PROFILE.name} — ${PROFILE.title}.`,
     url: "/resume",
-    images: [
-      {
-        url: "/resume/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: `${PROFILE.name} — Resume`,
-        type: "image/png",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${PROFILE.name} — Resume`,
     description: `ATS-friendly Resume for ${PROFILE.name} — ${PROFILE.title}.`,
-    images: [
-      {
-        url: "/resume/twitter-image",
-        width: 1200,
-        height: 630,
-        alt: `${PROFILE.name} — Resume`,
-      },
-    ],
   },
 };
 
 const TOP_PROJECTS = CURATED_PROJECTS.slice(0, 4);
+const resumeJsonLd = buildResumeJsonLd();
 
 export default function ResumePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12 print:max-w-none print:p-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(resumeJsonLd) }}
+      />
       <ResumeActions />
 
       <article className="resume-sheet rounded-2xl border border-border/80 p-6 glass-panel sm:p-10 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none">

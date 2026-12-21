@@ -4,6 +4,7 @@ interface SectionHeaderProps {
   eyebrow: string;
   title: string;
   description?: string;
+  as?: "h1" | "h2";
   align?: "left" | "center";
   className?: string;
 }
@@ -12,6 +13,7 @@ export function SectionHeader({
   eyebrow,
   title,
   description,
+  as: Heading = "h2",
   align = "left",
   className,
 }: SectionHeaderProps) {
@@ -32,9 +34,9 @@ export function SectionHeader({
         <span aria-hidden="true" className="h-px w-6 bg-primary/70" />
         {eyebrow}
       </p>
-      <h2 className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">
+      <Heading className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">
         {title}
-      </h2>
+      </Heading>
       {description ? (
         <p className="text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
           {description}

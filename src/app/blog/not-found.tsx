@@ -6,6 +6,10 @@ import { BlogNotFoundView } from "@/components/blog/blog-not-found-view";
 export const metadata: Metadata = {
   title: "404 — Blog Page Not Found",
   description: `The requested blog page or topic could not be found on ${PROFILE.name}'s engineering blog.`,
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function BlogNotFound() {

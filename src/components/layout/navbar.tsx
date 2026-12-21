@@ -164,7 +164,6 @@ export function Navbar() {
             alt={`${PROFILE.name} logo`}
             width={34}
             height={34}
-            priority
             className="size-8.5 shrink-0 rounded-xl border border-primary/35 object-cover shadow-sm shadow-primary/25 transition-transform group-hover:scale-105"
           />
           <span className="shrink-0 text-sm font-bold tracking-tight whitespace-nowrap text-foreground sm:text-[15px]">

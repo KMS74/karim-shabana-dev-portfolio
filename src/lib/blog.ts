@@ -32,10 +32,22 @@ const blogReferenceSchema = z.object({
 
 const blogFrontmatterSchema = z.object({
   title: z.string().trim().min(3, "Title must be at least 3 characters"),
+  seoTitle: z
+    .string()
+    .trim()
+    .min(10, "seoTitle must be at least 10 characters")
+    .max(65, "seoTitle must be at most 65 characters")
+    .optional(),
   description: z
     .string()
     .trim()
     .min(10, "Description must be at least 10 characters"),
+  seoDescription: z
+    .string()
+    .trim()
+    .min(50, "seoDescription must be at least 50 characters")
+    .max(160, "seoDescription must be at most 160 characters")
+    .optional(),
   publishedAt: z
     .string()
     .trim()
